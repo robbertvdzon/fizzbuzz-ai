@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kan een neuraal netwerk FizzBuzz leren? · Robbert van der Zon</title>
+  <meta
+    name="description"
+    content="Bouw een neuraal netwerk in Kotlin. Volg een getal door twee matrices, stuur de gewichten bij en test het resultaat in Claude Code."
+  />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <a href="#top" class="brand">R<span>⁄</span>Z &nbsp; Robbert van der Zon</a>
+    <nav>
+      <a href="#invoer">Invoer</a><a href="#model">Matrices</a><a href="#leren">Training</a
+      ><a href="#claude">Claude Code</a
+      ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">GitHub ↗</a>
+    </nav>
+  </header>
+  <main id="top">
+    <div class="hero">
+      <div>
+        <small>Experiment 01 &nbsp; / &nbsp; Kotlin &amp; machine learning</small>
+        <h1>Kan een neuraal netwerk <em>FizzBuzz</em> leren?</h1>
+        <p>
+          Ik gaf een netwerk 923 voorbeelden en hield de getallen 1 tot en met 100 achter. Het leerde de
+          trainingsset foutloos. Toen typte ik 12.
+        </p>
+        <a class="cta" href="#model">Reken zelf mee ↓</a> &nbsp;
+        <a href="#resultaat">Bekijk de uitslag</a>
+      </div>
+      <figure>
+        <svg
+          id="network"
+          viewBox="0 0 480 384"
+          role="img"
+          aria-label="De tien bits van 15 gaan via 64 neuronen naar vier uitkomsten. FizzBuzz wint."
+        ></svg>
+        <figcaption>01 &nbsp; / &nbsp; 15 na 500 rondes · verbindingen schematisch</figcaption>
+      </figure>
+    </div>
+    <article>
+      <p class="intro">
+        Voor FizzBuzz heb je aan een paar regels Kotlin genoeg. Een veelvoud van 3 geeft Fizz, een
+        veelvoud van 5 Buzz en een veelvoud van beide FizzBuzz. Anders geef je het getal terug. Wat
+        gebeurt er als je alleen voorbeelden laat zien?
+      </p>
+      <p>
+        Na mijn taalmodel Tik-Tak en mijn cijferherkenner wilde ik precies kunnen aanwijzen waar een
+        antwoord vandaan komt. Daarom schreef ik ook de vermenigvuldigingen en de leerlus zelf. De
+        uitkomst kun je hier narekenen met de gewichten uit mijn Kotlin-programma.
+      </p>
+      <section id="invoer">
+        <small>01 &nbsp; / &nbsp; Representatie</small>
+        <h2>Wat is één invoer?</h2>
+        <p>
+          Ik typ <strong>15</strong>. Dat is één voorbeeld. De adapter leest de tekst als één geheel
+          getal. Het netwerk krijgt tien getallen tegelijk, één per bit. De twee tekens ‘1’ en ‘5’
+          spelen daarna geen rol meer.
+        </p>
+        <div class="compare">
+          <div>
+            <code>0000001111</code>
+            <p>
+              <b>FizzBuzz</b> Eén getal van 1 t/m 1023 wordt een vector met tien bits. Eén
+              netwerkberekening levert vier scores op.
+            </p>
+          </div>
+          <div>
+            <code>tik → [x₀, x₁]</code>
+            <p>
+              <b>Het eerste Tik-Tak</b> Eén token-ID kiest één rij uit de embeddingmatrix. Die twee
+              geleerde getallen bepalen samen de scores voor tik en tak.
+            </p>
+          </div>
+          <div>
+            <code>tik tik tak<br />3 × 8 waarden</code>
+            <p>
+              <b>Tik-Tak met attention</b> Mijn latere transformer kijkt naar maximaal acht tokens. Elk
+              token krijgt een vector van acht waarden. Positie en onderlinge aandacht bepalen welke
+              context meetelt voor het vervolg.
+            </p>
+          </div>
+          <div>
+            <code>.###.<br />#...#<br />#..##<br />#.#.#<br />##..#<br />#...#<br />.###.</code>
+            <p>
+              <b>Cijferherkenning</b> Eén tekening van 5 × 7 wordt rij voor rij een vector van 35
+              pixels. Het netwerk kiest uit tien cijfers. Hier telt de vorm van de 0, bij FizzBuzz de
+              numerieke waarde.
+            </p>
+          </div>
+          <div>
+            <code>n tokens × d</code>
+            <p>
+              <b>Vrije tekst</b> Een tokenizer splitst een prompt in n tokens. Elk krijgt d waarden. De
+              lengte n varieert binnen het contextvenster, de breedte d ligt vast. Een generatief
+              taalmodel kiest steeds een volgend token en gebruikt dat weer als context.
+            </p>
+          </div>
+        </div>
+        <p>
+          Die drie aantallen haal ik nu uit elkaar. Hoeveel voorbeelden geef ik? Hoeveel posities heeft
+          één voorbeeld? Hoeveel waarden beschrijven elke positie? De grootte van een woordenschat is
+          weer iets anders.
+        </p>
+      </section>
+      <section id="model">
+        <small>02 &nbsp; / &nbsp; Forward pass</small>
+        <h2>Van tien bits naar vier scores</h2>
+        <p>
+          Probeer 15 en daarna 12. Wissel van trainingsronde om hetzelfde getal door een eerdere versie
+          van het netwerk te sturen. Alles hieronder rekent in je browser.
+        </p>
+        <div class="wide lab">
+          <div class="controls">
+            <label>Getal <input type="number" id="number" min="1" max="1023" value="15" /></label
+            ><button data-n="15">15</button><button data-n="12">12</button
+            ><button data-n="105">105</button>
+            <label
+              >Trainingsronde
+              <select id="epoch">
+                <option>0</option>
+                <option>1</option>
+                <option>10</option>
+                <option>100</option>
+                <option selected>500</option>
+              </select></label
+            >
+          </div>
+          <div id="validation" role="alert"></div>
+          <div id="calc">
+            <h3>A &nbsp; De invoervector x</h3>
+            <div id="bits"></div>
+            <p id="binary"></p>
+            <h3>B &nbsp; Twee matrices vol gewichten</h3>
+            <p>
+              Elk vakje is één gewicht. Links staat W₁ met 64 rijen van 10, rechts W₂ met vier rijen van
+              64. De gemarkeerde rij en kolom horen bij hetzelfde verborgen neuron.
+            </p>
+            <div class="controls">
+              <label
+                >Neuron
+                <select id="neuron"></select></label
+              ><button id="strong">Grootste bijdrage aan winnaar</button
+              ><label
+                >Uitgang
+                <select id="out"></select
+              ></label>
+            </div>
+            <div class="map">
+              <div>
+                <b>W₁ · 64 × 10</b
+                ><canvas id="one" width="300" height="768" aria-label="Eerste gewichtsmatrix"></canvas>
+              </div>
+              <div>
+                <b>W₂ · 4 × 64</b
+                ><canvas id="two" width="1280" height="224" aria-label="Tweede gewichtsmatrix"></canvas>
+                <p class="legend">− negatief <i></i> positief +</p>
+                <p id="cell"></p>
+                <p>
+                  Kies een vakje om het getal te inspecteren. Donkerder betekent een groter absoluut
+                  gewicht binnen die matrix.
+                </p>
+              </div>
+            </div>
+            <details>
+              <summary>Bekijk beide matrices met getallen</summary>
+              <p>
+                De rijen en kolommen beginnen bij 0. De laatste kolom bevat de aparte bias van de rij.
+                Schuif binnen de tabel om alle gewichten te zien.
+              </p>
+              <div id="matrices"></div>
+            </details>
+            <h3>C &nbsp; Eén rij helemaal uitgerekend</h3>
+            <p>
+              Vermenigvuldig ieder bit met het gewicht op dezelfde positie. Tel de producten op en voeg
+              de bias toe. Dit is een leerbaar startgetal per neuron. ReLU zet een negatieve som op nul.
+            </p>
+            <div id="dot"></div>
+            <p id="relu" class="math"></p>
+            <h3>D &nbsp; De uitvoerlaag</h3>
+            <p>
+              Herhaal C voor alle 64 neuronen. Elke uitgang combineert hun activaties met een eigen rij
+              uit W₂ en telt zijn bias erbij op. Zo ontstaat één ruwe score per klasse.
+            </p>
+            <p id="sum" class="math"></p>
+            <details>
+              <summary>Alle 64 bijdragen aan deze score</summary>
+              <div id="terms"></div>
+            </details>
+            <h3>E &nbsp; Van score naar kans</h3>
+            <p>
+              Softmax trekt eerst de hoogste score van alle scores af om grote exponenten te vermijden.
+              Daarna delen we iedere exponent door de som van alle vier. De hoogste kans wint. Per rij
+              zie je de klasse, de ruwe score en de kans.
+            </p>
+            <div id="bars"></div>
+            <p class="math" id="soft"></p>
+            <div id="answer" aria-live="polite"></div>
+            <p>
+              De berekening gebruikt de volledige precisie. Op het scherm rond ik af. De percentages
+              geven de voorkeur van het model weer, zonder garantie dat het antwoord klopt.
+            </p>
+          </div>
+        </div>
+        <p>
+          De vorm van de matrices volgt de Kotlin-code. Eén rij hoort bij één ontvangend neuron.
+          Inclusief biases zijn dat <b>640 + 64 + 256 + 4 = 964 parameters</b>. Een andere schrijfwijze
+          kan beide matrices transponeren zolang de vermenigvuldiging meedraait.
+        </p>
+        <p class="links">
+          <a data-file="impl/BinaryEncoder">BinaryEncoder.kt ↗</a>
+          <a data-file="impl/ModelService">ModelService.kt ↗</a>
+        </p>
+      </section>
+      <section id="leren">
+        <small>03 &nbsp; / &nbsp; Training</small>
+        <h2>Hoe verandert één gewicht?</h2>
+        <p>
+          De spelregels gebruik ik om de antwoorden voor de training en de toets te maken. Het netwerk
+          zelf ontvangt per stap alleen de bits en het juiste label.
+        </p>
+        <pre>
+val target = when {
+    n % 15 == 0 -> Label.FizzBuzz
+    n % 3 == 0  -> Label.Fizz
+    n % 5 == 0  -> Label.Buzz
+    else        -> Label.Getal
+}</pre
+        >
+        <p>
+          De gewichten beginnen willekeurig, de biases op nul. Bij twee volledig lege gewichtsmatrices
+          en ReLU komen de verborgen neuronen hier niet op gang. Dan kunnen alleen de uitvoerbiases
+          leren hoe vaak de klassen voorkomen.
+        </p>
+        <div class="lab">
+          <small>Losse oefening &nbsp; / &nbsp; 105 → FizzBuzz</small>
+          <h3>Eén voorbeeld herhalen</h3>
+          <p>
+            Deze oefening begint bij dezelfde startgewichten als ronde 0. Iedere klik past beide
+            matrices en de biases aan met hetzelfde voorbeeld en een vaste leersnelheid van 0,05. De
+            volledige training hieronder schudt juist alle voorbeelden.
+          </p>
+          <div id="step"></div>
+          <div class="controls">
+            <button id="learn">Leer van 105 →</button><button id="reset">Opnieuw</button>
+          </div>
+        </div>
+        <p>
+          <b>Loss</b> drukt de fout uit als −ln(kans op het juiste label). Een kleine kans op FizzBuzz
+          wordt dus zwaar bestraft. <b>Backpropagation</b> rekent terug hoe gevoelig die loss is voor
+          elk gewicht. <b>Gradient descent</b> trekt een klein deel van die helling af van het gewicht.
+        </p>
+        <p>
+          In de echte training laat ik per ronde alle 923 getallen precies één keer zien, steeds in een
+          andere volgorde. Na ieder voorbeeld volgt een update. De leersnelheid is 0,05 / (1 + 0,005 ×
+          ronde-index), geteld vanaf nul. Na 500 rondes zijn dat 461.500 updates.
+        </p>
+        <p class="links">
+          <a data-file="impl/TrainingDataService">TrainingDataService.kt ↗</a>
+          <a data-file="impl/TrainingService">TrainingService.kt ↗</a>
+          <a data-file="impl/ModelService">learn() ↗</a>
+        </p>
+      </section>
+      <section id="resultaat">
+        <small>04 &nbsp; / &nbsp; De toets</small>
+        <h2>Waarom 12 zo interessant is</h2>
+        <p>
+          De getallen 101 t/m 1023 vormen de trainingsset. De kleinste honderd blijven erbuiten. Ik
+          herhaalde het experiment met drie vaste seeds. Zo veranderen de startgewichten en de volgorde
+          van de voorbeelden.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Seed</th>
+              <th>Training</th>
+              <th>Nieuwe getallen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>42 · demo</td>
+              <td>923 / 923</td>
+              <td>94 / 100</td>
+            </tr>
+            <tr>
+              <td>43</td>
+              <td>923 / 923</td>
+              <td>94 / 100</td>
+            </tr>
+            <tr>
+              <td>44</td>
+              <td>923 / 923</td>
+              <td>92 / 100</td>
+            </tr>
+          </tbody>
+        </table>
+        <div id="testgrid" aria-label="Voorspellingen voor 1 tot en met 100"></div>
+        <p>Groen is goed, rood is fout. Klik op een getal om de berekening met seed 42 te bekijken.</p>
+        <p>
+          Als ik altijd ‘Getal’ kies, heb ik er al 53 goed. Met seed 42 gaan alleen 12, 16, 24, 25, 50
+          en 79 mis. Voor 12 geeft het netwerk ‘Getal’ zelfs 78,6% kans. Daarom verschijnt er straks 12
+          in de terminal. Het juiste antwoord is Fizz.
+        </p>
+        <p>
+          De fouten verschuiven per seed. Zelfs 15 gaat bij seed 44 mis. De proef laat zien dat het
+          netwerk patronen kan gebruiken voor ongeziene getallen in dit bereik. Een bewijs dat het
+          deelbaarheid voor willekeurige getallen heeft geleerd, levert dit niet op. Voor een applicatie
+          zou ik de oorspronkelijke regels houden.
+        </p>
+        <a href="resultaten.txt">Alle meetresultaten en fouten ↗</a>
+      </section>
+      <section id="code">
+        <small>Leeswijzer &nbsp; / &nbsp; Kotlin</small>
+        <h2>Waar zit welke stap?</h2>
+        <p>
+          Ik heb de opzet van mijn eerste Tik-Tak-project weer gebruikt. In
+          <a data-file="Main">Main.kt</a> verbind ik de onderdelen. De interfaces beschrijven welke
+          gegevens ze uitwisselen. In de map <code>impl</code> staat de uitwerking.
+        </p>
+        <ol>
+          <li>
+            <a data-file="Encoder">Encoder</a> splitst het getal met bitverschuivingen. Voor bit i
+            schuif ik het getal 9 − i plaatsen naar rechts. Met <code>and 1</code> houd ik alleen het
+            laatste bit over.
+          </li>
+          <li>
+            <a data-file="TrainingData">TrainingData</a> maakt een voorbeeld van het getal, de
+            invoervector en het doel. Alleen de generator heeft de deelbaarheidsregels nodig.
+          </li>
+          <li>
+            <a data-file="Model">Model</a> levert kansen. <code>activate</code> berekent de verborgen
+            laag, <code>softmax</code> de scores en kansen. <code>predict</code> kiest het label. Alleen
+            een <code>TrainableModel</code> kan ook leren.
+          </li>
+          <li>
+            <a data-file="Training">Training</a> regelt de volgorde, het aantal herhalingen en de
+            stapgrootte. In <code>learn</code> werk ik W₁ als eerste bij. Zo kan ik de oude W₂ nog
+            gebruiken voor de terugweg.
+          </li>
+          <li>
+            <a data-file="Report">Report</a> vergelijkt voorspellingen met de antwoorden. De
+            <a data-file="Messages">Messages</a>-adapter krijgt alleen de encoder en het getrainde
+            model.
+          </li>
+        </ol>
+        <p>
+          <a data-file="SiteExport">SiteExport.kt</a> bewaart kopieën van de gewichten voor deze pagina.
+          Bij elke aanpassing voert de browser dezelfde berekeningen uit in JavaScript.
+        </p>
+      </section>
+      <section id="claude">
+        <small>05 &nbsp; / &nbsp; De koppeling</small>
+        <h2>Mijn eigen model in Claude Code</h2>
+        <p>
+          Claude Code verzorgt de terminal. Mijn lokale HTTP-server spreekt het stukje van de Anthropic
+          Messages API dat nodig is om tekst terug te sturen. Het Kotlin-model doet de voorspelling.
+          Daar is geen Ollama of extern taalmodel voor nodig.
+        </p>
+        <pre>
+Claude Code
+  ↓  POST /v1/messages
+MessagesApi       → laatste gebruikerstekst
+FizzBuzzMessages  → geheel getal
+BinaryEncoder     → 10 bits
+ModelService      → 4 kansen
+FizzBuzzMessages  → antwoordtekst
+  ↑  JSON of een stroom gebeurtenissen
+Claude Code</pre
+        >
+        <p>
+          De client stuurt meer mee dan mijn getal. De adapter kiest het laatste gebruikersbericht,
+          voegt de tekstblokken samen en haalt de systeemherinneringen van de client eruit. De invoer
+          moet daarna één getal zijn. De server voert geen opdrachten of tools uit.
+        </p>
+        <details>
+          <summary>Probeer het HTTP-verzoek zonder Claude Code</summary>
+          <pre>
+curl http://127.0.0.1:18185/v1/messages \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "fizzbuzz",
+    "max_tokens": 16,
+    "messages": [{"role":"user","content":"15"}],
+    "stream": false
+  }'</pre
+          >
+          <p>
+            In het JSON-antwoord staat het tekstblok <code>{"type":"text","text":"FizzBuzz"}</code>. Met
+            <code>stream</code> aan volgen message_start, content_block_start, content_block_delta,
+            content_block_stop, message_delta en message_stop. De hele voorspelling past in één delta.
+            De tokenaantallen zijn hier alleen plaatsaanduidingen.
+          </p>
+        </details>
+        <h3>Zelf draaien</h3>
+        <p>
+          Gebruik JDK 21 en Maven. Open twee terminals in de projectmap. De server traint bij het
+          starten opnieuw met seed 42 en luistert alleen op de lokale computer.
+        </p>
+        <pre>
+# Terminal 1
+mvn clean package
+java -jar target/fizzbuzz.jar serve
+
+# Terminal 2 · met Claude Code
+./claude-demo.sh</pre
+        >
+        <p>
+          Het script zet de basis-URL voor dit proces op <code>http://127.0.0.1:18185</code>, vult een
+          lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 15 en daarna 12. De gele
+          melding gaat over de onbekende modelnaam. De geschatte contextlengte van de client zegt niets
+          over onze tien bits.
+        </p>
+        <figure class="terminal">
+          <img
+            src="claude-code.png"
+            loading="lazy"
+            width="1245"
+            height="990"
+            alt="Echte Claude Code-sessie met model fizzbuzz. Op 15 volgt FizzBuzz, op 12 volgt 12."
+          />
+          <figcaption>02 &nbsp; / &nbsp; Claude Code 2.1.332 · lokale sessie met seed 42</figcaption>
+        </figure>
+        <p>
+          Voor mij zit de waarde van de demo in die tweede regel. Ik kan van het foutieve antwoord terug
+          naar de vier kansen, naar één neuron en uiteindelijk naar de bits die het netwerk zag.
+        </p>
+        <p class="links">
+          <a data-file="api/MessagesApi">MessagesApi.kt ↗</a>
+          <a data-file="impl/FizzBuzzMessages">FizzBuzzMessages.kt ↗</a>
+          <a href="https://platform.claude.com/docs/en/build-with-claude/streaming"
+            >Anthropic · streaming ↗</a
+          >
+        </p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <a href="#top">Terug naar boven ↑</a
+    ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Alle Kotlin-code op GitHub ↗</a>
+  </footer>
+  <script src="weights.js"></script>
+  <script src="article.js"></script>
+</html>
