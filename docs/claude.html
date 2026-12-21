@@ -50,7 +50,7 @@ curl http://127.0.0.1:18185/v1/messages \
   -d '{
     "model": "fizzbuzz",
     "max_tokens": 16,
-    "messages": [{"role":"user","content":"15"}],
+    "messages": [{"role":"user","content":"45"}],
     "stream": false
   }'</pre
             >
@@ -93,7 +93,7 @@ java -jar target/fizzbuzz.jar serve
           >
           <p>
             Het script zet de basis-URL voor dit proces op <code>http://127.0.0.1:18185</code>, vult een
-            lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 15 en daarna 9. De
+            lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 45 en daarna 9. De
             gele melding gaat over de onbekende modelnaam. De geschatte contextlengte van de client zegt
             niets over onze tien bits.
           </p>
@@ -103,12 +103,12 @@ java -jar target/fizzbuzz.jar serve
               loading="lazy"
               width="1245"
               height="990"
-              alt="Echte Claude Code-sessie met model fizzbuzz. Op 15 volgt FizzBuzz, op 9 volgt Fizz."
+              alt="Echte Claude Code-sessie met model fizzbuzz. Op 45 volgt FizzBuzz, op 9 volgt Fizz."
             />
             <figcaption>02 &nbsp; / &nbsp; Claude Code 2.1.332 · lokale sessie met seed 42</figcaption>
           </figure>
           <p>
-            Dezelfde server krijgt twee verschillende getallen. Bij 15 wint de klasse FizzBuzz, bij 9 wint Fizz. Claude Code toont telkens de tekst die mijn server terugstuurt.
+            Dezelfde server krijgt twee verschillende getallen. Bij 45 wint de klasse FizzBuzz, bij 9 wint Fizz. Claude Code toont telkens de tekst die mijn server terugstuurt.
           </p>
           <p class="links">
             <a data-file="api/MessagesApi">MessagesApi.kt ↗</a>

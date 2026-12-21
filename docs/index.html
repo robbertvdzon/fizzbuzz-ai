@@ -1,212 +1,254 @@
 <!doctype html>
 <html lang="nl">
   <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hoe ik mijn eigen AI-model bouwde · FizzBuzz in Kotlin</title>
-  <meta
-    name="description"
-    content="Bouw een neuraal netwerk in Kotlin. Volg een getal door twee matrices, stuur de gewichten bij en test het resultaat in Claude Code."
-  />
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Het bouwen van een eigen AI-model · FizzBuzz in Kotlin</title>
+    <meta
+      name="description"
+      content="Bouw een neuraal netwerk in Kotlin. Volg een getal door twee matrices, stuur de gewichten bij en test het resultaat in Claude Code."
+    />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body class="overview">
-  <header>
-    <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
-    <nav>
-      <a aria-current="page" href="index.html">Het model</a
-      ><a href="berekening.html">Van invoer naar uitvoer</a
-      ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
-      ><a href="claude.html">Claude Code</a
-      ><a href="tokens.html">Tokens</a><a href="kotlin.html">Kotlin-code</a>
-      <a href="https://en.wikipedia.org/wiki/Fizz_buzz">Fizz Buzz op Wikipedia ↗</a>
-    </nav>
-  </header>
-  <main id="top">
-    <div class="hero">
-      <div>
-        <small>Mijn experiment &nbsp; / &nbsp; Kotlin · FizzBuzz</small>
-        <h1>Hoe ik mijn eigen <em>AI-model</em> bouwde</h1>
-        <p>
-          Ik wilde weten wat er tussen invoer en antwoord gebeurt. Dus schreef ik in Kotlin zelf een
-          klein neuraal netwerk, trainde het op een getallenspel en koppelde het aan Claude Code.
-        </p>
-        <a class="cta" href="#bouw">Volg het getal 15 ↓</a> &nbsp;
-        <a href="matrices.html">Open het rekenblad →</a>
+    <header>
+      <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
+      <nav>
+        <a aria-current="page" href="index.html">Het model</a
+        ><a href="berekening.html">Van invoer naar uitvoer</a
+        ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
+        ><a href="claude.html">Claude Code</a><a href="tokens.html">Tokens</a
+        ><a href="#code">Source code</a>
+      </nav>
+    </header>
+    <main id="top">
+      <div class="hero">
+        <div>
+          <small>Mijn experiment &nbsp; / &nbsp; Kotlin · FizzBuzz</small>
+          <h1>Het bouwen van een eigen <em>AI-model</em></h1>
+          <p>
+            Ik wilde onderzoeken wat er komt kijken bij het bouwen van een AI-model. Ik schreef zelf een
+            klein neuraal netwerk in Kotlin, trainde het op een getallenspel en koppelde het aan Claude
+            Code. Zo kon ik mijn eigen model rechtstreeks vanuit de terminal aanroepen.
+          </p>
+          <a class="cta" href="#bouw">Volg het getal 45 ↓</a> &nbsp;
+          <a href="matrices.html">Open het rekenblad →</a>
+        </div>
+        <figure>
+          <svg
+            id="network"
+            viewBox="0 0 480 384"
+            role="img"
+            aria-label="De tien bits van 45 gaan via 64 neuronen naar vier uitkomsten. FizzBuzz wint."
+          ></svg>
+          <figcaption>45 na 500 rondes · verbindingen schematisch</figcaption>
+        </figure>
       </div>
-      <figure>
-        <svg
-          id="network"
-          viewBox="0 0 480 384"
-          role="img"
-          aria-label="De tien bits van 15 gaan via 64 neuronen naar vier uitkomsten. FizzBuzz wint."
-        ></svg>
-        <figcaption>15 na 500 rondes · verbindingen schematisch</figcaption>
-      </figure>
-    </div>
-    <article>
-      <p class="intro">
-        Ik typ 15 in Claude Code. Op het scherm verschijnt FizzBuzz. Waar in mijn model staat dat
-        antwoord eigenlijk?
-      </p>
-      <p>
-        Als programmeur zou ik meteen testen of 15 deelbaar is door 3 en door 5. Voor dit experiment
-        wilde ik weten of een netwerk die keuze kon leren uit voorbeelden. Ik gebruikte de spelregels om
-        antwoorden te maken en hield de getallen 1 tot en met 100 apart. Zo kon ik achteraf testen wat
-        het netwerk met een onbekend getal doet.
-      </p>
-      <p>
-        De opdracht is klein genoeg om elke stap te volgen. Een veelvoud van 3 geeft <b>Fizz</b>, een
-        veelvoud van 5 <b>Buzz</b> en een veelvoud van beide <b>FizzBuzz</b>. In alle andere gevallen
-        laat ik het getal staan.
-      </p>
-      <section id="bouw">
-        <small>01 &nbsp; / &nbsp; De bouwstenen</small>
-        <h2>Wat zit er in mijn AI-model?</h2>
-        <p>
-          Het woord ‘FizzBuzz’ staat in een lijstje met vier mogelijke antwoorden in mijn programma. Het
-          netwerk berekent voor elke klasse een ruwe score. Softmax zet de vier scores om in kansen.
-          Het programma geeft de klasse met de hoogste kans terug.
-        </p>
-        <div class="pathway" aria-label="De weg van 15 naar FizzBuzz">
-          <div><small>Invoer</small><strong>15</strong>één getal</div>
-          <div><small>Omzetting</small><strong>0000001111</strong>tien bits</div>
-          <div><small>Netwerk</small><strong>64 → 4</strong>neuronen → scores</div>
-          <div><small>Antwoord</small><strong>FizzBuzz</strong>keuze 4</div>
-        </div>
-        <figure class="mini" id="mini-titel">
-          <a href="fizzbuzz-15.svg" aria-label="Open de twee matrices op volledige grootte">
-            <img src="fizzbuzz-15.svg" width="1000" height="938"
-              alt="Hoe 15 FizzBuzz wordt. De zes bits gaan via drie neuronen naar vier scores. FizzBuzz wint met 77,58%." />
-          </a>
-          <figcaption>Klein rekenvoorbeeld · willekeurige gewichten · biases op nul · <a href="fizzbuzz-15.svg">Vergroot de afbeelding ↗</a></figcaption>
-        </figure>
-        <p>
-          <b>Lees de bovenste matrix omlaag.</b> De bits bij 1, 2, 4 en 8 staan aan. Voor neuron N1
-          tel ik dus de eerste vier gewichten op. Dat geeft −0,32 + 0,94 − 0,36 + 1,34 = 1,60.
-          De som voor N2 is negatief. ReLU zet die op nul.
-        </p>
-        <p>
-          <b>Lees de onderste matrix naar rechts.</b> De drie neuronen staan nog steeds in dezelfde
-          kolommen. Voor elke uitkomst vermenigvuldig ik 1,60, 0,00 en 0,96 met de drie gewichten
-          van die rij en tel de producten op. FizzBuzz wint met een score van 2,94 en een kans van
-          77,58%. De kansen zijn berekend vóór het afronden van de scores.
-        </p>
-        <p>Voor dit schema koos ik een willekeurige set gewichten waarbij 15 op FizzBuzz uitkomt.
-          Hieronder gebruik ik de gewichten die mijn grotere netwerk zelf heeft geleerd.</p>
-        <h3>De vorm van het echte netwerk</h3>
-        <p>
-          Ik koos tien ingangen, een tussenlaag met 64 neuronen en vier uitgangen. Dat is de
-          <b>architectuur</b>. Een neuron is hier een kleine berekening. Het vermenigvuldigt elke invoer
-          met een eigen <b>gewicht</b>, telt alles op en voegt een extra getal toe, de <b>bias</b>.
-        </p>
-        <p>
-          In het schema staat elk neuron in een kolom van W₁. In mijn Kotlin-code staat elk neuron in een rij. Zet die 64 rijen met elk tien gewichten onder elkaar en je hebt
-          nu de eerste <b>matrix</b>, W₁. Zo ziet die er voor één neuron uit.
-        </p>
-        <div class="sample">
-          <small>Neuron 6 · ronde 500 · afgeronde waarden</small>
-          <div id="sampleRow"></div>
-          <p>Alleen de laatste vier bits zijn 1. De andere zes producten zijn dus nul.</p>
-          <div class="math">−2,266 + 2,167 − 1,981 + 2,210 + bias 1,804 ≈ 1,933</div>
-        </div>
-        <p>
-          De functie <b>ReLU</b> laat positieve sommen door en vervangt negatieve sommen door nul.
-          Neuron 6 geeft dus 1,933 door. Dezelfde berekening gebeurt bij de 63 andere neuronen, elk met
-          hun eigen gewichten.
-        </p>
-        <h3>De training bepaalt de getallen</h3>
-        <p>
-          In de tweede matrix, W₂, heeft elke uitgang 64 gewichten. De verbinding van neuron 6 naar
-          FizzBuzz heeft na training gewicht 1,596. Dit neuron draagt dus ongeveer
-          <b>1,933 × 1,596 = 3,085</b> bij. Met de andere bijdragen en de uitvoerbias komt FizzBuzz op
-          11,890.
-        </p>
-        <p>
-          Het netwerk heeft daarmee 640 + 256 gewichten en 64 + 4 biases. Die
-          <b>964 trainbare getallen</b> vormen samen met de architectuur het model. De Kotlin-code voert
-          de berekeningen uit. Bij het voorspellen blijven de getallen vast, bij het leren veranderen
-          ze.
-        </p>
-        <p>
-          De vier scores voor 15 zijn achtereenvolgens 2,397, −2,658, −12,643 en 11,890.
-          <b>Softmax</b> zet die scores om in kansen die samen 100% zijn. FizzBuzz wint met 99,9924%. Zo
-          komt mijn programma bij het vierde woord uit de lijst.
-        </p>
-      </section>
-      <section>
-        <h2>Van invoer naar uitvoer</h2>
-        <p>Welke gewichten tellen mee als ik 15 invoer? Alleen de vier bits voor 1, 2, 4 en 8 staan aan.
-          In de berekening kun je één neuron volgen en zien hoeveel het bijdraagt aan de score voor FizzBuzz.</p>
-        <a href="berekening.html">Volg een getal door beide matrices →</a>
-      </section>
-      <section>
-        <h2>Hoe het model leert</h2>
-        <p>Bij de eerste poging geeft mijn netwerk het juiste antwoord op 105 maar 6,8% kans.
-          Ik laat het zien wat het antwoord had moeten zijn. Hoe bepaalt het dan welke gewichten
-          omhoog moeten en welke omlaag?</p>
-        <a href="training.html">Reken één trainingsstap na →</a>
-      </section>
-      <section>
-        <h2>Zelf trainen in de browser</h2>
-        <p>Kies een testgetal en start de training. Je ziet de gewichten en de vier kansen veranderen.
-          Pauzeer na één voorbeeld of laat het netwerk alle 923 trainingsgetallen verwerken.
-          Je kunt tussendoor een andere voorspelling opvragen.</p>
-        <a href="trainen.html">Start de interactieve training →</a>
-      </section>
-      <section id="demo">
-        <h2>Mijn model in Claude Code</h2>
-        <p>Ik wilde mijn eigen model gebruiken in dezelfde terminal waarin ik dagelijks programmeer.
-          Daarom gaf ik het een lokale HTTP-server. Claude Code stuurt het getal naar die server
-          en laat het antwoord van mijn Kotlin-model zien.</p>
-        <figure class="terminal">
-          <a href="claude.html"><img src="claude-code.png" loading="lazy" width="1245" height="990"
-            alt="Claude Code met mijn lokale model fizzbuzz. Op 15 volgt FizzBuzz en op 9 volgt Fizz."></a>
-          <figcaption>Claude Code · twee voorspellingen van het lokale model</figcaption>
-        </figure>
-        <a href="claude.html">Koppel het model aan Claude Code →</a>
-      </section>
-      <section>
-        <h2>Van tekst naar tokens</h2>
-        <p>Voor FizzBuzz vertaal ik een getal naar tien bits. Hoe werkt dat als de invoer een tekening
-          is, of een hele zin? Met een kleine tokenizer kun je zelf proberen hoe woorden een nummer
-          krijgen en hoe dat nummer naar een rij getallen verwijst.</p>
-        <a href="tokens.html">Vergelijk bits, pixels en tokens →</a>
-      </section>
-      <section id="code">
-        <h2>De Kotlin-code</h2>
-        <p>De encoder maakt de invoer, het netwerk berekent de kansen en de trainer past de gewichten aan.
-          Door die taken apart te houden kan ik hetzelfde model gebruiken in de terminal en achter de HTTP-server.</p>
-        <a href="kotlin.html">Bekijk de Kotlin-code per stap →</a>
-      </section>
-      <section>
-        <h2>Verder met LoRA</h2>
-        <p>Voor mijn volgende experiment begin ik met een bestaand taalmodel.
-          Op mijn Mac train ik een kleine adapter die het model helpt om fictieve meldingen
-          van een museum bij de juiste afdeling te bezorgen.</p>
-        <a href="https://robbertvdzon.github.io/museum-meldingen-ai/">Lees hoe ik een taalmodel bijstuur met LoRA →</a>
-      </section>
-    </article>
-  </main>
-  <footer>
-    <a href="#top">Terug naar boven ↑</a
-    ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Alle Kotlin-code op GitHub ↗</a>
-  </footer>
-  <script src="weights.js"></script>
-  <script src="model.js"></script>
-  <script src="article.js"></script>
-  <script>
-    const legacy = {
-      model: "berekening",
-      leren: "training",
-      claude: "claude",
-      invoer: "tokens",
-    };
-    function route() {
-      const target = legacy[location.hash.slice(1)];
-      if (typeof target === "string") location.replace(target + ".html" + location.hash);
-    }
-    route();
-    window.addEventListener("hashchange", route);
-  </script>
-</body>
+      <article>
+        <section id="spel">
+          <h2>
+            Kan een neuraal netwerk
+            <a href="https://en.wikipedia.org/wiki/Fizz_buzz">FizzBuzz</a> leren?
+          </h2>
+          <p>
+            Bij FizzBuzz tel je hardop. Voor een veelvoud van 3 zeg je <b>Fizz</b>, voor een veelvoud
+            van 5 <b>Buzz</b>. Is het getal door allebei deelbaar, dan zeg je <b>FizzBuzz</b>. Anders
+            noem je gewoon het getal.
+          </p>
+          <p>
+            Als programmeur zou ik die regels in een paar regels code vastleggen. Voor dit experiment
+            wilde ik weten of een neuraal netwerk de patronen zelf kon ontdekken. Ik gebruikte het
+            gewone algoritme om voorbeelden met het juiste antwoord te maken. Bij een voorspelling
+            krijgt het netwerk alleen het getal te zien.
+          </p>
+          <p>
+            Ik hield de getallen 1 tot en met 100 apart voor de test. Een daarvan is <b>45</b>. Het
+            netwerk heeft dat getal tijdens het trainen nooit gezien. Komt het toch op FizzBuzz uit?
+          </p>
+        </section>
+        <section id="bouw">
+          <h2>Hoe werkt mijn AI-model?</h2>
+          <p>
+            Mijn programma zet 45 eerst om in bits. Het netwerk gebruikt die bits om vier scores te
+            berekenen, één voor elke mogelijke uitkomst. In het schema heb ik het netwerk verkleind tot
+            zes bits en drie neuronen, zodat je alle berekeningen kunt volgen.
+          </p>
+          <figure class="mini" id="mini-titel">
+            <a href="fizzbuzz-45.svg" aria-label="Bekijk de berekening voor 45 op volledige grootte">
+              <img
+                src="fizzbuzz-45.svg"
+                width="1000"
+                height="1080"
+                alt="45 wordt 101101. Na ReLU geven de neuronen 1,60, 0,00 en 0,96 door. De onderste rij geeft FizzBuzz de hoogste score, 2,94."
+              />
+            </a>
+          </figure>
+          <p>
+            <b>Lees de eerste matrix van boven naar beneden.</b> Een gewicht bepaalt hoeveel een bit
+            bijdraagt aan de som van een neuron. Voor 45 staan de bits bij 1, 4, 8 en 32 aan. In kolom
+            N1 tel je dus −0,32 − 0,36 + 1,34 + 0,94 op. Dat geeft 1,60.
+          </p>
+          <p>
+            <b>ReLU zet elke negatieve som op nul.</b> Positieve waarden blijven gelijk. Bij N2 is de
+            som −4,10. Dat neuron geeft daarom 0 door, ook al zijn sommige van zijn gewichten positief.
+          </p>
+          <p>
+            <b>Lees nu de oranje rij van links naar rechts.</b> De drie neuronen leveren 1,60, 0 en
+            0,96. Vermenigvuldig elk getal met het gewicht eronder in de rij FizzBuzz. De drie producten
+            samen geven een score van 2,94. Softmax zet alle vier de scores om in kansen die samen 100%
+            zijn. In dit voorbeeld wint FizzBuzz met 77,58%.
+          </p>
+          <h3>Wat is een bias?</h3>
+          <p>
+            Een bias is een extra getal dat een neuron bij zijn som optelt, ongeacht de invoer. In het
+            schema heb ik de biases weggelaten. Stel dat N2 een bias van +5 had. Dan zou de som vóór
+            ReLU van −4,10 naar +0,90 gaan. Het neuron zou dus wél iets doorgeven. Tijdens het trainen
+            leert het model ook die extra getallen.
+          </p>
+          <h3>Van het schema naar mijn Kotlin-model</h3>
+          <p>
+            Het echte netwerk gebruikt tien bits en 64 verborgen neuronen. Ik noem de twee
+            gewichtsmatrices W₁ en W₂. W₁ verbindt de bits met de neuronen, W₂ verbindt de neuronen met
+            de vier uitkomsten. Samen met de biases zijn dat 964 getallen die het netwerk kan aanpassen.
+          </p>
+          <p>
+            Hieronder zie je één echt neuron na 500 trainingsrondes. De code bewaart de gewichten van
+            een neuron op één rij. In het schema hierboven stonden ze in één kolom.
+          </p>
+          <div class="sample">
+            <small>Neuron 6 · invoer 45 · afgeronde waarden</small>
+            <div id="sampleRow"></div>
+            <p>
+              De vier actieve bits leveren samen ongeveer 0,206 op. De bias van dit neuron is 1,804.
+            </p>
+            <div class="math">0,206 + 1,804 = 2,010 → ReLU → 2,010</div>
+          </div>
+          <p>
+            In W₂ is het gewicht van neuron 6 naar FizzBuzz ongeveer 1,596. Het neuron draagt dus 2,010
+            × 1,596 ≈ 3,208 bij aan die score. Na de andere 63 bijdragen en de uitvoerbias komt FizzBuzz
+            op 17,758. Ook het getrainde model kiest voor 45 dus <b>FizzBuzz</b>.
+          </p>
+          <p>
+            In de interactieve berekening kun je alle gewichten, tussenstappen en vier kansen voor 45
+            bekijken en zelf een ander getal invoeren.
+          </p>
+          <a href="berekening.html">Bekijk de volledige berekening →</a>
+        </section>
+        <section>
+          <h2>Hoe het model leert</h2>
+          <p>
+            Ik begin met willekeurige gewichten en zet de biases op nul. Het netwerk kan dan al vier
+            scores berekenen, maar heeft nog geen enkel voorbeeld gezien. Voor 105 geeft het FizzBuzz op
+            dat moment maar 6,8% kans.
+          </p>
+          <p>
+            Ik vergelijk de voorspelling met het juiste antwoord. De <b>loss</b> geeft aan hoe slecht de
+            voorspelling was. Met <b>backpropagation</b> bereken ik voor elk gewicht en elke bias welke
+            invloed een kleine verandering op die loss heeft. Daarna zet ik een kleine stap in de
+            richting die de loss moet verkleinen. Dat heet <b>gradient descent</b>.
+          </p>
+          <p>
+            Mijn model past de gewichten <b>na elk voorbeeld</b> aan. In één trainingsronde komen de
+            getallen 101 tot en met 1023 elk één keer voorbij. Dat zijn 923 updates. Voor de volgende
+            ronde schud ik de voorbeelden opnieuw. Na 500 rondes heeft het model 461.500 updates gehad.
+          </p>
+          <p>
+            Bij de eindtest voorspelde het netwerk alle 923 trainingsvoorbeelden correct. Van de 100
+            apart gehouden getallen kreeg het er 94 goed. Het kent de voorbeelden dus beter dan het de
+            regel beheerst.
+          </p>
+          <p>
+            <a href="training.html">Volg één trainingsstap →</a> Bekijk hoe het netwerk van 105 leert en
+            wat er met twee gewichten gebeurt.
+          </p>
+          <p>
+            <a href="trainen.html">Train zelf in de browser →</a> Kies een testgetal en zie de kansen
+            veranderen terwijl het netwerk leert. Je kunt op elk moment pauzeren.
+          </p>
+        </section>
+        <section id="demo">
+          <h2>Ons eigen model gebruiken via Claude Code</h2>
+          <p>
+            Om het model vanuit Claude Code aan te roepen, heb ik er een kleine REST-API omheen gebouwd.
+            De lokale Kotlin-server volgt het deel van de Anthropic Messages API dat nodig is om tekst
+            te ontvangen en terug te sturen.
+          </p>
+          <p>
+            In het startscript stel ik het serveradres en de modelnaam <code>fizzbuzz</code> in. Typ ik
+            45, dan stuurt Claude Code een HTTP-verzoek naar <code>POST /v1/messages</code>. Mijn server
+            zet het getal om in bits, vraagt het netwerk om een voorspelling en stuurt het antwoord
+            terug.
+          </p>
+          <figure class="terminal">
+            <a href="claude.html"
+              ><img
+                src="claude-code.png"
+                loading="lazy"
+                width="1245"
+                height="990"
+                alt="Claude Code met mijn lokale model fizzbuzz. Op 45 volgt FizzBuzz en op 9 volgt Fizz."
+            /></a>
+            <figcaption>Claude Code · twee voorspellingen van het lokale model</figcaption>
+          </figure>
+          <a href="claude.html">Koppel het model aan Claude Code →</a>
+        </section>
+        <section>
+          <h2>Hoe worden getallen, afbeeldingen en tekst invoer voor een model?</h2>
+          <p>
+            Een neuraal netwerk rekent met getallen. Bij FizzBuzz kies ik zelf wat elk van de tien
+            posities in de invoervector betekent. Bij een afbeelding kan ik de helderheid van elke pixel
+            op een vaste plek zetten. Een tekening van 5 bij 7 pixels levert dan 35 getallen op.
+          </p>
+          <p>
+            Bij tekst splitst een <b>tokenizer</b> een zin in stukjes, bijvoorbeeld een woord of een
+            deel ervan. Elk stukje krijgt een nummer. Dat nummer wijst een rij aan in een tabel met
+            geleerde getallen. Die rij heet een <b>embedding</b>.
+          </p>
+          <p>
+            Bij mijn eerste Tik-Tak-model heette die tabel <b>E</b> en de matrix voor de uitvoer
+            <b>W</b>. Bij FizzBuzz heb ik geen opzoektabel nodig. De bits zijn al de invoer. Daarom
+            gebruik ik hier W₁ voor de eerste berekening en W₂ voor de tweede.
+          </p>
+          <p>
+            Een taalmodel kan meerdere tokens tegelijk als context gebruiken. Het berekent vervolgens
+            een score voor elk mogelijk volgend token. De software kiest er één en voegt dat toe aan de
+            context. Zo kan er token voor token een antwoord ontstaan.
+          </p>
+          <a href="tokens.html">Probeer de tokenizer en vergelijk de invoervormen →</a>
+        </section>
+        <section id="code">
+          <h2>Source code</h2>
+          <p>
+            De repository bevat het Kotlin-model, de lokale server en de interactieve JavaScript-versie.
+            In de README volg je 45 vanuit de terminal door de code en zie je waar de training de
+            gewichten aanpast.
+          </p>
+          <a href="https://github.com/robbertvdzon/fizzbuzz-ai"
+            >Bekijk de broncode en README op GitHub →</a
+          >
+        </section>
+      </article>
+    </main>
+    <footer>
+      <a href="#top">Terug naar boven ↑</a
+      ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Alle Kotlin-code op GitHub ↗</a>
+    </footer>
+    <script src="weights.js"></script>
+    <script src="model.js"></script>
+    <script src="article.js"></script>
+    <script>
+      const legacy = {
+        model: "berekening",
+        leren: "training",
+        claude: "claude",
+        invoer: "tokens",
+      };
+      function route() {
+        const target = legacy[location.hash.slice(1)];
+        if (typeof target === "string") location.replace(target + ".html" + location.hash);
+      }
+      route();
+      window.addEventListener("hashchange", route);
+    </script>
+  </body>
 </html>

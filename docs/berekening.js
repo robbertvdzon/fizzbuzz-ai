@@ -118,4 +118,8 @@ document.querySelectorAll("[data-n]").forEach(
       render(true);
     }),
 );
-render(true);
+if ($("number").value === "45") {
+  $("neuron").value = 6;
+  $("out").value = 3;
+  render();
+} else render(true);

@@ -11,7 +11,7 @@ document
 if (document.getElementById("network")) {
   // Het openingsdiagram vat verbindingen samen. Alle 64 activaties zijn afzonderlijk zichtbaar.
   function diagram() {
-    const { x, a, k } = forward(weights[500], 15);
+    const { x, a, k } = forward(weights[500], 45);
     const green = "#00675e",
       ink = "#132d31",
       red = "#b64022";
@@ -27,7 +27,7 @@ if (document.getElementById("network")) {
     text(414, 26, "4 KLASSEN");
     x.forEach((v, i) => {
       const y = 61 + i * 31;
-      for (let j = 0; j < 8; j++) line(58, y, 155, 100 + j * 27, v && j === i - 5);
+      for (let j = 0; j < 8; j++) line(58, y, 155, 100 + j * 27, v && j === i - 4);
       svg += `<circle cx="43" cy="${y}" r="13" fill="${v ? green : "#e2e8e1"}"/>`;
       text(43, y + 5, v, v ? "white" : ink, 15);
     });
@@ -47,7 +47,7 @@ if (document.getElementById("network")) {
 
   function explainModel() {
     const m = weights[500],
-      x = bits(15);
+      x = bits(45);
     $("sampleRow").innerHTML = x
       .map(
         (bit, i) =>

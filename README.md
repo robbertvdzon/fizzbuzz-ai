@@ -1,6 +1,6 @@
-# Kan een neuraal netwerk FizzBuzz leren?
+# Het bouwen van een eigen AI-model · FizzBuzz in Kotlin
 
-[Lees het interactieve artikel op GitHub Pages](https://robbertvdzon.github.io/fizzbuzz-ai/) · [Volg 23 door beide matrices](https://robbertvdzon.github.io/fizzbuzz-ai/matrices.html)
+[Lees het interactieve artikel op GitHub Pages](https://robbertvdzon.github.io/fizzbuzz-ai/) · [Volg 45 door beide matrices](https://robbertvdzon.github.io/fizzbuzz-ai/matrices.html)
 
 Eén getal, tien bits, 64 verborgen neuronen en vier klassen. Dit Kotlin-project laat zien hoe een klein netwerk leert, waar het fouten maakt en hoe je het via Claude Code kunt gebruiken. De enige bibliotheek naast Kotlin in de applicatie is Jackson voor JSON.
 
@@ -21,7 +21,7 @@ Gebruik JDK 21 en Maven 3.9. Voer de commando’s uit in de projectmap.
 ```sh
 mvn clean package
 java -jar target/fizzbuzz.jar experiment
-java -jar target/fizzbuzz.jar predict 15 9 105
+java -jar target/fizzbuzz.jar predict 45 9 105
 java -jar target/fizzbuzz.jar serve
 ```
 
@@ -33,14 +33,14 @@ Laat de server draaien en open een tweede terminal in dezelfde map met Claude Co
 ./claude-demo.sh
 ```
 
-Typ eerst 15 en daarna 9. Of voer één voorspelling uit met `./claude-demo.sh --no-session-persistence -p 15`. De CLI kan een waarschuwing tonen over het onbekende model. Getest met Claude Code 2.1.332. Het script gebruikt een dummy-sleutel voor deze lokale sessie. Stop de server met Ctrl+C.
+Typ eerst 45 en daarna 9. Of voer één voorspelling uit met `./claude-demo.sh --no-session-persistence -p 45`. De CLI kan een waarschuwing tonen over het onbekende model. Getest met Claude Code 2.1.332. Het script gebruikt een dummy-sleutel voor deze lokale sessie. Stop de server met Ctrl+C.
 
 Zonder Claude Code werkt dezelfde server met curl.
 
 ```sh
 curl http://127.0.0.1:18185/v1/messages \
   -H 'Content-Type: application/json' \
-  -d '{"model":"fizzbuzz","max_tokens":16,"messages":[{"role":"user","content":"15"}]}'
+  -d '{"model":"fizzbuzz","max_tokens":16,"messages":[{"role":"user","content":"45"}]}'
 ```
 
 De lokale demo ondersteunt tekst en streaming op de Messages-route. Alleen het laatste gebruikersbericht telt. Er is geen authenticatie, toolgebruik of echte tokenmeting. Laat de server op de loopback-interface staan.
@@ -58,6 +58,20 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). In [dezel
 | Report | Voorspellingen vergelijken met de labels |
 | Messages | Tekst omzetten en de gekozen klasse teruggeven |
 | [MessagesApi](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) | HTTP, JSON en server-sent events |
+
+### Volg 45 door de broncode
+
+1. [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt) koppelt de onderdelen aan elkaar. Bij `predict 45` en `serve` gebruikt het programma seed 42. Het traint eerst en houdt de getallen 1 tot en met 100 buiten de training.
+2. [BinaryEncoder.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/BinaryEncoder.kt) zet 45 om in `0000101101`. Alleen de posities voor 32, 8, 4 en 1 leveren een bijdrage.
+3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/ModelService.kt) voert de voorspelling uit. In `activate` combineert elk van de 64 neuronen zijn rij van W₁ met de invoer. Het telt zijn bias erbij op en vervangt een negatieve uitkomst door nul. In `softmax` combineert het model de 64 activaties met de vier rijen van W₂ en de vier uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
+4. [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Model.kt) kiest in `predict` de klasse met de hoogste kans. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
+5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse Getal stuurt de adapter het oorspronkelijke getal terug.
+
+### Waar veranderen de gewichten?
+
+[TrainingDataService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/TrainingDataService.kt) gebruikt de spelregels om de juiste antwoorden te maken. [TrainingService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/TrainingService.kt) schudt de voorbeelden en roept voor elk voorbeeld één keer `learn` aan. Een ronde bevat 923 updates.
+
+In `ModelService.learn` is de fout per uitgang de voorspelde kans min de doelwaarde. Die doelwaarde is 1 voor de juiste klasse en 0 voor de andere drie. De methode gebruikt de oude W₂ om de fout terug te rekenen naar de verborgen laag. Daarna past hij ook W₂ aan. De biases krijgen hun eigen update. Zo verandert het gedrag bij de volgende voorspelling.
 
 ## Reproduceren
 
