@@ -75,11 +75,24 @@
             berekenen, één voor elke mogelijke uitkomst. In het schema heb ik het netwerk verkleind tot
             zes bits en drie neuronen, zodat je alle berekeningen kunt volgen.
           </p>
+          <h3>Twee matrices, twee stappen</h3>
+          <p>
+            W₁ combineert de zes bits van 45 tot drie sommen. ReLU zet negatieve sommen op nul.
+            W₂ gebruikt de drie overgebleven waarden om voor elk mogelijk antwoord een score te
+            berekenen. Softmax zet die scores om in kansen.
+          </p>
+          <figure class="matrix-flow" aria-label="Van 45 naar FizzBuzz via twee gewichtsmatrices">
+            <div><b>Invoer</b><code>101101</code><span>45 in zes bits</span></div>
+            <div class="first"><b>Matrix W₁</b><i aria-hidden="true"></i><span>6 bits × 3 neuronen</span></div>
+            <div><b>Na ReLU</b><code>1,60 · 0 · 0,96</code><span>3 neuronwaarden</span></div>
+            <div class="second"><b>Matrix W₂</b><i aria-hidden="true"></i><span>4 uitkomsten × 3 neuronen</span></div>
+            <div><b>Na softmax</b><strong>FizzBuzz</strong><span>77,58% kans</span></div>
+          </figure>
           <figure class="mini" id="mini-titel">
             <a href="fizzbuzz-45.svg" aria-label="Bekijk de berekening voor 45 op volledige grootte">
               <img
                 src="fizzbuzz-45.svg"
-                width="1000"
+                width="1100"
                 height="1080"
                 alt="45 wordt 101101. In W₁ staat elke rij voor een bit en elke kolom voor een neuron. In W₂ staat elke rij voor een uitkomst. Na ReLU geven de neuronen 1,60, 0,00 en 0,96 door. De onderste rij geeft FizzBuzz de hoogste score, 2,94."
               />
