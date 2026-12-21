@@ -829,7 +829,8 @@ progress {
 
 .matrix {
   width: 100%;
-  border-spacing: 3px;
+  border-collapse: separate;
+  border-spacing: 4px;
   text-align: center;
   font: 650 clamp(10px, 2.4vw, 17px)/1.4 var(--mono);
   table-layout: fixed;
@@ -853,6 +854,8 @@ progress {
 }
 
 .matrix td {
+  border: 0;
+  text-align: center;
   border-radius: 5px;
   color: #132d31;
   background: #c4e3fa;
