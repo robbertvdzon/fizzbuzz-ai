@@ -47,7 +47,7 @@ De lokale demo ondersteunt tekst en streaming op de Messages-route. Alleen het l
 
 ## Code lezen
 
-Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier komen de onderdelen samen. De tabel koppelt elke interface aan de implementatie in het bijbehorende `impl`-package. De gedeelde typen `Example`, `Label`, `Prediction` en `Weights` staan in [common](src/main/kotlin/nl/robbertvdzon/fizzbuzz/common).
+Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier komen de onderdelen samen. De tabel koppelt elke interface aan de implementatie in het bijbehorende `impl`-package. In [common](src/main/kotlin/nl/robbertvdzon/fizzbuzz/common) staan `Example` en `Label`. Het [model](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model) definieert zelf `Prediction` en `Weights`.
 
 | Interface | Implementatie | Verantwoordelijkheid |
 | --- | --- | --- |
@@ -55,9 +55,81 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 | [Model](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) | [ModelService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) | Voorspellen en via `TrainableModel` de gewichten bijstellen |
 | [Training](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/Training.kt) | [TrainingService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/TrainingService.kt) | Voorbeelden schudden en het model trainen |
 | [Report](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/Report.kt) | [ReportService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/impl/ReportService.kt) | Voorspellingen vergelijken met de labels |
-| [Messages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/Messages.kt) | [FizzBuzzMessages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) | Tekst omzetten en de gekozen klasse teruggeven |
+| [Messages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/Messages.kt) | [FizzBuzzMessages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/FizzBuzzMessages.kt) | Tekst omzetten en de gekozen klasse teruggeven |
 
 [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/MessagesApi.kt) verzorgt HTTP, JSON en server-sent events. [SiteExport.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/tools/SiteExport.kt) schrijft met `exportSnapshots` de gewichten voor de interactieve webpagina’s naar `docs/weights.js`.
+
+### Welke onderdelen gebruiken elkaar?
+
+Elke pijl wijst naar een package waarvan de code een type of functie gebruikt. De onderliggende `impl`-packages horen bij hun eigen onderdeel. Alles wordt als één Maven-project gebouwd.
+
+```mermaid
+flowchart TD
+    api --> encoder
+    api --> model
+    api --> common
+    training --> encoder
+    training --> model
+    training --> common
+    report --> model
+    report --> common
+    tools -->|Weights| model
+    model --> common
+    classDef core fill:#d5f4e7,stroke:#00675e,color:#103b38
+    classDef shared fill:#e2eef9,stroke:#185680,color:#12304c
+    class model,encoder core
+    class common shared
+```
+
+`Main.kt` gebruikt alle zeven packages en koppelt de concrete implementaties aan elkaar. Zo krijgt de API een encoder en een getraind model. Bij `export` verzamelt `Main.kt` de gewichten voor ronde 0, 1, 10, 100 en 500. De exportfunctie in `tools` hoeft alleen die momentopnamen te kunnen schrijven.
+
+### Hoe wordt het model getraind?
+
+Bij 105 maken de spelregels het label FizzBuzz. Alleen de bits gaan de voorspelling in. Het model gebruikt het label om de fout te berekenen en zijn gewichten bij te stellen.
+
+```mermaid
+sequenceDiagram
+    participant App as Main.kt
+    participant Data as FizzBuzzExamples
+    participant Bits as BinaryEncoder
+    participant Trainer as TrainingService
+    participant Net as ModelService
+    App->>Data: examples(101..1023)
+    Data->>Bits: encode(105)
+    Bits-->>Data: 0001101001
+    Data-->>App: 923 voorbeelden met bits en label
+    App->>Trainer: fit(model, trainingSet, 500)
+    loop 500 rondes
+        Trainer->>Trainer: Schud de voorbeelden en bepaal de leersnelheid
+        loop Elk van de 923 voorbeelden
+            Trainer->>Net: learn(bits, doel, leersnelheid)
+            Net->>Net: Voorspel, bereken de fout en werk de gewichten bij
+        end
+    end
+    Trainer-->>App: Hetzelfde model is nu getraind
+```
+
+### Hoe komt het antwoord terug in Claude Code?
+
+Bij het starten van de server traint `Main.kt` het model één keer. Daarna volgt elk verzoek deze route.
+
+```mermaid
+sequenceDiagram
+    participant Client as Claude Code
+    participant HTTP as MessagesApi
+    participant Text as FizzBuzzMessages
+    participant Bits as BinaryEncoder
+    participant Net as ModelService
+    Client->>HTTP: POST /v1/messages
+    HTTP->>Text: answer("45")
+    Text->>Bits: encode(45)
+    Bits-->>Text: 0000101101
+    Text->>Net: predict(bits)
+    Net-->>Text: Prediction met FizzBuzz en vier kansen
+    Text->>Text: Log invoer, antwoord en modelkans
+    Text-->>HTTP: FizzBuzz
+    HTTP-->>Client: JSON of streaming
+```
 
 ### Volg 45 door de broncode
 
@@ -65,7 +137,7 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 2. [BinaryEncoder.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/encoder/impl/BinaryEncoder.kt) zet 45 om in `0000101101`. Alleen de posities voor 32, 8, 4 en 1 leveren een bijdrage.
 3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) voert de voorspelling uit. In `activate` combineert elk van de 64 neuronen zijn rij van W₁ met de invoer. Het telt zijn bias erbij op en vervangt een negatieve uitkomst door nul. In `softmax` combineert het model de 64 activaties met de vier rijen van W₂ en de vier uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
 4. De interface [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) beschrijft wat `predict` teruggeeft. In `ModelService.predict` kiest het netwerk de klasse met de hoogste kans. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
-5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse `Number` stuurt de adapter het oorspronkelijke getal terug.
+5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse `Number` stuurt de adapter het oorspronkelijke getal terug.
 
 ### Waar veranderen de gewichten?
 
@@ -78,6 +150,12 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 Wat doet `trainer.fit(model, trainingSet, 500)`? De trainer doorloopt de 923 voorbeelden 500 keer, telkens in een andere volgorde. Bij 105 krijgt `model.learn` de bits `0001101001`, het doel `FizzBuzz` en de leersnelheid. Het model berekent vier kansen en past de gewichten en biases aan. Het volgende voorbeeld gebruikt die bijgewerkte waarden. Na 461.500 updates kun je op hetzelfde model `predict` aanroepen. Daarom geeft `fit` geen nieuw model terug.
 
 In `ModelService.learn` is de fout per uitgang de voorspelde kans min de doelwaarde. Die doelwaarde is 1 voor de juiste klasse en 0 voor de andere drie. De methode gebruikt de oude W₂ om de fout terug te rekenen naar de verborgen laag. Daarna past hij ook W₂ aan. De biases krijgen hun eigen update. Zo verandert het gedrag bij de volgende voorspelling.
+
+## Tests en testdekking
+
+Voer `mvn clean verify` uit en open daarna `target/site/jacoco/index.html` in je browser. JaCoCo meet welke regels en vertakkingen van de Kotlin-code de tests doorlopen. De JavaScript-demo’s op de website vallen buiten deze meting.
+
+De tests vergelijken de resultaten van alle drie de seeds met `docs/resultaten.txt`. Ze schrijven de vijf momentopnamen naar een tijdelijke map en vergelijken die met `docs/weights.js`. De HTTP-tests gebruiken een vrije lokale poort.
 
 ## Reproduceren
 

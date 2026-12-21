@@ -3,9 +3,9 @@ package nl.robbertvdzon.fizzbuzz.model.impl
 import kotlin.math.*
 import kotlin.random.Random
 import nl.robbertvdzon.fizzbuzz.common.Label
-import nl.robbertvdzon.fizzbuzz.common.Prediction
-import nl.robbertvdzon.fizzbuzz.common.Weights
+import nl.robbertvdzon.fizzbuzz.model.Prediction
 import nl.robbertvdzon.fizzbuzz.model.TrainableModel
+import nl.robbertvdzon.fizzbuzz.model.Weights
 
 /**
  * A neural network with one hidden layer. By default, ten input bits feed 64 neurons

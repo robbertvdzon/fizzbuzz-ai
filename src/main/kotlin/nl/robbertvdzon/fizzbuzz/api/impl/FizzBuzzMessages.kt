@@ -1,9 +1,9 @@
-package nl.robbertvdzon.fizzbuzz.messages.impl
+package nl.robbertvdzon.fizzbuzz.api.impl
 
 import java.util.Locale
+import nl.robbertvdzon.fizzbuzz.api.Messages
 import nl.robbertvdzon.fizzbuzz.common.Label
 import nl.robbertvdzon.fizzbuzz.encoder.Encoder
-import nl.robbertvdzon.fizzbuzz.messages.Messages
 import nl.robbertvdzon.fizzbuzz.model.Model
 
 /** Validate the input, make one prediction and log the probability of the returned answer. */

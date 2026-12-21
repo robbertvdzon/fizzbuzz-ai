@@ -1,4 +1,6 @@
-package nl.robbertvdzon.fizzbuzz.common
+package nl.robbertvdzon.fizzbuzz.model
+
+import nl.robbertvdzon.fizzbuzz.common.Label
 
 /** One prediction with probabilities in [Label] order. */
 data class Prediction(val label: Label, val probabilities: DoubleArray) {

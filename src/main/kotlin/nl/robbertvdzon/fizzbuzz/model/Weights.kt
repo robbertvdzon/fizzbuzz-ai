@@ -1,4 +1,4 @@
-package nl.robbertvdzon.fizzbuzz.common
+package nl.robbertvdzon.fizzbuzz.model
 
 /** A snapshot of both weight matrices and their biases for the interactive website. */
 data class Weights(

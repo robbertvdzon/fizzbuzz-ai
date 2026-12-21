@@ -1,4 +1,4 @@
-package nl.robbertvdzon.fizzbuzz.messages
+package nl.robbertvdzon.fizzbuzz.api
 
 /**
  * Handles the text of one user message. The HTTP adapter extracts the text

@@ -6,7 +6,7 @@ import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.util.UUID
-import nl.robbertvdzon.fizzbuzz.messages.Messages
+import nl.robbertvdzon.fizzbuzz.api.Messages
 
 // Local subset of the Anthropic Messages API. Each request is independent and uses no tools.
 class MessagesApi(private val messages: Messages) {

@@ -2,12 +2,13 @@ package nl.robbertvdzon.fizzbuzz
 
 import java.net.BindException
 import kotlin.system.exitProcess
+import nl.robbertvdzon.fizzbuzz.api.impl.FizzBuzzMessages
 import nl.robbertvdzon.fizzbuzz.api.impl.MessagesApi
 import nl.robbertvdzon.fizzbuzz.common.Example
 import nl.robbertvdzon.fizzbuzz.encoder.Encoder
 import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
-import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
 import nl.robbertvdzon.fizzbuzz.model.Model
+import nl.robbertvdzon.fizzbuzz.model.Weights
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
 import nl.robbertvdzon.fizzbuzz.report.impl.ReportService
 import nl.robbertvdzon.fizzbuzz.tools.exportSnapshots
@@ -29,7 +30,7 @@ fun main(args: Array<String>) {
         "experiment" -> runExperiment(trainingSet, dataset.examples(1..100))
         "predict" -> printPredictions(encoder, trainModel(trainingSet), args.drop(1))
         "serve" -> startServer(encoder, trainingSet)
-        "export" -> exportSnapshots(encoder.width, trainingSet)
+        "export" -> exportSnapshots(collectSnapshots(trainingSet))
         else -> throw IllegalArgumentException("Use experiment, predict, serve or export")
     }
 }
@@ -38,13 +39,25 @@ fun main(args: Array<String>) {
 private fun trainModel(
     trainingSet: List<Example>,
     seed: Int = DEFAULT_SEED,
-    afterEpoch: (Int) -> Unit = {}
+    onCheckpoint: (Int, ModelService) -> Unit = { _, _ -> }
 ): Model {
     val model = ModelService(INPUT_BITS, seed)
-    val trainer = TrainingService(seed, afterEpoch)
+    // Epoch zero captures the initial weights before the first update.
+    onCheckpoint(0, model)
+    val trainer = TrainingService(seed) { epoch -> onCheckpoint(epoch, model) }
     // fit updates this instance in place. Return it with its learned weights.
     trainer.fit(model, trainingSet, EPOCHS)
     return model
+}
+
+/** Keep only the epochs used by the interactive article. */
+internal fun collectSnapshots(trainingSet: List<Example>): Map<Int, Weights> {
+    val checkpoints = setOf(0, 1, 10, 100, EPOCHS)
+    val snapshots = linkedMapOf<Int, Weights>()
+    trainModel(trainingSet) { epoch, model ->
+        if (epoch in checkpoints) snapshots[epoch] = model.snapshot()
+    }
+    return snapshots
 }
 
 /** Compare three starting points on the same split. Only the test report lists individual mistakes. */
@@ -69,8 +82,8 @@ private fun printPredictions(encoder: Encoder, model: Model, numbers: List<Strin
 /** Train once before opening the port. Every request uses the same model until the server stops. */
 private fun startServer(encoder: Encoder, trainingSet: List<Example>) {
     println("Training started · ${trainingSet.size} examples · $EPOCHS epochs")
-    val model = trainModel(trainingSet) { epoch ->
-        if (epoch % 100 == 0) println("Training · epoch $epoch of $EPOCHS")
+    val model = trainModel(trainingSet) { epoch, _ ->
+        if (epoch > 0 && epoch % 100 == 0) println("Training · epoch $epoch of $EPOCHS")
     }
     println("Training complete. Starting the server.")
     val messages = FizzBuzzMessages(encoder, model)

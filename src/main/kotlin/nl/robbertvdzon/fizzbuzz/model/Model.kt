@@ -1,7 +1,6 @@
 package nl.robbertvdzon.fizzbuzz.model
 
 import nl.robbertvdzon.fizzbuzz.common.Label
-import nl.robbertvdzon.fizzbuzz.common.Prediction
 
 /**
  * A network that can make predictions using its current weights.
