@@ -5,8 +5,8 @@ import nl.robbertvdzon.fizzbuzz.common.Label
 import nl.robbertvdzon.fizzbuzz.encoder.Encoder
 import nl.robbertvdzon.fizzbuzz.messages.Messages
 import nl.robbertvdzon.fizzbuzz.model.Model
-import nl.robbertvdzon.fizzbuzz.model.prediction
 
+/** Controleert de invoer, vraagt één voorspelling op en logt de modelkans bij het antwoord. */
 class FizzBuzzMessages(
     private val encoder: Encoder,
     private val model: Model,
@@ -20,9 +20,10 @@ class FizzBuzzMessages(
             return error
         }
 
-        val (label, probability) = model.prediction(encoder.encode(n))
+        val prediction = model.predict(encoder.encode(n))
+        val label = prediction.label
         val answer = if (label == Label.Getal) n.toString() else label.name
-        val percentage = "%.4f%%".format(Locale.forLanguageTag("nl-NL"), probability * 100)
+        val percentage = "%.4f%%".format(Locale.forLanguageTag("nl-NL"), prediction.probability * 100)
         log("Invoer: $n | Antwoord: $answer | Modelkans: $percentage")
         return answer
     }

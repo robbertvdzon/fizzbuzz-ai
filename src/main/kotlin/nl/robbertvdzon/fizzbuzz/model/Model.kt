@@ -3,18 +3,14 @@ package nl.robbertvdzon.fizzbuzz.model
 import nl.robbertvdzon.fizzbuzz.common.Label
 import nl.robbertvdzon.fizzbuzz.common.Prediction
 
+/** Alleen voorspellen. De aanroeper geeft de bits mee, zonder het juiste antwoord. */
 interface Model {
-    fun probabilities(input: DoubleArray): DoubleArray
+    /** Bereken alle klassekansen en kies de klasse met de hoogste kans. */
+    fun predict(input: DoubleArray): Prediction
 }
 
+/** De trainer gebruikt dit uitgebreidere contract om ook gewichten te kunnen aanpassen. */
 interface TrainableModel : Model {
+    /** Voer één update uit met het juiste antwoord [target] en leersnelheid [rate]. */
     fun learn(input: DoubleArray, target: Label, rate: Double)
-}
-
-fun Model.predict(input: DoubleArray): Label = prediction(input).label
-
-fun Model.prediction(input: DoubleArray): Prediction {
-    val p = probabilities(input)
-    val winner = Label.entries.maxBy { p[it.ordinal] }
-    return Prediction(winner, p[winner.ordinal])
 }

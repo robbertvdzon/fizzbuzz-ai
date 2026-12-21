@@ -8,17 +8,16 @@ import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
 import nl.robbertvdzon.fizzbuzz.export.exportSnapshots
 import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
-import nl.robbertvdzon.fizzbuzz.model.predict
 import nl.robbertvdzon.fizzbuzz.report.Report
 import nl.robbertvdzon.fizzbuzz.report.impl.ReportService
+import nl.robbertvdzon.fizzbuzz.training.FizzBuzzExamples
 import nl.robbertvdzon.fizzbuzz.training.Training
 import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
-import nl.robbertvdzon.fizzbuzz.trainingdata.TrainingData
-import nl.robbertvdzon.fizzbuzz.trainingdata.impl.TrainingDataService
 
 fun main(args: Array<String>) {
     val encoder: Encoder = BinaryEncoder(10)
-    val data: TrainingData = TrainingDataService(encoder)
+    val data = FizzBuzzExamples(encoder)
+    // Alleen deze 923 voorbeelden mogen de gewichten veranderen. 1..100 blijft apart voor de test.
     val train = data.examples(101..1023)
     val report: Report = ReportService()
     val command = args.firstOrNull() ?: "experiment"
@@ -53,7 +52,8 @@ fun main(args: Array<String>) {
             }
             "predict" -> for (arg in args.drop(1)) {
                 val x = encoder.encode(arg.toInt())
-                println("$arg  ${model.predict(x)}  ${model.probabilities(x).contentToString()}")
+                val prediction = model.predict(x)
+                println("$arg  ${prediction.label}  ${prediction.probabilities.contentToString()}")
             }
         }
     }

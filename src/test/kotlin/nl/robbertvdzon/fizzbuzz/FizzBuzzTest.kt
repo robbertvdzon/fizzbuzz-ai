@@ -7,27 +7,27 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import nl.robbertvdzon.fizzbuzz.api.MessagesApi
 import nl.robbertvdzon.fizzbuzz.common.Label
+import nl.robbertvdzon.fizzbuzz.common.Prediction
 import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
 import nl.robbertvdzon.fizzbuzz.messages.Messages
 import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
 import nl.robbertvdzon.fizzbuzz.model.Model
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
-import nl.robbertvdzon.fizzbuzz.model.predict
+import nl.robbertvdzon.fizzbuzz.training.FizzBuzzExamples
 import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
-import nl.robbertvdzon.fizzbuzz.trainingdata.impl.TrainingDataService
 import org.junit.Assert.*
 import org.junit.Test
 
 class FizzBuzzTest {
     private val encoder = BinaryEncoder(10)
-    private val data = TrainingDataService(encoder)
+    private val data = FizzBuzzExamples(encoder)
 
     @Test fun logMatchesTheReturnedPrediction() {
         var calls = 0
         val model = object : Model {
-            override fun probabilities(input: DoubleArray): DoubleArray {
+            override fun predict(input: DoubleArray): Prediction {
                 calls++
-                return doubleArrayOf(0.05, 0.1, 0.05, 0.8)
+                return Prediction(Label.FizzBuzz, doubleArrayOf(0.05, 0.1, 0.05, 0.8))
             }
         }
         val lines = mutableListOf<String>()
@@ -49,17 +49,25 @@ class FizzBuzzTest {
             listOf(1,3,5,15).map { data.examples(it..it).single().target })
     }
 
+    @Test fun predictionReportsTheHighestProbability() {
+        val model = ModelService(10, 42)
+        for (n in 1..100) {
+            val prediction = model.predict(encoder.encode(n))
+            assertEquals(prediction.probabilities.max(), prediction.probability, 0.0)
+        }
+    }
+
     @Test fun trainingUpdatesBothLayers() {
         val model = ModelService(10, 42)
         val x = encoder.encode(105)
         val before = model.snapshot()
-        val p = model.probabilities(x)
+        val p = model.predict(x).probabilities
         assertEquals(1.0, p.sum(), 1e-12)
         model.learn(x, Label.FizzBuzz, 0.05)
         val after = model.snapshot()
         assertFalse(before.w1.contentDeepEquals(after.w1))
         assertFalse(before.w2.contentDeepEquals(after.w2))
-        assertTrue(model.probabilities(x)[3] > p[3])
+        assertTrue(model.predict(x).probabilities[3] > p[3])
         java.io.File("target/step.json").writeText(ObjectMapper().writeValueAsString(after))
     }
 
@@ -67,8 +75,8 @@ class FizzBuzzTest {
         val train = data.examples(101..1023)
         val model = ModelService(10, 42)
         TrainingService(42).fit(model, train, 500)
-        assertTrue(train.all { model.predict(it.input) == it.target })
-        val misses = data.examples(1..100).filter { model.predict(it.input) != it.target }
+        assertTrue(train.all { model.predict(it.input).label == it.target })
+        val misses = data.examples(1..100).filter { model.predict(it.input).label != it.target }
         assertEquals(listOf(12,16,24,25,50,79), misses.map { it.number })
         val messages = FizzBuzzMessages(encoder, model)
         assertEquals("FizzBuzz", messages.answer("15"))
