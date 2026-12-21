@@ -1,0 +1,54 @@
+.exchange {
+  max-width: 860px;
+  margin: 36px auto;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+.exchange .client, .exchange li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 14px 22px;
+  border-radius: 12px;
+}
+.exchange .client { background: var(--ink); color: #fffef9; }
+.exchange .client span { text-align: right; }
+.exchange .client strong { color: #ffd199; margin-left: 6px; }
+.exchange .wire {
+  text-align: center;
+  padding: 12px 0;
+  color: var(--green);
+  font: 600 15px/1.5 var(--mono);
+}
+.exchange .local {
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 18px;
+}
+.exchange small { display: block; text-align: center; margin-bottom: 15px; }
+.exchange ol { margin: 0; padding: 0; }
+.exchange li {
+  position: relative;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  margin: 0;
+  background: #e2eff7;
+  color: #144f70;
+}
+.exchange li:nth-child(n+4) { background: #d7f0e7; color: #005249; }
+.exchange li + li { margin-top: 21px; }
+.exchange li + li::before {
+  content: "↓";
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.exchange li strong { text-align: right; font: bold 18px var(--mono); }
+.exchange code { font-size: 15px; color: inherit; }
+@media (max-width: 720px) {
+  .exchange .local { padding: 12px 8px; }
+  .exchange .client, .exchange li { padding: 10px 8px; font-size: 14px; grid-template-columns: 1fr auto; }
+  .exchange .wire, .exchange code { font-size: 12px; }
+  .exchange li strong { grid-column: 2; grid-row: 1 / 3; font-size: 14px; }
+  .exchange li code { grid-column: 1; }
+}

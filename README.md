@@ -25,7 +25,7 @@ java -jar target/fizzbuzz.jar predict 45 9 105
 java -jar target/fizzbuzz.jar serve
 ```
 
-Elk commando traint het model opnieuw. De demo gebruikt seed 42. De vier kansen staan in de volgorde Getal, Fizz, Buzz, FizzBuzz. Getal geeft het oorspronkelijke getal terug.
+Elke aanroep van de JAR traint het model opnieuw. Bij `serve` gebeurt dat één keer bij het starten, vóór het eerste verzoek. De demo gebruikt seed 42. De vier kansen staan in de volgorde Getal, Fizz, Buzz, FizzBuzz. Getal geeft het oorspronkelijke getal terug.
 
 Laat de server draaien en open een tweede terminal in dezelfde map met Claude Code geïnstalleerd.
 
@@ -33,7 +33,7 @@ Laat de server draaien en open een tweede terminal in dezelfde map met Claude Co
 ./claude-demo.sh
 ```
 
-Typ eerst 45 en daarna 9. Of voer één voorspelling uit met `./claude-demo.sh --no-session-persistence -p 45`. De CLI kan een waarschuwing tonen over het onbekende model. Getest met Claude Code 2.1.332. Het script gebruikt een dummy-sleutel voor deze lokale sessie. Stop de server met Ctrl+C.
+Controleer bij de eventuele vertrouwensvraag de projectmap. Kies alleen voor een vertrouwde map `Yes, I trust this folder`. Typ eerst 45 en daarna 9. Met `/exit` keer je terug naar de shell. Of voer één voorspelling uit met `./claude-demo.sh --no-session-persistence -p 45`. De CLI kan een waarschuwing tonen over het onbekende model. Getest met Claude Code 2.1.332. Het script gebruikt alleen een dummywaarde voor `ANTHROPIC_AUTH_TOKEN` voor deze lokale sessie. Stop de server met Ctrl+C.
 
 Zonder Claude Code werkt dezelfde server met curl.
 

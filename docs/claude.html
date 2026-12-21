@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Claude Code · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="claude.css" />
   </head>
   <body class="chapter">
     <header>
@@ -23,81 +24,82 @@
           <small>05 &nbsp; / &nbsp; De koppeling</small>
           <h1>Mijn eigen model in Claude Code</h1>
           <p>
-            Claude Code verzorgt de terminal. Mijn lokale HTTP-server spreekt het stukje van de
-            Anthropic Messages API dat nodig is om tekst terug te sturen. Het Kotlin-model doet de
-            voorspelling. Daar is geen Ollama of extern taalmodel voor nodig.
+            Claude Code is een applicatie die in je terminal draait. Je kunt er via
+            <a href="https://docs.ollama.com/integrations/claude-code">Ollama</a> een lokaal taalmodel
+            mee aanroepen. Je kunt ook een model gebruiken dat je helemaal zelf hebt gebouwd.
+            Daarvoor laat ik mijn Kotlin-server het deel van de Anthropic Messages API spreken
+            dat Claude Code nodig heeft om een bericht te versturen en het antwoord te tonen.
           </p>
-          <pre>
-Claude Code
-  ↓  POST /v1/messages
-MessagesApi       → laatste gebruikerstekst
-FizzBuzzMessages  → geheel getal
-BinaryEncoder     → 10 bits
-ModelService      → 4 kansen
-FizzBuzzMessages  → antwoordtekst
-  ↑  JSON of een stroom gebeurtenissen
-Claude Code</pre
-          >
           <p>
-            De client stuurt meer mee dan mijn getal. De adapter kiest het laatste gebruikersbericht,
-            voegt de tekstblokken samen en haalt de systeemherinneringen van de client eruit. De invoer
-            moet daarna één getal zijn. De server voert geen opdrachten of tools uit.
+            Voor deze demo draait alles op mijn computer. Ik typ <b>45</b> in Claude Code.
+            Mijn server haalt het getal uit het bericht en geeft het aan mijn eigen netwerk.
+            Ollama speelt in deze opstelling geen rol.
           </p>
-          <details>
-            <summary>Probeer het HTTP-verzoek zonder Claude Code</summary>
-            <pre>
-curl http://127.0.0.1:18185/v1/messages \
+          <figure class="exchange" aria-label="De weg van 45 naar FizzBuzz en terug naar Claude Code">
+            <div class="client"><b>Claude Code</b><span>Ik typ <strong>45</strong></span></div>
+            <div class="wire">↓ &nbsp; POST /v1/messages</div>
+            <div class="local">
+              <small>Lokale Kotlin-server · 127.0.0.1</small>
+              <ol>
+                <li><b>Bericht lezen</b><code>MessagesApi</code><strong>“45”</strong></li>
+                <li><b>Getal uitlezen</b><code>FizzBuzzMessages</code><strong>45</strong></li>
+                <li><b>Bits maken</b><code>BinaryEncoder</code><strong>0000101101</strong></li>
+                <li><b>Voorspellen</b><code>ModelService</code><strong>4 kansen</strong></li>
+                <li><b>Antwoord maken</b><code>FizzBuzzMessages</code><strong>FizzBuzz</strong></li>
+              </ol>
+            </div>
+            <div class="wire">↓ &nbsp; Antwoord via JSON of streaming</div>
+            <div class="client"><b>Claude Code</b><span>Ik zie <strong>FizzBuzz</strong></span></div>
+          </figure>
+          <p>Claude Code stuurt ook context mee. De server leest het laatste gebruikersbericht,
+            voegt de tekstblokken samen en verwijdert systeemherinneringen. Wat overblijft moet
+            één geheel getal van 1 t/m 1023 zijn. De server voert geen opdrachten of tools uit.</p>
+          <h2>Terminal 1 · De server starten</h2>
+          <p>Voor de demo heb je Git, JDK 21, Maven 3.9 en Claude Code nodig. Als je de repository
+            al hebt, open dan de projectmap en begin bij <code>mvn clean package</code>.</p>
+          <pre><code>git clone https://github.com/robbertvdzon/fizzbuzz-ai.git
+cd fizzbuzz-ai
+mvn clean package
+java -jar target/fizzbuzz.jar serve</code></pre>
+          <p>Maven bouwt het programma en voert de tests uit. Bij elke start maakt <code>serve</code>
+            een nieuw netwerk met seed 42. Het traint dat netwerk 500 rondes op de getallen 101 t/m 1023.
+            Daarna blijven de geleerde gewichten in het geheugen. Alle verzoeken gebruiken hetzelfde
+            getrainde netwerk zolang de server draait.</p>
+          <p>Wacht tot je deze regel ziet en laat de eerste terminal open.</p>
+          <pre><code>FizzBuzz op http://127.0.0.1:18185/v1/messages</code></pre>
+          <p>Zie je <code>Address already in use</code>? Dan is poort 18185 bezet. Als de demo al
+            in een andere terminal draait, kun je die server gebruiken en hieronder verdergaan.</p>
+          <h2>Terminal 2 · De koppeling testen</h2>
+          <h3>Probeer het HTTP-verzoek zonder Claude Code</h3>
+          <p>Open een tweede terminal in de projectmap. Met dit verzoek kun je eerst controleren
+            of de server voor 45 het juiste antwoord geeft.</p>
+          <pre><code>curl http://127.0.0.1:18185/v1/messages \
   -H 'Content-Type: application/json' \
   -d '{
     "model": "fizzbuzz",
     "max_tokens": 16,
     "messages": [{"role":"user","content":"45"}],
     "stream": false
-  }'</pre
-            >
-            <p>
-              In het JSON-antwoord staat het tekstblok <code>{"type":"text","text":"FizzBuzz"}</code>.
-              Met <code>stream</code> aan volgen message_start, content_block_start,
-              content_block_delta, content_block_stop, message_delta en message_stop. De hele
-              voorspelling past in één delta. De tokenaantallen zijn hier alleen plaatsaanduidingen.
-            </p>
-          </details>
-          <h2>Het startscript</h2>
-          <p>
-            Dit is de volledige inhoud van
-            <a href="https://github.com/robbertvdzon/fizzbuzz-ai/blob/main/claude-demo.sh"><code>claude-demo.sh</code></a>.
-            De URL wijst naar de lokale Kotlin-server. De sleutels zijn dummywaarden. Met <code>--tools ""</code>
-            krijgt Claude Code voor deze demo geen ingebouwde tools, en <code>"$@"</code> geeft extra argumenten door.
-          </p>
-          <pre id="startscript"><code>#!/bin/sh
-set -eu
-export ANTHROPIC_BASE_URL=http://127.0.0.1:18185
-export ANTHROPIC_API_KEY=local-demo
-export ANTHROPIC_AUTH_TOKEN=local-demo
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-exec claude --bare --model fizzbuzz --tools "" "$@"
-</code></pre>
-          <h3>Zelf draaien</h3>
-          <pre><code>git clone https://github.com/robbertvdzon/fizzbuzz-ai.git
-cd fizzbuzz-ai</code></pre>
-          <p>
-            Gebruik JDK 21 en Maven. Open twee terminals in de projectmap. De server traint bij het
-            starten opnieuw met seed 42 en luistert alleen op de lokale computer.
-          </p>
-          <pre>
-# Terminal 1
-mvn clean package
-java -jar target/fizzbuzz.jar serve
-
-# Terminal 2 · met Claude Code
-./claude-demo.sh</pre
-          >
-          <p>
-            Het script zet de basis-URL voor dit proces op <code>http://127.0.0.1:18185</code>, vult een
-            lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 45 en daarna 9. De
-            gele melding gaat over de onbekende modelnaam. De geschatte contextlengte van de client zegt
-            niets over onze tien bits.
-          </p>
+  }'</code></pre>
+          <p>Zoek in het JSON-antwoord naar <code>{"type":"text","text":"FizzBuzz"}</code>.
+            Met <code>stream</code> aan stuurt de server het antwoord als een reeks gebeurtenissen.
+            De hele voorspelling past in één tekstblok. De tokenaantallen zijn plaatsaanduidingen.</p>
+          <h3>Claude Code starten</h3>
+          <p>Voer in dezelfde tweede terminal het volgende commando uit. De instellingen gelden
+            alleen voor deze sessie van Claude Code.</p>
+          <pre id="startscript"><code>env -u ANTHROPIC_API_KEY \
+  ANTHROPIC_BASE_URL=http://127.0.0.1:18185 \
+  ANTHROPIC_AUTH_TOKEN=local-demo \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  claude --bare --model fizzbuzz --tools ""</code></pre>
+          <p>Je kunt ook <code>./claude-demo.sh</code> uitvoeren vanuit de projectmap.
+            Het <a href="https://github.com/robbertvdzon/fizzbuzz-ai/blob/main/claude-demo.sh">startscript</a>
+            doet hetzelfde en geeft eventuele extra argumenten door.</p>
+          <p>Vraagt Claude Code bij <b>Accessing workspace</b> of je de map vertrouwt?
+            Controleer het pad en de inhoud van de map. Kies alleen als je die vertrouwt met de pijl
+            omlaag <b>Yes, I trust this folder</b> en druk op Enter.</p>
+          <p>Typ <b>45</b> en daarna <b>9</b>. Een melding dat Claude Code de modelnaam
+            <code>fizzbuzz</code> niet herkent, kun je in deze demo verwachten.</p>
           <figure class="terminal">
             <img
               src="claude-code.png"
@@ -111,6 +113,19 @@ java -jar target/fizzbuzz.jar serve
           <p>
             Dezelfde server krijgt twee verschillende getallen. Bij 45 wint de klasse FizzBuzz, bij 9 wint Fizz. Claude Code toont telkens de tekst die mijn server terugstuurt.
           </p>
+          <h3>Heb ik een API-sleutel nodig?</h3>
+          <p>De lokale server controleert geen sleutel. In mijn test vroeg Claude Code 2.1.332
+            zonder inloggegevens om een login. Eén tijdelijke waarde voor
+            <code>ANTHROPIC_AUTH_TOKEN</code> volstond. Met <code>env -u ANTHROPIC_API_KEY</code>
+            laat ik een eventueel ingestelde API-sleutel voor dit proces weg.</p>
+          <p><code>ANTHROPIC_BASE_URL</code> stuurt de modelverzoeken naar mijn server.
+            <code>--bare</code> start Claude Code met minimale configuratie en <code>--tools ""</code>
+            schakelt de ingebouwde tools uit. De laatste omgevingsvariabele beperkt overig netwerkverkeer.</p>
+          <h3>Terug naar de terminal</h3>
+          <p>Sluit Claude Code met <code>/exit</code>. Je komt terug bij de opdrachtprompt.
+            Als je rechtstreeks in je shell <code>exec claude</code> typt, vervangt Claude Code
+            die shell en kan de tab bij het afsluiten sluiten. Stop de Kotlin-server in de eerste
+            terminal met <kbd>Ctrl+C</kbd>.</p>
           <p class="links">
             <a data-file="api/MessagesApi">MessagesApi.kt ↗</a>
             <a data-file="impl/FizzBuzzMessages">FizzBuzzMessages.kt ↗</a>
