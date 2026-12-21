@@ -3,6 +3,14 @@ let model, before, shuffle, sequence, step, last, timer;
 function resetLab() {
   pause();
   model = structuredClone(weights[0]);
+  const fixed = $("init").value === "fixed";
+  if (fixed) {
+    for (const row of [...model.w1, ...model.w2, model.b1, model.b2]) row.fill(0.01);
+  }
+  $("initNote").textContent = fixed
+    ? "Alle gewichten en biases beginnen op 0,01. De 64 neuronen krijgen daardoor steeds dezelfde updates. Kijk in W₁ hoe alle rijen gelijk blijven, ook als de getallen veranderen."
+    : "De gewichten beginnen met verschillende willekeurige waarden. Alle biases beginnen op nul. Met dezelfde startwaarden kun je de proef herhalen.";
+  startPredictions = examples.map((n) => forward(model, n).k);
   before = model;
   shuffle = trainingOrder();
   step = 0;
@@ -46,7 +54,8 @@ $("single").onclick = () => train(1);
 $("epoch").onclick = finishRound;
 const examples = [23, 9, 10, 45];
 const neurons = Array.from({ length: 64 }, (_, i) => i);
-const startPredictions = examples.map((n) => forward(weights[0], n).k);
+let startPredictions;
+$("init").onchange = resetLab;
 
 // Bouw de tabellen één keer zodat de scrollpositie tijdens het trainen behouden blijft.
 function matrixCells(id, columns, rows) {
@@ -94,28 +103,36 @@ function predict() {
       const target = expected(n);
       const ok = f.k === target;
       if (ok) correct++;
-      const probabilities = f.p
-        .map(
-          (p, k) =>
-            `<td class="${k === f.k ? "highest" : ""}">${p < 0.0001 ? "&lt;0,01" : fmt(p * 100, 2)}%</td>`,
-        )
-        .join("");
+      const chance = ok ? fmt(f.p[f.k] * 100, 2) + "%" : "—";
       return `<tr><th scope="row">${n}</th><td>${display(n, target)}</td>
-      <td class="${ok ? "rise" : "fall"}">${display(n, f.k)} ${ok ? "✓" : "×"}</td>${probabilities}</tr>`;
+      <td>${display(n, f.k)}</td>
+      <td class="${ok ? "rise" : "fall"}">${ok ? "✓ Goed" : "× Fout"}</td>
+      <td>${chance}</td></tr>`;
     })
     .join("");
   $("stage").textContent =
     step === 0
-      ? "Vóór de training · willekeurige gewichten"
+      ? "Vóór de training · " + ($("init").value === "fixed" ? "alles op 0,01" : "willekeurige gewichten")
       : step === 500 * 923
         ? "Na 500 rondes · training afgerond"
         : timer
           ? "Tijdens de training"
           : "Tussenstand · training gepauzeerd";
+  if (step === 500 * 923) {
+    let hits = 0;
+    for (let n = 1; n <= 100; n++) {
+      if (forward(model, n).k === expected(n)) hits++;
+    }
+    $("feedback").textContent =
+      `${correct} van de 4 voorbeelden goed. Op de hele testset (1 t/m 100) had het model ${hits} van de 100 goed.`;
+    return;
+  }
   $("feedback").textContent =
     `${correct} van de 4 goed. ` +
     (step === 0
-      ? "Deze eerste voorspellingen zijn gebaseerd op toeval."
+      ? $("init").value === "fixed"
+        ? "Alle vier de uitkomsten krijgen 25%. Bij gelijke kansen kiest de code de eerste uitkomst, dus het getal zelf."
+        : "Deze eerste voorspellingen zijn gebaseerd op toeval."
       : "Bij de start voorspelde het netwerk voor deze getallen achtereenvolgens " +
         examples.map((n, i) => display(n, startPredictions[i])).join(", ") +
         ".");

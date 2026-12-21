@@ -750,8 +750,7 @@ article p {
   font: inherit;
   padding: 8px 5px;
 }
-.ledger th,
-.ledger .highest {
+.ledger th {
   font-weight: bold;
 }
 .ledger thead th {
@@ -764,9 +763,15 @@ article p {
 .ledger tbody th {
   background: var(--paper);
 }
-.ledger .highest {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.cases :is(th, td):not(:last-child) {
+  text-align: left;
+}
+.cases thead th {
+  white-space: normal;
+  font-family: system-ui, sans-serif;
+}
+#init {
+  max-width: 100%;
 }
 .ledger tbody tr:hover {
   outline: 1px solid var(--green);
@@ -826,9 +831,9 @@ article p {
     scroll-margin-top: 185px;
   }
   .ledger .cases {
-    font-size: 13px;
+    font-size: clamp(10px, 3.2vw, 13px);
   }
   .cases :is(th, td) {
-    padding: 10px 5px;
+    padding: 10px 2px;
   }
 }

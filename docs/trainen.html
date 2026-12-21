@@ -19,13 +19,18 @@
     <main>
       <article>
         <section>
-          <small>Proef in de browser · vanaf seed 42</small>
+          <small>Proef in de browser</small>
           <h1>Zie hoe het netwerk leert</h1>
           <p>
-            Bij de start zijn de gewichten willekeurig gekozen en staan alle biases op nul. Het netwerk
-            heeft dan nog geen enkel voorbeeld gezien. Voor 45 kiest het bijvoorbeeld Buzz, terwijl 45
-            deelbaar is door 3 én 5 en dus FizzBuzz moet opleveren.
+            Vóór de training heeft het netwerk nog geen voorbeelden gezien. Kies hieronder hoe de
+            gewichten en biases beginnen. Als je wisselt, begint de training opnieuw.
           </p>
+          <label for="init"><b>Beginstand</b></label>
+          <select id="init" autocomplete="off">
+            <option value="random">Willekeurige gewichten</option>
+            <option value="fixed">Alles op 0,01</option>
+          </select>
+          <p id="initNote"></p>
           <p>
             Begin met <b>+1 voorbeeld</b> om één update te bekijken. Met <b>Start training</b> zie je
             hoe de voorspellingen na elke ronde veranderen. Het netwerk oefent met de getallen 101 t/m
@@ -46,20 +51,18 @@
           </div>
           <h3 id="stage">Vóór de training · willekeurige gewichten</h3>
           <p>
-            Vergelijk de voorspelling met het juiste antwoord. De onderstreepte kans is de hoogste van
-            de vier. ‘Getal’ betekent dat het netwerk het invoergetal teruggeeft.
+            Bij een goed antwoord zie je hoeveel kans het model aan dat antwoord gaf.
+            Een hoog percentage is geen garantie dat het model een volgend getal goed voorspelt.
           </p>
           <div class="ledger" tabindex="0" role="region" aria-label="Vier vaste testgevallen">
             <table class="cases">
               <thead>
                 <tr>
                   <th>Invoer</th>
-                  <th>Juist antwoord</th>
-                  <th>Voorspelling</th>
-                  <th>Getal</th>
-                  <th>Fizz</th>
-                  <th>Buzz</th>
-                  <th>FizzBuzz</th>
+                  <th>Verwacht antwoord</th>
+                  <th>Antwoord van het model</th>
+                  <th>Resultaat</th>
+                  <th>Modelkans</th>
                 </tr>
               </thead>
               <tbody id="prediction"></tbody>
@@ -109,7 +112,7 @@
             <table id="w2" class="weights"></table>
           </div>
           <p>
-            De browser gebruikt dezelfde startgewichten, volgorde en leerregel als Kotlin. Kleine
+            Bij een willekeurige start gebruikt de browser dezelfde startgewichten, volgorde en leerregel als Kotlin. Kleine
             afrondingsverschillen kunnen zich opstapelen. Opnieuw laden zet het model terug naar de
             willekeurige startwaarden van seed 42.
           </p>
