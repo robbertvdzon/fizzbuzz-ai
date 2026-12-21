@@ -13,7 +13,7 @@
         <a href="index.html">Het model</a><a href="berekening.html">Van invoer naar uitvoer</a
         ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
         ><a href="twaalf.html">Waarom 12?</a><a aria-current="page" href="claude.html">Claude Code</a
-        ><a href="tokens.html">Tokens</a>
+        ><a href="tokens.html">Tokens</a><a href="kotlin.html">Kotlin-code</a>
       </nav>
     </header>
     <main>
@@ -61,30 +61,24 @@ curl http://127.0.0.1:18185/v1/messages \
               voorspelling past in één delta. De tokenaantallen zijn hier alleen plaatsaanduidingen.
             </p>
           </details>
-          <h3>Zelf draaien</h3>
-          <p>Haal eerst <a href="https://github.com/robbertvdzon/fizzbuzz-ai">de broncode</a> op.</p>
-          <pre>
-git clone https://github.com/robbertvdzon/fizzbuzz-ai.git
-cd fizzbuzz-ai</pre
-          >
+          <h2>Het startscript</h2>
           <p>
-            De browsertraining staat los van deze server. De server traint bij het opstarten zijn eigen
-            Kotlin-model. In het tweede terminalvenster zet het script alleen voor deze sessie de
-            verbinding naar de lokale server op.
+            Dit is de volledige inhoud van
+            <a href="https://github.com/robbertvdzon/fizzbuzz-ai/blob/main/claude-demo.sh"><code>claude-demo.sh</code></a>.
+            De URL wijst naar de lokale Kotlin-server. De sleutels zijn dummywaarden. Met <code>--tools ""</code>
+            krijgt Claude Code voor deze demo geen ingebouwde tools, en <code>"$@"</code> geeft extra argumenten door.
           </p>
-          <pre>
+          <pre id="startscript"><code>#!/bin/sh
+set -eu
 export ANTHROPIC_BASE_URL=http://127.0.0.1:18185
 export ANTHROPIC_API_KEY=local-demo
 export ANTHROPIC_AUTH_TOKEN=local-demo
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-exec claude --bare --model fizzbuzz --tools ""</pre
-          >
-          <p>
-            Deze regels staan al in
-            <a href="https://github.com/robbertvdzon/fizzbuzz-ai/blob/main/claude-demo.sh"
-              >claude-demo.sh</a
-            >. Je hoeft ze dus niet apart uit te voeren.
-          </p>
+exec claude --bare --model fizzbuzz --tools "" "$@"
+</code></pre>
+          <h3>Zelf draaien</h3>
+          <pre><code>git clone https://github.com/robbertvdzon/fizzbuzz-ai.git
+cd fizzbuzz-ai</code></pre>
           <p>
             Gebruik JDK 21 en Maven. Open twee terminals in de projectmap. De server traint bij het
             starten opnieuw met seed 42 en luistert alleen op de lokale computer.

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="nl">
+  <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hoe ik mijn eigen AI-model bouwde · FizzBuzz in Kotlin</title>
   <meta
@@ -7,6 +8,8 @@
     content="Bouw een neuraal netwerk in Kotlin. Volg een getal door twee matrices, stuur de gewichten bij en test het resultaat in Claude Code."
   />
   <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="overview">
   <header>
     <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
     <nav>
@@ -14,7 +17,8 @@
       ><a href="berekening.html">Van invoer naar uitvoer</a
       ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
       ><a href="twaalf.html">Waarom 12?</a><a href="claude.html">Claude Code</a
-      ><a href="tokens.html">Tokens</a>
+      ><a href="tokens.html">Tokens</a><a href="kotlin.html">Kotlin-code</a>
+      <a href="https://en.wikipedia.org/wiki/Fizz_buzz">Fizz Buzz op Wikipedia ↗</a>
     </nav>
   </header>
   <main id="top">
@@ -36,7 +40,7 @@
           role="img"
           aria-label="De tien bits van 15 gaan via 64 neuronen naar vier uitkomsten. FizzBuzz wint."
         ></svg>
-        <figcaption>01 &nbsp; / &nbsp; 15 na 500 rondes · verbindingen schematisch</figcaption>
+        <figcaption>15 na 500 rondes · verbindingen schematisch</figcaption>
       </figure>
     </div>
     <article>
@@ -60,8 +64,8 @@
         <h2>Wat zit er in mijn AI-model?</h2>
         <p>
           Het woord ‘FizzBuzz’ staat in een lijstje met vier mogelijke antwoorden in mijn programma. Het
-          netwerk berekent voor elke keuze één score. Welke score het hoogst uitvalt, hangt af van de
-          getallen die het tijdens de training heeft geleerd.
+          netwerk berekent voor elke klasse een ruwe score. Softmax zet de vier scores om in kansen.
+          Het programma geeft de klasse met de hoogste kans terug.
         </p>
         <div class="pathway" aria-label="De weg van 15 naar FizzBuzz">
           <div><small>Invoer</small><strong>15</strong>één getal</div>
@@ -69,20 +73,49 @@
           <div><small>Netwerk</small><strong>64 → 4</strong>neuronen → scores</div>
           <div><small>Antwoord</small><strong>FizzBuzz</strong>keuze 4</div>
         </div>
-        <figure class="wide mini">
-          <a href="mini.svg"
-            ><img
-              src="mini.svg"
-              alt="Klein rekenvoorbeeld. De bits 1111 leveren via W₁ drie activaties 2, 0, 1. W₂ geeft de scores 1, 2, 0, 3. FizzBuzz wint."
-          /></a>
-          <figcaption>
-            Klik voor groot beeld · handgekozen voorbeeldgewichten, alle biases nul
-          </figcaption>
+        <figure class="mini" aria-labelledby="mini-titel">
+          <h3 id="mini-titel">Hoe 15 FizzBuzz wordt</h3>
+          <div class="matrix-stages">
+            <div class="matrix-stage">
+              <table class="matrix first">
+                <caption>Van zes bits naar drie neuronen</caption>
+                <thead>
+                  <tr><th scope="col">Bitwaarde</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">15 = 001111</th><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+                  <tr><th scope="rowgroup" rowspan="3">W₁ · 3 × 6</th><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                  <tr><td>0</td><td>1</td><td>0</td><td>−1</td><td>0</td><td>0</td></tr>
+                  <tr><td>1</td><td>−1</td><td>1</td><td>1</td><td>0</td><td>−1</td></tr>
+                </tbody>
+              </table>
+              <p class="matrix-note">Elke kolom gebruikt één bit. Na optellen en ReLU houden de drie neuronen 2, 0 en 1 over.</p>
+            </div>
+            <div class="matrix-arrow" aria-hidden="true">↓</div>
+            <div class="matrix-stage">
+              <table class="matrix second">
+                <caption>W₂ · Van drie neuronen naar vier kansen</caption>
+                <thead>
+                  <tr><th scope="col">Klasse</th><th>Getal</th><th>Fizz</th><th>Buzz</th><th>FizzBuzz</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Neuron 1 · 2</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+                  <tr><th scope="row">Neuron 2 · 0</th><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                  <tr><th scope="row">Neuron 3 · 1</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+                  <tr class="matrix-scores"><th scope="row">Score</th><td>1</td><td>2</td><td>0</td><td>3</td></tr>
+                  <tr class="matrix-probs"><th scope="row">Kans</th><td>8,7%</td><td>23,7%</td><td>3,2%</td><td class="winner">64,4%</td></tr>
+                </tbody>
+              </table>
+              <p class="matrix-note">In W₂ (3 × 4) krijgt elke klasse een kolom. Softmax zet de scores om in kansen.</p>
+            </div>
+          </div>
+          <figcaption>Voorbeeldgewichten zijn handgekozen. Alle biases zijn nul.</figcaption>
         </figure>
         <p>
-          In dit kleine voorbeeld vermenigvuldigt de eerste rij van W₁ de vier bits met 1, 0, 1 en 0. De
-          som is 2. De tweede rij levert −1 op, dus ReLU geeft 0 door. De derde levert 1 op. De onderste
-          rij van W₂ maakt daar 1 × 2 + 0 × 0 + 1 × 1 = 3 van. Dat is de hoogste score.
+          Van bovenaf gaan de zes bits <code>001111</code> W₁ in. De drie rijsommen zijn 2, −1 en 1.
+          ReLU maakt van −1 een nul. In W₂ staan de vier klassen naast elkaar. Voor FizzBuzz
+          tel je 2 × 1 + 0 × 0 + 1 × 1 = 3. Softmax geeft die score de grootste kans,
+          ongeveer 64%. Daarom geeft het netwerk FizzBuzz terug.
         </p>
         <h3>De vorm van het echte netwerk</h3>
         <p>
@@ -124,68 +157,16 @@
           komt mijn programma bij het vierde woord uit de lijst.
         </p>
       </section>
-      <section>
-        <small>Verder kijken</small>
+      <section class="chapter-summaries">
         <h2>Volg het experiment</h2>
-        <div class="chapters">
-          <a href="berekening.html"
-            ><small>01 →</small><b>Van invoer naar uitvoer</b>Reken van tien bits via twee matrices naar
-            vier kansen.</a
-          ><a href="training.html"
-            ><small>02 →</small><b>Hoe training werkt</b>Bekijk hoe één voorbeeld de gewichten
-            verandert.</a
-          ><a href="trainen.html"
-            ><small>03 →</small><b>Zelf trainen</b>Voer een getal in en volg je eigen netwerk tijdens
-            het leren.</a
-          ><a href="twaalf.html"
-            ><small>04 →</small><b>Waarom 12?</b>Ontdek waarom het getrainde netwerk hier de mist in
-            gaat.</a
-          ><a href="claude.html"
-            ><small>05 →</small><b>Claude Code</b>Koppel de lokale Kotlin-server aan de
-            chatinterface.</a
-          ><a href="tokens.html"
-            ><small>06 →</small><b>Tokens</b>Vergelijk een getal met pixels en een reeks teksttokens.</a
-          >
-        </div>
-      </section>
-      <section id="code">
-        <small>Leeswijzer &nbsp; / &nbsp; Kotlin</small>
-        <h2>Waar zit welke stap?</h2>
-        <p>
-          Ik heb de opzet van mijn eerste Tik-Tak-project weer gebruikt. In
-          <a data-file="Main">Main.kt</a> verbind ik de onderdelen. De interfaces beschrijven welke
-          gegevens ze uitwisselen. In de map <code>impl</code> staat de uitwerking.
-        </p>
-        <ol>
-          <li>
-            <a data-file="Encoder">Encoder</a> splitst het getal met bitverschuivingen. Voor bit i
-            schuif ik het getal 9 − i plaatsen naar rechts. Met <code>and 1</code> houd ik alleen het
-            laatste bit over.
-          </li>
-          <li>
-            <a data-file="TrainingData">TrainingData</a> maakt een voorbeeld van het getal, de
-            invoervector en het doel. Alleen de generator heeft de deelbaarheidsregels nodig.
-          </li>
-          <li>
-            <a data-file="Model">Model</a> levert kansen. <code>activate</code> berekent de verborgen
-            laag, <code>softmax</code> de scores en kansen. <code>predict</code> kiest het label. Alleen
-            een <code>TrainableModel</code> kan ook leren.
-          </li>
-          <li>
-            <a data-file="Training">Training</a> regelt de volgorde, het aantal herhalingen en de
-            stapgrootte. In <code>learn</code> werk ik W₁ als eerste bij. Zo kan ik de oude W₂ nog
-            gebruiken voor de terugweg.
-          </li>
-          <li>
-            <a data-file="Report">Report</a> vergelijkt voorspellingen met de antwoorden. De
-            <a data-file="Messages">Messages</a>-adapter krijgt alleen de encoder en het getrainde
-            model.
-          </li>
-        </ol>
-        <p>
-          <a data-file="SiteExport">SiteExport.kt</a> bewaart kopieën van de gewichten voor deze pagina.
-          Bij elke aanpassing voert de browser dezelfde berekeningen uit in JavaScript.
-        </p>
+        <p><strong>Van invoer naar uitvoer.</strong> Reken na hoe de tien bits van het getal door twee matrices gaan en vier kansen opleveren. <a href="berekening.html">Bekijk de berekening →</a></p>
+        <p><strong>Hoe het model leert.</strong> Volg één trainingsvoorbeeld en zie hoe de fout bepaalt welke gewichten worden bijgesteld. <a href="training.html">Bekijk een trainingsstap →</a></p>
+        <p><strong>Zelf trainen.</strong> Kies een getal en zie in de browser hoe de voorspelling verandert terwijl het netwerk leert. <a href="trainen.html">Open de interactieve proef →</a></p>
+        <p><strong>Waarom gaat 12 fout?</strong> Bekijk welke klasse wint bij een getal waarop het getrainde netwerk zich vergist. <a href="twaalf.html">Volg getal 12 door het netwerk →</a></p>
+        <p><strong>Claude Code.</strong> Bekijk hoe het startscript de terminal naar de lokale Kotlin-server laat sturen. <a href="claude.html">Bekijk de demo en het script →</a></p>
+        <p><strong>Tokens.</strong> Vergelijk hoe getallen, pixels en tekst worden omgezet naar invoer waarmee een model kan rekenen. <a href="tokens.html">Lees over invoer en tokens →</a></p>
+        <p id="code"><strong>Kotlin.</strong> De code is opgesplitst in een encoder, het netwerk, training en een HTTP-adapter. <a href="kotlin.html">Bekijk de code per stap →</a></p>
+        <p><strong>Verder met LoRA.</strong> Train op je Mac een bestaand taalmodel om fictieve museummeldingen te verdelen. <a href="https://robbertvdzon.github.io/museum-meldingen-ai/">Lees het fine-tuningartikel →</a></p>
       </section>
     </article>
   </main>
@@ -211,4 +192,5 @@
     route();
     window.addEventListener("hashchange", route);
   </script>
+</body>
 </html>

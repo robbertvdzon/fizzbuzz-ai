@@ -692,13 +692,11 @@ nav [aria-current] {
 .chapter h1 {
   font-size: clamp(38px, 5vw, 62px);
 }
-.chapters,
 .odds {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.chapters a,
 .odds div {
   display: block;
   color: var(--ink);
@@ -710,13 +708,11 @@ nav [aria-current] {
   font-size: 15px;
   font-weight: 400;
 }
-.chapters b,
 .odds b {
   display: block;
   font-size: 1.26em;
   margin: 4px 0;
 }
-.chapters a:hover,
 .odds .leading {
   background: #d2f3e7;
   border-color: var(--green);
@@ -727,19 +723,6 @@ nav [aria-current] {
 }
 .odds div {
   padding: 7px 12px;
-}
-.mini {
-  padding: 0;
-  overflow: auto;
-  background: var(--ink);
-}
-.mini img {
-  min-width: 655px;
-}
-.mini figcaption {
-  color: white;
-  margin: 0;
-  padding: 14px;
 }
 #tokens,
 #numbers,
@@ -794,9 +777,6 @@ progress {
   color: var(--green);
 }
 @media (max-width: 640px) {
-  .chapters {
-    grid-template-columns: 1fr;
-  }
   .odds {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -806,4 +786,104 @@ progress {
   .maps canvas {
     min-height: 44px;
   }
+}
+
+.overview article {
+  width: min(1180px, 92%);
+}
+
+.overview article p {
+  max-width: 90ch;
+}
+
+.chapter-summaries p {
+  margin: 0;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.mini {
+  margin: 24px 0;
+  padding: clamp(12px, 4vw, 42px);
+  border-radius: 12px;
+  color: #f3f6ea;
+  background: #132d31;
+}
+
+.mini figcaption {
+  color: #e0ebe5;
+  margin-top: 20px;
+}
+
+.mini h3 {
+  margin: 0 0 14px;
+  color: inherit;
+  font-size: clamp(21px, 3vw, 32px);
+  text-align: center;
+}
+
+.matrix-stage {
+  width: min(100%, 680px);
+  margin: auto;
+}
+
+.matrix {
+  width: 100%;
+  border-spacing: 3px;
+  text-align: center;
+  font: 650 clamp(10px, 2.4vw, 17px)/1.4 var(--mono);
+  table-layout: fixed;
+}
+
+.matrix caption {
+  padding-bottom: 6px;
+  color: #f3f6ea;
+  font: 650 clamp(15px, 2vw, 20px)/1.3 system-ui, sans-serif;
+}
+
+.matrix th:first-child {
+  width: 25%;
+  text-align: left;
+}
+
+.matrix th,
+.matrix td {
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+}
+
+.matrix td {
+  border-radius: 5px;
+  color: #132d31;
+  background: #c4e3fa;
+}
+
+.matrix.second td {
+  background: #a7e8d1;
+}
+
+.matrix .matrix-scores td {
+  background: #dce8e2;
+}
+
+.matrix .matrix-probs td {
+  background: #f6f3e7;
+}
+
+.matrix .matrix-probs .winner {
+  background: #ffbd88;
+}
+
+.mini .matrix-note {
+  margin: 8px 0 0;
+  color: #e0ebe5;
+  font-size: 0.88em;
+  text-align: center;
+}
+
+.matrix-arrow {
+  margin: 3px 0 6px;
+  color: #ffbd88;
+  font-size: 1.8rem;
+  text-align: center;
 }
