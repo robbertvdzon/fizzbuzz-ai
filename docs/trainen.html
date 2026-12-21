@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Zelf trainen · FizzBuzz</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=matrix-3" />
   </head>
   <body class="chapter">
     <header>
@@ -63,9 +63,14 @@
             </table>
           </div>
           <p id="feedback"></p>
+          <p>
+            Met tien bits kun je alle getallen van 0 t/m 1023 invoeren. De getallen 101 t/m 1023
+            horen bij de trainingsset. Alleen 1 t/m 100 tellen mee voor de eindtest.
+            Nul valt buiten beide sets en is deelbaar door zowel 3 als 5.
+          </p>
           <form id="addExample" class="controls">
-            <label for="testNumber">Testgetal (1 t/m 100)</label>
-            <input id="testNumber" type="number" min="1" max="100" step="1" required value="1" />
+            <label for="testNumber">Getal (0 t/m 1023)</label>
+            <input id="testNumber" type="number" min="0" max="1023" step="1" required value="1" />
             <button type="submit">Voorbeeld toevoegen</button>
           </form>
           <div id="notice" role="status"></div>
@@ -128,6 +133,6 @@
     <script src="model.js"></script>
     <script src="article.js"></script>
     <script src="learn.js"></script>
-    <script src="lab.js"></script>
+    <script src="lab.js?v=1024"></script>
   </body>
 </html>

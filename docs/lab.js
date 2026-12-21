@@ -58,15 +58,15 @@ $("addExample").onsubmit = (event) => {
   }
   examples.push(n);
   predict();
-  if (examples.length === 100) {
+  if (examples.length === 1024) {
     $("addExample").hidden = true;
-    $("notice").textContent = "Alle 100 testgetallen staan in de tabel.";
+    $("notice").textContent = "Alle 1024 getallen staan in de tabel.";
     return;
   }
   $("notice").textContent = `${n} staat nu onderaan de tabel.`;
   let next = n;
   do {
-    next = (next % 100) + 1;
+    next = (next + 1) % 1024;
   } while (examples.includes(next));
   field.value = next;
 };
@@ -128,7 +128,9 @@ function predict() {
       const ok = f.k === target;
       if (ok) correct++;
       const chance = ok ? fmt(f.p[f.k] * 100, 2) + "%" : "—";
-      return `<tr><th scope="row">${n}</th><td>${display(n, target)}</td>
+      const source = n > 100 ? "Training" : n === 0 ? "Extra" : "";
+      const tag = source ? `<span class="sample-source">${source}</span>` : "";
+      return `<tr><th scope="row">${n}${tag}</th><td>${display(n, target)}</td>
       <td>${display(n, f.k)}</td>
       <td class="${ok ? "rise" : "fall"}">${ok ? "✓ Goed" : "× Fout"}</td>
       <td>${chance}</td></tr>`;
@@ -136,7 +138,7 @@ function predict() {
     .join("");
   $("stage").textContent = stageTitle();
   let feedback = `${correct} van de ${examples.length} voorbeelden goed.`;
-  if (step === 500 * 923 && examples.length < 100) {
+  if (step === 500 * 923) {
     let hits = 0;
     for (let n = 1; n <= 100; n++) {
       if (forward(model, n).k === expected(n)) hits++;
