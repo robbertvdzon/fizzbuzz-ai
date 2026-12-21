@@ -9,7 +9,6 @@ Eén getal, tien bits, 64 verborgen neuronen en vier klassen. Dit Kotlin-project
 - [Van bits naar een voorspelling](https://robbertvdzon.github.io/fizzbuzz-ai/berekening.html)
 - [Hoe het netwerk leert](https://robbertvdzon.github.io/fizzbuzz-ai/training.html)
 - [Zelf trainen in de browser](https://robbertvdzon.github.io/fizzbuzz-ai/trainen.html)
-- [De fout bij 12](https://robbertvdzon.github.io/fizzbuzz-ai/twaalf.html)
 - [Claude Code koppelen](https://robbertvdzon.github.io/fizzbuzz-ai/claude.html)
 - [Van tekst naar tokens](https://robbertvdzon.github.io/fizzbuzz-ai/tokens.html)
 
@@ -22,7 +21,7 @@ Gebruik JDK 21 en Maven 3.9. Voer de commando’s uit in de projectmap.
 ```sh
 mvn clean package
 java -jar target/fizzbuzz.jar experiment
-java -jar target/fizzbuzz.jar predict 15 12 105
+java -jar target/fizzbuzz.jar predict 15 9 105
 java -jar target/fizzbuzz.jar serve
 ```
 
@@ -34,7 +33,7 @@ Laat de server draaien en open een tweede terminal in dezelfde map met Claude Co
 ./claude-demo.sh
 ```
 
-Typ eerst 15 en daarna 12. Of voer één voorspelling uit met `./claude-demo.sh --no-session-persistence -p 15`. De CLI kan een waarschuwing tonen over het onbekende model. Getest met Claude Code 2.1.332. Het script gebruikt een dummy-sleutel voor deze lokale sessie. Stop de server met Ctrl+C.
+Typ eerst 15 en daarna 9. Of voer één voorspelling uit met `./claude-demo.sh --no-session-persistence -p 15`. De CLI kan een waarschuwing tonen over het onbekende model. Getest met Claude Code 2.1.332. Het script gebruikt een dummy-sleutel voor deze lokale sessie. Stop de server met Ctrl+C.
 
 Zonder Claude Code werkt dezelfde server met curl.
 

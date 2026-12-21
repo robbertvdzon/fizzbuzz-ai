@@ -13,7 +13,7 @@
         <a href="index.html">Het model</a
         ><a aria-current="page" href="berekening.html">Van invoer naar uitvoer</a
         ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
-        ><a href="twaalf.html">Waarom 12?</a><a href="claude.html">Claude Code</a
+        ><a href="claude.html">Claude Code</a
         ><a href="tokens.html">Tokens</a>
       </nav>
     </header>
@@ -28,15 +28,15 @@
             <a href="tokens.html">Bekijk hoe tekst tokens wordt.</a>
           </p>
           <p>
-            Probeer 15 en daarna 12. Wissel van trainingsronde om hetzelfde getal door een eerdere
+            Probeer 15 en daarna 9. Wissel van trainingsronde om hetzelfde getal door een eerdere
             versie van het netwerk te sturen. Alles hieronder rekent in je browser. Voor het voorbeeld
             van de hoofdpagina kies je neuron 6 en uitgang FizzBuzz.
           </p>
           <p><a href="matrices.html">Bekijk beide volledige matrices naast elkaar →</a></p>
-          <div class="wide lab">
+          <div class="calculation">
             <div class="controls">
               <label>Getal <input type="number" id="number" min="1" max="1023" value="15" /></label
-              ><button data-n="15">15</button><button data-n="12">12</button
+              ><button data-n="15">15</button><button data-n="9">9</button
               ><button data-n="105">105</button>
               <label
                 >Trainingsronde
@@ -95,14 +95,13 @@
                   </p>
                 </div>
               </div>
-              <details>
-                <summary>Bekijk beide matrices met getallen</summary>
+              <h4>Bekijk beide matrices met getallen</h4>
                 <p>
                   De rijen en kolommen beginnen bij 0. De laatste kolom bevat de aparte bias van de rij.
                   Schuif binnen de tabel om alle gewichten te zien.
                 </p>
                 <div id="matrices"></div>
-              </details>
+
               <h3>C &nbsp; Eén rij helemaal uitgerekend</h3>
               <p>
                 Vermenigvuldig ieder bit met het gewicht op dezelfde positie. Tel de producten op en
@@ -117,10 +116,9 @@
                 rij uit W₂ en telt zijn bias erbij op. Zo ontstaat één ruwe score per klasse.
               </p>
               <p id="sum" class="math"></p>
-              <details>
-                <summary>Alle 64 bijdragen aan deze score</summary>
+              <h4>Alle 64 bijdragen aan deze score</h4>
                 <div id="terms"></div>
-              </details>
+
               <h3>E &nbsp; Van score naar kans</h3>
               <p>
                 Softmax trekt eerst de hoogste score van alle scores af om grote exponenten te

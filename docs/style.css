@@ -239,8 +239,7 @@ label {
 #validation {
   color: var(--red);
 }
-#bits,
-#testgrid {
+#bits {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 4px;
@@ -327,8 +326,7 @@ summary {
   padding: 14px;
   border-radius: 6px;
 }
-#answer.miss,
-#testgrid .miss {
+#answer.miss {
   color: #982f16;
   background: #ffded1;
 }
@@ -346,20 +344,6 @@ td {
 th:first-child,
 td:first-child {
   text-align: left;
-}
-#testgrid {
-  margin-top: 28px;
-}
-#testgrid button {
-  min-height: 32px;
-  background: #d3eee4;
-  border: 0;
-  padding: 5px;
-  font: 14px var(--mono);
-}
-#testgrid button:hover {
-  background: var(--ink);
-  color: white;
 }
 img {
   border-radius: 12px;
@@ -405,13 +389,6 @@ footer {
   }
   #bars div {
     grid-template-columns: 65px 52px 1fr 75px;
-  }
-  #testgrid {
-    gap: 2px;
-  }
-  #testgrid button {
-    font-size: 12px;
-    padding: 2px;
   }
   .compare > div {
     grid-template-columns: 1fr;
@@ -796,11 +773,22 @@ progress {
   max-width: 90ch;
 }
 
-.chapter-summaries p {
-  margin: 0;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
+.overview .terminal {
+  max-width: 760px;
+  margin: 24px 0;
 }
+.calculation {
+  margin-top: 32px;
+}
+.calculation h4 {
+  margin: 28px 0 12px;
+}
+.calculation #terms {
+  max-height: 340px;
+  overflow: auto;
+}
+.calculation #bars {font-size:clamp(12px,2vw,15px)}
+
 
 .mini {
   margin: 24px 0;

@@ -12,7 +12,7 @@
       <nav>
         <a href="index.html">Het model</a><a href="berekening.html">Van invoer naar uitvoer</a
         ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
-        ><a href="twaalf.html">Waarom 12?</a><a aria-current="page" href="claude.html">Claude Code</a
+        ><a aria-current="page" href="claude.html">Claude Code</a
         ><a href="tokens.html">Tokens</a><a href="kotlin.html">Kotlin-code</a>
       </nav>
     </header>
@@ -93,7 +93,7 @@ java -jar target/fizzbuzz.jar serve
           >
           <p>
             Het script zet de basis-URL voor dit proces op <code>http://127.0.0.1:18185</code>, vult een
-            lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 15 en daarna 12. De
+            lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 15 en daarna 9. De
             gele melding gaat over de onbekende modelnaam. De geschatte contextlengte van de client zegt
             niets over onze tien bits.
           </p>
@@ -103,13 +103,12 @@ java -jar target/fizzbuzz.jar serve
               loading="lazy"
               width="1245"
               height="990"
-              alt="Echte Claude Code-sessie met model fizzbuzz. Op 15 volgt FizzBuzz, op 12 volgt 12."
+              alt="Echte Claude Code-sessie met model fizzbuzz. Op 15 volgt FizzBuzz, op 9 volgt Fizz."
             />
             <figcaption>02 &nbsp; / &nbsp; Claude Code 2.1.332 · lokale sessie met seed 42</figcaption>
           </figure>
           <p>
-            Voor mij zit de waarde van de demo in die tweede regel. Ik kan van het foutieve antwoord
-            terug naar de vier kansen, naar één neuron en uiteindelijk naar de bits die het netwerk zag.
+            Dezelfde server krijgt twee verschillende getallen. Bij 15 wint de klasse FizzBuzz, bij 9 wint Fizz. Claude Code toont telkens de tekst die mijn server terugstuurt.
           </p>
           <p class="links">
             <a data-file="api/MessagesApi">MessagesApi.kt ↗</a>

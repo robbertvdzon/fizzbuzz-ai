@@ -16,7 +16,7 @@
       <a aria-current="page" href="index.html">Het model</a
       ><a href="berekening.html">Van invoer naar uitvoer</a
       ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
-      ><a href="twaalf.html">Waarom 12?</a><a href="claude.html">Claude Code</a
+      ><a href="claude.html">Claude Code</a
       ><a href="tokens.html">Tokens</a><a href="kotlin.html">Kotlin-code</a>
       <a href="https://en.wikipedia.org/wiki/Fizz_buzz">Fizz Buzz op Wikipedia ↗</a>
     </nav>
@@ -158,16 +158,57 @@
           komt mijn programma bij het vierde woord uit de lijst.
         </p>
       </section>
-      <section class="chapter-summaries">
-        <h2>Volg het experiment</h2>
-        <p><strong>Van invoer naar uitvoer.</strong> Reken na hoe de tien bits van het getal door twee matrices gaan en vier kansen opleveren. <a href="berekening.html">Bekijk de berekening →</a></p>
-        <p><strong>Hoe het model leert.</strong> Volg één trainingsvoorbeeld en zie hoe de fout bepaalt welke gewichten worden bijgesteld. <a href="training.html">Bekijk een trainingsstap →</a></p>
-        <p><strong>Zelf trainen.</strong> Kies een getal en zie in de browser hoe de voorspelling verandert terwijl het netwerk leert. <a href="trainen.html">Open de interactieve proef →</a></p>
-        <p><strong>Waarom gaat 12 fout?</strong> Bekijk welke klasse wint bij een getal waarop het getrainde netwerk zich vergist. <a href="twaalf.html">Volg getal 12 door het netwerk →</a></p>
-        <p><strong>Claude Code.</strong> Bekijk hoe het startscript de terminal naar de lokale Kotlin-server laat sturen. <a href="claude.html">Bekijk de demo en het script →</a></p>
-        <p><strong>Tokens.</strong> Vergelijk hoe getallen, pixels en tekst worden omgezet naar invoer waarmee een model kan rekenen. <a href="tokens.html">Lees over invoer en tokens →</a></p>
-        <p id="code"><strong>Kotlin.</strong> De code is opgesplitst in een encoder, het netwerk, training en een HTTP-adapter. <a href="kotlin.html">Bekijk de code per stap →</a></p>
-        <p><strong>Verder met LoRA.</strong> Train op je Mac een bestaand taalmodel om fictieve museummeldingen te verdelen. <a href="https://robbertvdzon.github.io/museum-meldingen-ai/">Lees het fine-tuningartikel →</a></p>
+      <section>
+        <h2>Van invoer naar uitvoer</h2>
+        <p>Welke gewichten tellen mee als ik 15 invoer? Alleen de vier bits voor 1, 2, 4 en 8 staan aan.
+          In de berekening kun je één neuron volgen en zien hoeveel het bijdraagt aan de score voor FizzBuzz.</p>
+        <a href="berekening.html">Volg een getal door beide matrices →</a>
+      </section>
+      <section>
+        <h2>Hoe het model leert</h2>
+        <p>Bij de eerste poging geeft mijn netwerk het juiste antwoord op 105 maar 6,8% kans.
+          Ik laat het zien wat het antwoord had moeten zijn. Hoe bepaalt het dan welke gewichten
+          omhoog moeten en welke omlaag?</p>
+        <a href="training.html">Reken één trainingsstap na →</a>
+      </section>
+      <section>
+        <h2>Zelf trainen in de browser</h2>
+        <p>Kies een testgetal en start de training. Je ziet de gewichten en de vier kansen veranderen.
+          Pauzeer na één voorbeeld of laat het netwerk alle 923 trainingsgetallen verwerken.
+          Je kunt tussendoor een andere voorspelling opvragen.</p>
+        <a href="trainen.html">Start de interactieve training →</a>
+      </section>
+      <section id="demo">
+        <h2>Mijn model in Claude Code</h2>
+        <p>Ik wilde mijn eigen model gebruiken in dezelfde terminal waarin ik dagelijks programmeer.
+          Daarom gaf ik het een lokale HTTP-server. Claude Code stuurt het getal naar die server
+          en laat het antwoord van mijn Kotlin-model zien.</p>
+        <figure class="terminal">
+          <a href="claude.html"><img src="claude-code.png" loading="lazy" width="1245" height="990"
+            alt="Claude Code met mijn lokale model fizzbuzz. Op 15 volgt FizzBuzz en op 9 volgt Fizz."></a>
+          <figcaption>Claude Code · twee voorspellingen van het lokale model</figcaption>
+        </figure>
+        <a href="claude.html">Koppel het model aan Claude Code →</a>
+      </section>
+      <section>
+        <h2>Van tekst naar tokens</h2>
+        <p>Voor FizzBuzz vertaal ik een getal naar tien bits. Hoe werkt dat als de invoer een tekening
+          is, of een hele zin? Met een kleine tokenizer kun je zelf proberen hoe woorden een nummer
+          krijgen en hoe dat nummer naar een rij getallen verwijst.</p>
+        <a href="tokens.html">Vergelijk bits, pixels en tokens →</a>
+      </section>
+      <section id="code">
+        <h2>De Kotlin-code</h2>
+        <p>De encoder maakt de invoer, het netwerk berekent de kansen en de trainer past de gewichten aan.
+          Door die taken apart te houden kan ik hetzelfde model gebruiken in de terminal en achter de HTTP-server.</p>
+        <a href="kotlin.html">Bekijk de Kotlin-code per stap →</a>
+      </section>
+      <section>
+        <h2>Verder met LoRA</h2>
+        <p>Voor mijn volgende experiment begin ik met een bestaand taalmodel.
+          Op mijn Mac train ik een kleine adapter die het model helpt om fictieve meldingen
+          van een museum bij de juiste afdeling te bezorgen.</p>
+        <a href="https://robbertvdzon.github.io/museum-meldingen-ai/">Lees hoe ik een taalmodel bijstuur met LoRA →</a>
       </section>
     </article>
   </main>
@@ -182,7 +223,6 @@
     const legacy = {
       model: "berekening",
       leren: "training",
-      resultaat: "twaalf",
       claude: "claude",
       invoer: "tokens",
     };
