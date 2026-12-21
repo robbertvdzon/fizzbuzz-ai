@@ -4,6 +4,17 @@
 
 Eén getal, tien bits, 64 verborgen neuronen en vier klassen. Dit Kotlin-project laat zien hoe een klein netwerk leert, waar het fouten maakt en hoe je het via Claude Code kunt gebruiken. De enige bibliotheek naast Kotlin in de applicatie is Jackson voor JSON.
 
+## Interactieve hoofdstukken
+
+- [Van bits naar een voorspelling](https://robbertvdzon.github.io/fizzbuzz-ai/berekening.html)
+- [Hoe het netwerk leert](https://robbertvdzon.github.io/fizzbuzz-ai/training.html)
+- [Zelf trainen in de browser](https://robbertvdzon.github.io/fizzbuzz-ai/trainen.html)
+- [De fout bij 12](https://robbertvdzon.github.io/fizzbuzz-ai/twaalf.html)
+- [Claude Code koppelen](https://robbertvdzon.github.io/fizzbuzz-ai/claude.html)
+- [Van tekst naar tokens](https://robbertvdzon.github.io/fizzbuzz-ai/tokens.html)
+
+De browser gebruikt [model.js](docs/model.js) voor de voorspelling en [learn.js](docs/learn.js) voor de updates. Het [trainingsscherm](docs/lab.js) start met de Kotlin-gewichten uit ronde 0 en traint daarna lokaal in JavaScript. Kleine numerieke verschillen kunnen zich over veel updates opstapelen. De vaste voorbeelden in het artikel gebruiken de geëxporteerde Kotlin-gewichten.
+
 ## Zelf proberen
 
 Gebruik JDK 21 en Maven 3.9. Voer de commando’s uit in de projectmap.

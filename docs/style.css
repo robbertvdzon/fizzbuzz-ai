@@ -677,3 +677,133 @@ li {
   color: var(--green);
   font: 600 14px/1.8 var(--mono);
 }
+nav [aria-current] {
+  color: var(--green);
+  text-decoration: underline;
+}
+.chapter article {
+  margin-top: 30px;
+}
+.chapter section {
+  margin-top: 0;
+  border: 0;
+  padding-top: 10px;
+}
+.chapter h1 {
+  font-size: clamp(38px, 5vw, 62px);
+}
+.chapters,
+.odds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.chapters a,
+.odds div {
+  display: block;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 18px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 400;
+}
+.chapters b,
+.odds b {
+  display: block;
+  font-size: 1.26em;
+  margin: 4px 0;
+}
+.chapters a:hover,
+.odds .leading {
+  background: #d2f3e7;
+  border-color: var(--green);
+}
+.odds {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 10px 0;
+}
+.odds div {
+  padding: 7px 12px;
+}
+.mini {
+  padding: 0;
+  overflow: auto;
+  background: var(--ink);
+}
+.mini img {
+  min-width: 655px;
+}
+.mini figcaption {
+  color: white;
+  margin: 0;
+  padding: 14px;
+}
+#tokens,
+#numbers,
+#round,
+#prediction strong {
+  font: 15px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+#tokens {
+  margin-top: 15px;
+  white-space: pre-wrap;
+}
+#words {
+  max-width: 100%;
+}
+#probe {
+  width: 100px;
+}
+#numbers {
+  overflow: auto;
+}
+#numbers table {
+  min-width: 520px;
+}
+#numbers th {
+  text-align: left;
+}
+#numbers thead th:not(:first-child) {
+  text-align: right;
+}
+#run {
+  background: var(--ink);
+  color: white;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.maps canvas {
+  height: auto;
+  cursor: crosshair;
+  margin: 3px 0 12px;
+}
+#legend {
+  font-size: 14px;
+}
+#legend b {
+  color: var(--green);
+}
+@media (max-width: 640px) {
+  .chapters {
+    grid-template-columns: 1fr;
+  }
+  .odds {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .live select {
+    max-width: 100%;
+  }
+  .maps canvas {
+    min-height: 44px;
+  }
+}

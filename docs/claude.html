@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Claude Code · FizzBuzz</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="chapter">
+    <header>
+      <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
+      <nav>
+        <a href="index.html">Het model</a><a href="berekening.html">Van invoer naar uitvoer</a
+        ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
+        ><a href="twaalf.html">Waarom 12?</a><a aria-current="page" href="claude.html">Claude Code</a
+        ><a href="tokens.html">Tokens</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <section id="claude">
+          <small>05 &nbsp; / &nbsp; De koppeling</small>
+          <h1>Mijn eigen model in Claude Code</h1>
+          <p>
+            Claude Code verzorgt de terminal. Mijn lokale HTTP-server spreekt het stukje van de
+            Anthropic Messages API dat nodig is om tekst terug te sturen. Het Kotlin-model doet de
+            voorspelling. Daar is geen Ollama of extern taalmodel voor nodig.
+          </p>
+          <pre>
+Claude Code
+  ↓  POST /v1/messages
+MessagesApi       → laatste gebruikerstekst
+FizzBuzzMessages  → geheel getal
+BinaryEncoder     → 10 bits
+ModelService      → 4 kansen
+FizzBuzzMessages  → antwoordtekst
+  ↑  JSON of een stroom gebeurtenissen
+Claude Code</pre
+          >
+          <p>
+            De client stuurt meer mee dan mijn getal. De adapter kiest het laatste gebruikersbericht,
+            voegt de tekstblokken samen en haalt de systeemherinneringen van de client eruit. De invoer
+            moet daarna één getal zijn. De server voert geen opdrachten of tools uit.
+          </p>
+          <details>
+            <summary>Probeer het HTTP-verzoek zonder Claude Code</summary>
+            <pre>
+curl http://127.0.0.1:18185/v1/messages \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "fizzbuzz",
+    "max_tokens": 16,
+    "messages": [{"role":"user","content":"15"}],
+    "stream": false
+  }'</pre
+            >
+            <p>
+              In het JSON-antwoord staat het tekstblok <code>{"type":"text","text":"FizzBuzz"}</code>.
+              Met <code>stream</code> aan volgen message_start, content_block_start,
+              content_block_delta, content_block_stop, message_delta en message_stop. De hele
+              voorspelling past in één delta. De tokenaantallen zijn hier alleen plaatsaanduidingen.
+            </p>
+          </details>
+          <h3>Zelf draaien</h3>
+          <p>Haal eerst <a href="https://github.com/robbertvdzon/fizzbuzz-ai">de broncode</a> op.</p>
+          <pre>
+git clone https://github.com/robbertvdzon/fizzbuzz-ai.git
+cd fizzbuzz-ai</pre
+          >
+          <p>
+            De browsertraining staat los van deze server. De server traint bij het opstarten zijn eigen
+            Kotlin-model. In het tweede terminalvenster zet het script alleen voor deze sessie de
+            verbinding naar de lokale server op.
+          </p>
+          <pre>
+export ANTHROPIC_BASE_URL=http://127.0.0.1:18185
+export ANTHROPIC_API_KEY=local-demo
+export ANTHROPIC_AUTH_TOKEN=local-demo
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+exec claude --bare --model fizzbuzz --tools ""</pre
+          >
+          <p>
+            Deze regels staan al in
+            <a href="https://github.com/robbertvdzon/fizzbuzz-ai/blob/main/claude-demo.sh"
+              >claude-demo.sh</a
+            >. Je hoeft ze dus niet apart uit te voeren.
+          </p>
+          <p>
+            Gebruik JDK 21 en Maven. Open twee terminals in de projectmap. De server traint bij het
+            starten opnieuw met seed 42 en luistert alleen op de lokale computer.
+          </p>
+          <pre>
+# Terminal 1
+mvn clean package
+java -jar target/fizzbuzz.jar serve
+
+# Terminal 2 · met Claude Code
+./claude-demo.sh</pre
+          >
+          <p>
+            Het script zet de basis-URL voor dit proces op <code>http://127.0.0.1:18185</code>, vult een
+            lokale dummy-sleutel in en kiest het model <code>fizzbuzz</code>. Typ 15 en daarna 12. De
+            gele melding gaat over de onbekende modelnaam. De geschatte contextlengte van de client zegt
+            niets over onze tien bits.
+          </p>
+          <figure class="terminal">
+            <img
+              src="claude-code.png"
+              loading="lazy"
+              width="1245"
+              height="990"
+              alt="Echte Claude Code-sessie met model fizzbuzz. Op 15 volgt FizzBuzz, op 12 volgt 12."
+            />
+            <figcaption>02 &nbsp; / &nbsp; Claude Code 2.1.332 · lokale sessie met seed 42</figcaption>
+          </figure>
+          <p>
+            Voor mij zit de waarde van de demo in die tweede regel. Ik kan van het foutieve antwoord
+            terug naar de vier kansen, naar één neuron en uiteindelijk naar de bits die het netwerk zag.
+          </p>
+          <p class="links">
+            <a data-file="api/MessagesApi">MessagesApi.kt ↗</a>
+            <a data-file="impl/FizzBuzzMessages">FizzBuzzMessages.kt ↗</a>
+            <a href="https://platform.claude.com/docs/en/build-with-claude/streaming"
+              >Anthropic · streaming ↗</a
+            >
+          </p>
+        </section>
+      </article>
+    </main>
+    <footer><a href="index.html">← Hoofdpagina</a><a href="tokens.html">Tokens →</a></footer>
+    <script src="article.js"></script>
+  </body>
+</html>
