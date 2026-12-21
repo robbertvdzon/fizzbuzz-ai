@@ -50,14 +50,14 @@
               <b id="dimensions"></b>
               <p id="observation"></p>
             </div>
-            <figcaption>Vooraf berekend met de Qwen3-0.6B-tokenizer. Alleen de zin zelf telt mee.
+            <figcaption>Vooraf berekend met de <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/tokenizer.json">Qwen3-0.6B-tokenizer</a>. Alleen de zin zelf telt mee.
               Een chatprogramma voegt doorgaans ook markeringen toe voor de rollen en berichten.</figcaption>
           </figure>
           <h2>2 · Hoe ontstaan die stukjes?</h2>
           <p>De tokenizer verdeelt de zin eerst grofweg in woorden en leestekens. Een spatie
             komt vaak bij het volgende woord terecht. Neem het stukje <code>␣bank</code>.
             Hoe weet de tokenizer dat hij dit als één geheel kan bewaren?</p>
-          <p>Dat gebeurt met <b>Byte Pair Encoding</b> (BPE). Bij het maken van de tokenizer
+          <p>Dat gebeurt met <a href="https://huggingface.co/learn/llm-course/chapter6/5">Byte Pair Encoding</a> (BPE). Bij het maken van de tokenizer
             zijn in veel tekst telkens veelvoorkomende paren samengevoegd. Zo ontstond een
             vaste lijst van samenvoegregels in volgorde van prioriteit. Bij een nieuwe zin past
             de tokenizer die lijst toe. Hij hoeft de betekenis van ‘bank’ daarvoor niet te kennen.</p>
@@ -78,7 +78,7 @@
           <p>Voor de eerste zin levert de tokenizer deze nummers op, in de oorspronkelijke volgorde.</p>
           <div class="math">[1912, 44256, 1147, 275, 1179, 409, 6073, 13]</div>
           <p>Een ID is een rijnummer. Het model zoekt voor <code>␣bank</code> rij 6073 op in zijn
-            <b>embeddingtabel</b>. Die rij bevat bij dit model 1.024 getallen die tijdens de training
+            <b>embeddingtabel</b>. Die rij bevat bij dit model <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">1.024 getallen</a> die tijdens de training
             zijn geleerd. Samen vormen ze de startvector voor dit token.</p>
           <p>Het model doet dezelfde opzoeking voor alle acht posities en zet de vectoren onder
             elkaar. Zo ontstaat een matrix met <b>8 rijen en 1.024 kolommen</b>. Kies bovenaan
@@ -106,11 +106,6 @@
           <p>Dit is een mogelijk vervolg. De token-ID’s zijn echt, de twee keuzes zijn ter illustratie.
             Het genereren gaat token voor token door tot bijvoorbeeld een stoptoken of de ingestelde
             limiet is bereikt.</p>
-          <p class="links">
-            <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/tokenizer.json">Qwen · woordenlijst en samenvoegregels ↗</a>
-            <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">Qwen · modelafmetingen ↗</a>
-            <a href="https://huggingface.co/learn/llm-course/chapter6/5">Hugging Face · BPE ↗</a>
-          </p>
         </section>
       </article>
     </main>

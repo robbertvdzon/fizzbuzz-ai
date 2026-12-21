@@ -24,16 +24,16 @@
           <small>05 &nbsp; / &nbsp; De koppeling</small>
           <h1>Mijn eigen model in Claude Code</h1>
           <p>
-            Claude Code is een applicatie die in je terminal draait. Je kunt er via
-            <a href="https://docs.ollama.com/integrations/claude-code">Ollama</a> een lokaal taalmodel
-            mee aanroepen. Je kunt ook een model gebruiken dat je helemaal zelf hebt gebouwd.
-            Daarvoor laat ik mijn Kotlin-server het deel van de Anthropic Messages API spreken
-            dat Claude Code nodig heeft om een bericht te versturen en het antwoord te tonen.
+            Voor dit experiment gebruik ik Claude Code in de terminal. Normaal gesproken stuur je
+            je berichten naar een Claude-model van Anthropic. Je kunt Claude Code ook koppelen aan
+            een lokaal model, bijvoorbeeld via
+            <a href="https://docs.ollama.com/integrations/claude-code">Ollama</a>.
           </p>
           <p>
-            Voor deze demo draait alles op mijn computer. Ik typ <b>45</b> in Claude Code.
-            Mijn server haalt het getal uit het bericht en geeft het aan mijn eigen netwerk.
-            Ollama speelt in deze opstelling geen rol.
+            Ik koppel Claude Code rechtstreeks aan mijn eigen FizzBuzz-model. Daarvoor heb ik in
+            mijn Kotlin-server het deel van de Anthropic Messages API geïmplementeerd dat Claude
+            Code gebruikt om berichten uit te wisselen. Typ ik <b>45</b> in de terminal, dan
+            berekent mijn model het antwoord en stuurt mijn server <b>FizzBuzz</b> terug.
           </p>
           <figure class="exchange">
             <a href="claude-fizzbuzz.png">
@@ -64,8 +64,6 @@ Training · ronde 400 van 500
 Training · ronde 500 van 500
 Training voltooid. De server start nu.
 Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
-          <p>Zie je <code>Server niet gestart</code>? Controleer of poort 18185 al bezet is. Als de demo al
-            in een andere terminal draait, kun je die server gebruiken en hieronder verdergaan.</p>
           <h2>Terminal 2 · De koppeling testen</h2>
           <h3>Probeer het HTTP-verzoek zonder Claude Code</h3>
           <p>Open een tweede terminal in de projectmap. Met dit verzoek kun je eerst controleren
@@ -109,21 +107,6 @@ Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
           </figure>
           <p>
             Dezelfde server krijgt twee verschillende getallen. Bij 45 wint de klasse FizzBuzz, bij 9 wint Fizz. Claude Code toont telkens de tekst die mijn server terugstuurt.
-          </p>
-          <h3>Heb ik een API-sleutel nodig?</h3>
-          <p>De lokale server controleert geen sleutel. In mijn test vroeg Claude Code 2.1.332
-            zonder inloggegevens om een login. Eén tijdelijke waarde voor
-            <code>ANTHROPIC_AUTH_TOKEN</code> volstond. Met <code>env -u ANTHROPIC_API_KEY</code>
-            laat ik een eventueel ingestelde API-sleutel voor dit proces weg.</p>
-          <p><code>ANTHROPIC_BASE_URL</code> stuurt de modelverzoeken naar mijn server.
-            <code>--bare</code> start Claude Code met minimale configuratie en <code>--tools ""</code>
-            schakelt de ingebouwde tools uit. De laatste omgevingsvariabele beperkt overig netwerkverkeer.</p>
-          <p class="links">
-            <a data-file="api/MessagesApi">MessagesApi.kt ↗</a>
-            <a data-file="impl/FizzBuzzMessages">FizzBuzzMessages.kt ↗</a>
-            <a href="https://platform.claude.com/docs/en/build-with-claude/streaming"
-              >Anthropic · streaming ↗</a
-            >
           </p>
         </section>
       </article>
