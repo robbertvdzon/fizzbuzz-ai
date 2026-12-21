@@ -22,7 +22,6 @@
         <section id="leren">
           <small>03 &nbsp; / &nbsp; Training</small>
           <h1>Hoe leert het netwerk van een fout?</h1>
-          <p><a class="cta" href="trainen.html">Zelf trainen met alle voorbeelden →</a></p>
           <p>
             Ik train het netwerk met de getallen 101 tot en met 1023 en bewaar de getallen 1 tot
             en met 100 voor de test. We volgen hier één trainingsvoorbeeld, <b>105</b>. Dat getal is
@@ -67,7 +66,6 @@ val target = when {
             manier van bijsturen heet <b>gradient descent</b>.
           </p>
           <div class="lab">
-            <small>Proef · één trainingsvoorbeeld</small>
             <h3>Wat verandert er na één stap?</h3>
             <p>
               Klik op ‘Leer van 105’. De gekleurde balken tonen de nieuwe kansen. De dunne streepjes
@@ -93,6 +91,11 @@ val target = when {
             In de echte training laat ik per ronde alle 923 getallen precies één keer zien, steeds in
             een andere volgorde. Na ieder voorbeeld volgt een update. De leersnelheid is 0,05 / (1 +
             0,005 × ronde-index), geteld vanaf nul. Na 500 rondes zijn dat 461.500 updates.
+          </p>
+          <p>
+            In de <a href="trainen.html">interactieve training</a> zie je hoe het netwerk de gewichten
+            in beide matrices aanpast. Klik op <b>+1 update</b> om één trainingsvoorbeeld te verwerken.
+            Groen laat zien welke gewichten zijn gestegen en oranje welke zijn gedaald.
           </p>
           <figure class="sample">
             <small>De volledige training · seed 42</small>
