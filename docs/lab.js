@@ -1,22 +1,5 @@
 "use strict";
 let model, before, shuffle, sequence, step, last, timer;
-const probe = $("probe");
-const choose = (id, names, value) => {
-  $(id).replaceChildren(...names.map((name, i) => new Option(name, i)));
-  $(id).value = value;
-  $(id).onchange = draw;
-};
-choose(
-  "h",
-  Array.from({ length: 64 }, (_, i) => i),
-  6,
-);
-choose(
-  "j",
-  bits(1).map((_, i) => 2 ** (9 - i)),
-  9,
-);
-choose("k", labels, 3);
 function resetLab() {
   pause();
   model = structuredClone(weights[0]);
@@ -61,83 +44,103 @@ $("run").onclick = () => {
 $("clear").onclick = resetLab;
 $("single").onclick = () => train(1);
 $("epoch").onclick = finishRound;
-$("mode").onchange = draw;
-function predict() {
-  if (!probe.validity.valid) {
-    $("prediction").textContent = "Vul een geheel getal van 1 t/m 1023 in.";
-    return;
-  }
-  const n = probe.valueAsNumber,
-    f = forward(model, n),
-    ref = forward(weights[500], n);
-  $("prediction").innerHTML = `<strong>${n} → ${f.x.join("")} → ${display(n, f.k)}</strong>
-  <div class="odds">${labels.map((v, k) => `<div class="${f.k === k ? "leading" : ""}">${v}<b>${f.p[k] < 0.0001 ? "<0,01" : fmt(f.p[k] * 100, 2)}%</b></div>`).join("")}</div>
-  Volgens de spelregels · ${display(n, expected(n))} &nbsp; / &nbsp; Kotlin na 500 rondes · ${display(n, ref.k)}`;
+const examples = [23, 9, 10, 45];
+const neurons = Array.from({ length: 64 }, (_, i) => i);
+const startPredictions = examples.map((n) => forward(weights[0], n).k);
+
+// Bouw de tabellen één keer zodat de scrollpositie tijdens het trainen behouden blijft.
+function matrixCells(id, columns, rows) {
+  const table = $(id);
+  const header = ["Neuron", ...columns].map((name) => '<th scope="col">' + name + "</th>").join("");
+  table.innerHTML =
+    "<thead><tr>" +
+    header +
+    "</tr></thead><tbody>" +
+    rows
+      .map(
+        (name) =>
+          '<tr><th scope="row">' + name + "</th>" + "<td></td>".repeat(columns.length) + "</tr>",
+      )
+      .join("") +
+    "</tbody>";
+  return Array.from(table.tBodies[0].rows, (row) => Array.from(row.cells).slice(1));
 }
-probe.oninput = predict;
-document.querySelectorAll("[data-probe]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      probe.value = b.dataset.probe;
-      predict();
-    }),
-);
-function paint(id, values, h, row) {
-  const c = $(id),
-    ctx = c.getContext("2d");
-  const peak = Math.max(...values.flat().map(Math.abs)) || 1;
-  ctx.clearRect(0, 0, c.width, c.height);
-  values.forEach((xs, i) =>
-    xs.forEach((v, j) => {
-      ctx.fillStyle = v === 0 ? "#edf0ed" : v > 0 ? "#00675e" : "#c74424";
-      ctx.globalAlpha = v === 0 ? 1 : 0.14 + 0.86 * Math.sqrt(Math.abs(v) / peak);
-      ctx.fillRect(j * 20, i * 20, 19, 19);
-    }),
-  );
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = "#173239";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(h * 20 + 1, 1, 18, c.height - 2);
-  ctx.strokeStyle = "#ffa900";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(h * 20 + 2, row * 20 + 2, 16, 16);
-  c.onclick = (event) => {
-    const rect = c.getBoundingClientRect();
-    $("h").value = Math.floor(((event.clientX - rect.left) * 64) / rect.width);
-    $(id === "left" ? "j" : "k").value = Math.floor(
-      ((event.clientY - rect.top) * values.length) / rect.height,
-    );
-    draw();
-  };
+
+const incoming = matrixCells("w1", [512, 256, 128, 64, 32, 16, 8, 4, 2, 1, "Bias"], neurons);
+const outgoing = matrixCells("w2", labels, [...neurons, "Bias"]);
+
+function value(cell, current, old) {
+  const text = fmt(current, 6);
+  if (cell.textContent !== text) cell.textContent = text;
+  const direction = current > old ? "rise" : current < old ? "fall" : "";
+  if (cell.className !== direction) cell.className = direction;
+}
+
+function drawWeights() {
+  for (const h of neurons) {
+    model.w1[h].forEach((w, i) => value(incoming[h][i], w, before.w1[h][i]));
+    value(incoming[h][10], model.b1[h], before.b1[h]);
+    // W₂ staat gedraaid zodat de lezer bij beide matrices dezelfde rijnummers kan volgen.
+    model.w2.forEach((row, k) => value(outgoing[h][k], row[h], before.w2[k][h]));
+  }
+  model.b2.forEach((b, k) => value(outgoing[64][k], b, before.b2[k]));
+}
+
+function predict() {
+  let correct = 0;
+  $("prediction").innerHTML = examples
+    .map((n) => {
+      const f = forward(model, n);
+      const target = expected(n);
+      const ok = f.k === target;
+      if (ok) correct++;
+      const probabilities = f.p
+        .map(
+          (p, k) =>
+            `<td class="${k === f.k ? "highest" : ""}">${p < 0.0001 ? "&lt;0,01" : fmt(p * 100, 2)}%</td>`,
+        )
+        .join("");
+      return `<tr><th scope="row">${n}</th><td>${display(n, target)}</td>
+      <td class="${ok ? "rise" : "fall"}">${display(n, f.k)} ${ok ? "✓" : "×"}</td>${probabilities}</tr>`;
+    })
+    .join("");
+  $("stage").textContent =
+    step === 0
+      ? "Vóór de training · willekeurige gewichten"
+      : step === 500 * 923
+        ? "Na 500 rondes · training afgerond"
+        : timer
+          ? "Tijdens de training"
+          : "Tussenstand · training gepauzeerd";
+  $("feedback").textContent =
+    `${correct} van de 4 goed. ` +
+    (step === 0
+      ? "Deze eerste voorspellingen zijn gebaseerd op toeval."
+      : "Bij de start voorspelde het netwerk voor deze getallen achtereenvolgens " +
+        examples.map((n, i) => display(n, startPredictions[i])).join(", ") +
+        ".");
 }
 function draw() {
   predict();
-  const h = +$("h").value,
-    j = +$("j").value,
-    k = +$("k").value;
-  const delta = $("mode").value === "delta";
-  const cell = (value, old) => (delta ? value - old : value);
-  const left = bits(1).map((_, bit) => model.w1.map((row, i) => cell(row[bit], before.w1[i][bit])));
-  const right = model.w2.map((row, i) => row.map((v, q) => cell(v, before.w2[i][q])));
-  paint("left", left, h, j);
-  paint("right", right, h, k);
-  $("legend").innerHTML = delta
-    ? "<b>Groen</b> gestegen · <em>rood</em> gedaald · grijs gelijk"
-    : "<b>Groen</b> positief · <em>rood</em> negatief · grijs nul";
-  $("legend").append(" · Donkerder betekent een grotere absolute waarde binnen dit beeld per matrix.");
-  const line = (name, old, v) =>
-    `<tr><th>${name}</th><td>${fmt(old, 6)}</td><td>${fmt(v, 6)}</td><td>${v === old ? "0" : (v > old ? "+" : "") + (Math.abs(v - old) < 0.000001 ? (v - old).toExponential(2) : fmt(v - old, 6))}</td></tr>`;
-  $("numbers").innerHTML =
-    `<table><thead><tr><th>Verbinding</th><th>Vóór</th><th>Nu</th><th>Verschil</th></tr></thead><tbody>
-  ${line("W₁ · " + 2 ** (9 - j) + " → h" + h, before.w1[h][j], model.w1[h][j])}
-  ${line("W₂ · h" + h + " → " + labels[k], before.w2[k][h], model.w2[k][h])}
-  ${line("Bias h" + h, before.b1[h], model.b1[h])}
-  ${line("Bias " + labels[k], before.b2[k], model.b2[k])}</tbody></table>`;
+  drawWeights();
   $("round").textContent =
-    `${Math.floor(step / 923)} / 500 rondes af · ${step.toLocaleString("nl-NL")} updates` +
-    (last ? ` · Laatste voorbeeld ${last} → ${display(last, expected(last))}` : " · Beginstand");
+    `${Math.floor(step / 923)} van 500 rondes · ${step.toLocaleString("nl-NL")} updates` +
+    (last
+      ? ` · Laatste trainingsvoorbeeld ${last} → ${display(last, expected(last))}`
+      : " · Nog niet getraind");
   $("progress").value = step / 923;
   $("run").disabled = step >= 500 * 923;
+  $("run").textContent = timer
+    ? "Pauzeer"
+    : $("run").disabled
+      ? "Afgerond"
+      : step
+        ? "Ga verder"
+        : "Start training";
   $("single").disabled = $("epoch").disabled = !!timer || $("run").disabled;
 }
 resetLab();
+const playback = $("bediening");
+new ResizeObserver(() => {
+  document.body.style.setProperty("--offset", playback.offsetHeight + "px");
+}).observe(playback);

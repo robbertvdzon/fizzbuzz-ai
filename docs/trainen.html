@@ -12,81 +12,111 @@
       <nav>
         <a href="index.html">Het model</a><a href="berekening.html">Van invoer naar uitvoer</a
         ><a href="training.html">Hoe training werkt</a
-        ><a aria-current="page" href="trainen.html">Zelf trainen</a><a href="claude.html">Claude Code</a><a href="tokens.html">Tokens</a>
+        ><a aria-current="page" href="trainen.html">Zelf trainen</a><a href="claude.html">Claude Code</a
+        ><a href="tokens.html">Tokens</a>
       </nav>
     </header>
     <main>
       <article>
         <section>
           <small>Proef in de browser · vanaf seed 42</small>
-          <h1>Zie de gewichten veranderen</h1>
+          <h1>Zie hoe het netwerk leert</h1>
           <p>
-            Kies een getal om te testen. Het netwerk leert alleen van 101 t/m 1023. Je kunt dus blijven
-            kijken wat het van 9 of 45 maakt, zonder dat het die antwoorden tijdens de training te zien
-            krijgt.
+            Bij de start zijn de gewichten willekeurig gekozen en staan alle biases op nul. Het netwerk
+            heeft dan nog geen enkel voorbeeld gezien. Voor 45 kiest het bijvoorbeeld Buzz, terwijl 45
+            deelbaar is door 3 én 5 en dus FizzBuzz moet opleveren.
           </p>
-          <div class="wide lab live">
+          <p>
+            Begin met <b>+1 voorbeeld</b> om één update te bekijken. Met <b>Start training</b> zie je
+            hoe de voorspellingen na elke ronde veranderen. Het netwerk oefent met de getallen 101 t/m
+            1023. De vier getallen hieronder blijven buiten de training.
+          </p>
+          <div class="playback" id="bediening">
             <div class="controls">
-              <label
-                >Testgetal <input type="number" id="probe" min="1" max="1023" value="45" required
-              /></label>
-              <button data-probe="45">45</button><button data-probe="23">23</button
-              ><button data-probe="9">9</button>
-            </div>
-            <div id="prediction" role="status"></div>
-            <div class="controls">
-              <button id="run">Start training</button><button id="single">+1 voorbeeld</button
-              ><button id="epoch">+1 ronde</button><button id="clear">Opnieuw</button>
+              <button id="run">Start training</button><button id="single">+1 voorbeeld</button>
+              <button id="epoch">+1 ronde</button><button id="clear">Opnieuw</button>
             </div>
             <div id="round"></div>
-            <progress id="progress" max="500" value="0"></progress>
-            <div class="controls">
-              <label
-                >Beeld
-                <select id="mode">
-                  <option value="delta">Verandering sinds vorige stap</option>
-                  <option value="value">Huidige gewichten</option>
-                </select></label
-              >
-            </div>
-            <div class="maps">
-              <div><b>W₁ · 10 × 64</b><canvas width="1280" height="200" id="left"></canvas></div>
-              <div><b>W₂ · 4 × 64</b><canvas width="1280" height="80" id="right"></canvas></div>
-            </div>
-            <div id="legend"></div>
-            <div class="controls">
-              <label
-                >Neuron
-                <select id="h"></select></label
-              ><label
-                >Bitwaarde
-                <select id="j"></select></label
-              ><label
-                >Uitgang
-                <select id="k"></select
-              ></label>
-            </div>
-            <div id="numbers"></div>
+            <progress
+              id="progress"
+              max="500"
+              value="0"
+              aria-label="Voltooide trainingsrondes"
+            ></progress>
           </div>
-          <h3>Wat zie ik veranderen?</h3>
+          <h3 id="stage">Vóór de training · willekeurige gewichten</h3>
           <p>
-            Elke kolom in beide afbeeldingen hoort bij hetzelfde verborgen neuron. De eerste matrix is
-            hiervoor gedraaid. De rijen bovenaan staan voor de bits 512 t/m 1, onderaan voor Getal,
-            Fizz, Buzz en FizzBuzz. Klik op een vakje om de verbinding te volgen. De biases staan onder
-            de twee gewichten.
+            Vergelijk de voorspelling met het juiste antwoord. De onderstreepte kans is de hoogste van
+            de vier. ‘Getal’ betekent dat het netwerk het invoergetal teruggeeft.
+          </p>
+          <div class="ledger" tabindex="0" role="region" aria-label="Vier vaste testgevallen">
+            <table class="cases">
+              <thead>
+                <tr>
+                  <th>Invoer</th>
+                  <th>Juist antwoord</th>
+                  <th>Voorspelling</th>
+                  <th>Getal</th>
+                  <th>Fizz</th>
+                  <th>Buzz</th>
+                  <th>FizzBuzz</th>
+                </tr>
+              </thead>
+              <tbody id="prediction"></tbody>
+            </table>
+          </div>
+          <p id="feedback"></p>
+          <h2>Wat verandert er in de twee matrices?</h2>
+          <p>
+            De tabellen tonen alle 896 gewichten en 68 biases. Je ziet de actuele waarden op zes
+            decimalen. Na elke stap zie je welke waarden <b class="rise">stegen</b> en welke
+            <b class="fall">daalden</b>. Zonder kleur is de waarde gelijk gebleven. Heel kleine
+            veranderingen zie je soms alleen aan de kleur.
           </p>
           <p>
-            Met ‘+1 voorbeeld’ zie je precies één update. Een ronde verwerkt alle 923 voorbeelden. Na
-            een losse stap maakt ‘+1 ronde’ de lopende ronde af. Tijdens automatisch trainen toont elk
-            beeld de verandering over de laatst verwerkte ronde. Je kunt pauzeren en een ander getal
-            proberen.
+            Een ronde telt 923 updates. Na een losse stap maakt ‘+1 ronde’ de huidige ronde af. De
+            kleuren vergelijken de waarden met de vorige getoonde stand. Pauzeer om rustig te
+            vergelijken.
           </p>
+          <nav class="lab-links">
+            <a href="#eerste">W₁ · invoer → neuronen</a><a href="#tweede">W₂ · neuronen → uitgangen</a>
+          </nav>
+          <h3 id="eerste">W₁ · Van tien bits naar 64 neuronen</h3>
+          <p>
+            Elke rij hoort bij één neuron. De getallen boven de kolommen zijn de bitwaarden. Bij de
+            invoer 45 tellen de gewichten onder 32, 8, 4 en 1 mee. Het neuron telt daar zijn bias bij
+            op.
+          </p>
+          <div
+            class="ledger"
+            role="region"
+            aria-label="Alle gewichten en biases van de verborgen laag"
+            tabindex="0"
+          >
+            <table id="w1" class="weights"></table>
+          </div>
+          <h3 id="tweede">W₂ · Van 64 neuronen naar vier uitgangen</h3>
+          <p>
+            Ook hier is elk neuron één rij. Lees een kolom van boven naar beneden om alle gewichten voor
+            één uitkomst te zien. Onderaan staat de bias die bij die uitkomst hoort.
+          </p>
+          <div
+            class="ledger"
+            role="region"
+            aria-label="Alle gewichten en biases van de uitvoerlaag"
+            tabindex="0"
+          >
+            <table id="w2" class="weights"></table>
+          </div>
           <p>
             De browser gebruikt dezelfde startgewichten, volgorde en leerregel als Kotlin. Kleine
-            afrondingsverschillen kunnen zich opstapelen. Vergelijk je voorspelling met de opgeslagen
-            Kotlin-versie na 500 rondes. De browsertraining verdwijnt als je de pagina verlaat.
+            afrondingsverschillen kunnen zich opstapelen. Opnieuw laden zet het model terug naar de
+            willekeurige startwaarden van seed 42.
           </p>
-          <a href="training.html">Hoe worden de nieuwe gewichten berekend? →</a>
+          <nav class="lab-links">
+            <a href="#bediening">Terug naar de voorspellingen ↑</a>
+            <a href="training.html">Hoe worden de nieuwe gewichten berekend? →</a>
+          </nav>
         </section>
       </article>
     </main>
