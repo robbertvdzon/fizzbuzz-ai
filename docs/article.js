@@ -45,16 +45,5 @@ if (document.getElementById("network")) {
     $("network").innerHTML = svg;
   }
 
-  function explainModel() {
-    const m = weights[500],
-      x = bits(45);
-    $("sampleRow").innerHTML = x
-      .map(
-        (bit, i) =>
-          `<div class="${bit ? "included" : ""}"><b>${bit}</b>×<span>${fmt(m.w1[6][i], 3)}</span></div>`,
-      )
-      .join("");
-  }
   diagram();
-  explainModel();
 }
