@@ -1,0 +1,33 @@
+.matrix-sheet {
+  overflow: auto;
+  max-height: 70vh;
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.matrix-sheet table {
+  width: max-content;
+  min-width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font: 15px/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.matrix-sheet :is(th,td) {
+  padding: 9px 14px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.matrix-sheet th { background: #e4ede8; }
+.matrix-sheet thead { position: sticky; top: 0; z-index: 2; }
+.matrix-sheet th:first-child { position: sticky; left: 0; }
+.matrix-sheet [colspan] { text-align: center; }
+.matrix-sheet .bit { background: #dcedfa; color: #165780; }
+.matrix-sheet .output { background: #d3f2e7; color: #005249; }
+.matrix-sheet .focus > * {
+  box-shadow: inset 0 2px #d48127, inset 0 -2px #d48127;
+  font-weight: bold;
+}
+.matrix-sheet .focus th, .matrix-sheet .focus .key { background: #ffdfbb; }
+.matrix-sheet tfoot tr:last-child, #scores .winner { background: #d3f2e7; font-weight: bold; }

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hoe training werkt · FizzBuzz</title>
+    <link rel="stylesheet" href="style.css?v=matrix-3" />
+  </head>
+  <body class="chapter">
+    <header>
+      <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
+      <nav>
+        <a href="index.html">Het model</a
+        ><a href="berekening.html">Van invoer naar uitvoer</a
+        ><a aria-current="page" href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
+        ><a href="claude.html">Claude Code</a><a href="tokens.html">Tokens</a
+        ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Source code</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <section id="leren">
+          <small>03 &nbsp; / &nbsp; Training</small>
+          <h1>Hoe leert het netwerk van een fout?</h1>
+          <p>
+            Ik train het netwerk met de getallen 101 tot en met 1023 en bewaar de getallen 1 tot
+            en met 100 voor de test. We volgen hier één trainingsvoorbeeld, <b>105</b>. Dat getal is
+            deelbaar door 3 én 5. Het juiste antwoord is dus FizzBuzz. Aan het begin geeft het
+            netwerk dat antwoord maar 6,8% kans.
+          </p>
+          <p>
+            Voor elk trainingsvoorbeeld maak ik met deze Kotlin-code een <b>label</b>, het juiste
+            antwoord. De voorspelling zelf gebruikt alleen de bits. Pas als de vier kansen er zijn,
+            gebruik ik het label om de fout te meten.
+          </p>
+          <pre>
+val target = when {
+    n % 15 == 0 -> Label.FizzBuzz
+    n % 3 == 0  -> Label.Fizz
+    n % 5 == 0  -> Label.Buzz
+    else        -> Label.Getal
+}</pre
+          >
+          <p>
+            De gewichten beginnen willekeurig en de biases op nul. Hetzelfde voorbeeld gaat nu twee
+            kanten door het netwerk. Eerst bereken ik vooruit de kansen. Dan reken ik terug welke
+            verandering van de gewichten de fout kleiner kan maken.
+          </p>
+          <div class="cycle">
+            <div><b>1 · Voorspel</b>105 → tien bits → 64 neuronen → vier kansen</div>
+            <div><b>2 · Meet de fout</b>Hoeveel kans kreeg het juiste antwoord FizzBuzz?</div>
+            <div>
+              <b>3 · Reken terug</b>Uitvoerlaag → verborgen laag. Bepaal de helling per gewicht.
+            </div>
+            <div><b>4 · Pas aan</b>Nieuw gewicht = oud gewicht − leersnelheid × helling</div>
+          </div>
+          <p>
+            De <b>loss</b> is hier −ln(kans op het juiste antwoord). Bij 6,8% is die ongeveer 2,69. Bij
+            100% zou de loss nul zijn. Het netwerk kan dus al vooruitgang boeken terwijl het nog steeds
+            de verkeerde klasse kiest.
+          </p>
+          <p>
+            <b>Backpropagation</b> berekent met de kettingregel hoe gevoelig die loss is voor elk
+            gewicht. Bij een positieve helling zou een kleine verhoging van het gewicht de loss
+            vergroten. Daarom zetten we een stap omlaag. Bij een negatieve helling gaan we omhoog. Die
+            manier van bijsturen heet <b>gradient descent</b>.
+          </p>
+          <div class="lab">
+            <h3>Wat verandert er na één stap?</h3>
+            <p>
+              Klik op ‘Leer van 105’. De gekleurde balken tonen de nieuwe kansen. De dunne streepjes
+              markeren de stand vóór de laatste stap. Onder de balken zie je twee gewichten vóór en na
+              elke stap. Kijk wanneer FizzBuzz het van Buzz overneemt.
+            </p>
+            <div id="progress105" aria-live="polite"></div>
+            <div class="controls">
+              <button id="learn">Leer van 105 →</button><button id="reset">Opnieuw</button>
+            </div>
+            <h4>Reken de volgende update van twee gewichten na</h4>
+            <div id="step"></div>
+          </div>
+          <h3>Van één voorbeeld naar 923</h3>
+          <p>
+            Met steeds dezelfde 105 kan het netwerk leren om vaak FizzBuzz te zeggen. Daarom begin ik
+            opnieuw en wissel ik de voorbeelden af. Na 105 kan bijvoorbeeld 106 komen, waarvoor de
+            juiste klasse ‘Getal’ is.
+          </p>
+          <p>
+            In de echte training laat ik per ronde alle 923 getallen precies één keer zien, steeds in
+            een andere volgorde. Na ieder voorbeeld volgt een update. De leersnelheid is 0,05 / (1 +
+            0,005 × ronde-index), geteld vanaf nul. Na 500 rondes zijn dat 461.500 updates.
+          </p>
+          <p>
+            In de <a href="trainen.html">interactieve training</a> zie je hoe het netwerk de gewichten
+            in beide matrices aanpast. Klik op <b>+1 update</b> om één trainingsvoorbeeld te verwerken.
+            Groen laat zien welke gewichten zijn gestegen en oranje welke zijn gedaald.
+          </p>
+          <figure class="sample">
+            <small>De volledige training · seed 42</small>
+            <h3>Hoeveel voorspellingen kloppen?</h3>
+            <div id="epochs"></div>
+            <figcaption>
+              Groen · 923 trainingsgetallen &nbsp; / &nbsp; Oranje · 100 apart gehouden getallen
+            </figcaption>
+          </figure>
+          <p>
+            Elke balk komt uit een opgeslagen versie van hetzelfde netwerk. Ik heb achteraf de twee
+            groepen met iedere versie doorgerekend. Alleen de groene groep leverde updates aan de
+            gewichten. De laatste twee balken laten zien waarom dat onderscheid ertoe doet.
+          </p>
+        </section>
+      </article>
+    </main>
+    <script src="weights.js"></script>
+    <script src="model.js"></script>
+    <script src="article.js"></script>
+    <script src="learn.js"></script>
+    <script src="training.js"></script>
+  </body>
+</html>

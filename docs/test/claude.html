@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Claude Code · FizzBuzz</title>
+    <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="claude.css?v=2" />
+  </head>
+  <body class="chapter">
+    <header>
+      <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
+      <nav>
+        <a href="index.html">Het model</a
+        ><a href="berekening.html">Van invoer naar uitvoer</a
+        ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
+        ><a aria-current="page" href="claude.html">Claude Code</a><a href="tokens.html">Tokens</a
+        ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Source code</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <section id="claude">
+          <small>05 &nbsp; / &nbsp; De koppeling</small>
+          <h1>Mijn eigen model in Claude Code</h1>
+          <p>
+            Voor dit experiment gebruik ik Claude Code in de terminal. Normaal gesproken stuur je
+            je berichten naar een Claude-model van Anthropic. Je kunt Claude Code ook koppelen aan
+            een lokaal model, bijvoorbeeld via
+            <a href="https://docs.ollama.com/integrations/claude-code">Ollama</a>.
+          </p>
+          <p>
+            Ik koppel Claude Code rechtstreeks aan mijn eigen FizzBuzz-model. Daarvoor heb ik in
+            mijn Kotlin-server het deel van de Anthropic Messages API geïmplementeerd dat Claude
+            Code gebruikt om berichten uit te wisselen. Typ ik <b>45</b> in de terminal, dan
+            berekent mijn model het antwoord en stuurt mijn server <b>FizzBuzz</b> terug.
+          </p>
+          <figure class="exchange">
+            <a href="claude-fizzbuzz.png">
+              <img src="claude-fizzbuzz.png" width="1536" height="1024"
+                alt="Claude Code stuurt 45 via POST /v1/messages naar de lokale Kotlin-server. De server zet 45 om in 0000101101, berekent vier kansen en stuurt FizzBuzz terug via JSON of streaming." />
+            </a>
+          </figure>
+          <p>Claude Code stuurt ook context mee. De server leest het laatste gebruikersbericht,
+            voegt de tekstblokken samen en verwijdert systeemherinneringen. Wat overblijft moet
+            één geheel getal van 1 t/m 1023 zijn. De server voert geen opdrachten of tools uit.</p>
+          <h2>Terminal 1 · De server starten</h2>
+          <p>Voor de demo heb je Git, JDK 21, Maven 3.9 en Claude Code nodig. Als je de repository
+            al hebt, open dan de projectmap en begin bij <code>mvn clean package</code>.</p>
+          <pre><code>git clone https://github.com/robbertvdzon/fizzbuzz-ai.git
+cd fizzbuzz-ai
+mvn clean package
+java -jar target/fizzbuzz.jar serve</code></pre>
+          <p>Maven bouwt het programma en voert de tests uit. Bij elke start maakt <code>serve</code>
+            een nieuw netwerk met seed 42. Het traint dat netwerk 500 rondes op de getallen 101 t/m 1023.
+            Daarna blijven de geleerde gewichten in het geheugen. Alle verzoeken gebruiken hetzelfde
+            getrainde netwerk zolang de server draait.</p>
+          <p>Elke 100 rondes zie je de voortgang. Wacht op de laatste regel en laat deze terminal open.</p>
+          <pre><code>Training gestart · 923 voorbeelden · 500 rondes
+Training · ronde 100 van 500
+Training · ronde 200 van 500
+Training · ronde 300 van 500
+Training · ronde 400 van 500
+Training · ronde 500 van 500
+Training voltooid. De server start nu.
+Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
+          <h2>Terminal 2 · De koppeling testen</h2>
+          <h3>Probeer het HTTP-verzoek zonder Claude Code</h3>
+          <p>Open een tweede terminal in de projectmap. Met dit verzoek kun je eerst controleren
+            of de server voor 45 het juiste antwoord geeft.</p>
+          <pre><code>curl http://127.0.0.1:18185/v1/messages \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "fizzbuzz",
+    "max_tokens": 16,
+    "messages": [{"role":"user","content":"45"}],
+    "stream": false
+  }'</code></pre>
+          <p>Zoek in het JSON-antwoord naar <code>{"type":"text","text":"FizzBuzz"}</code>.
+            Met <code>stream</code> aan stuurt de server het antwoord als een reeks gebeurtenissen.
+            De hele voorspelling past in één tekstblok. De tokenaantallen zijn plaatsaanduidingen.</p>
+          <h3>Claude Code starten</h3>
+          <p>Voer in dezelfde tweede terminal het volgende commando uit. De instellingen gelden
+            alleen voor deze sessie van Claude Code.</p>
+          <pre id="startscript"><code>env -u ANTHROPIC_API_KEY \
+  ANTHROPIC_BASE_URL=http://127.0.0.1:18185 \
+  ANTHROPIC_AUTH_TOKEN=local-demo \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  claude --bare --model fizzbuzz --tools ""</code></pre>
+          <p>Je kunt ook <code>./claude-demo.sh</code> uitvoeren vanuit de projectmap.
+            Het <a href="https://github.com/robbertvdzon/fizzbuzz-ai/blob/main/claude-demo.sh">startscript</a>
+            doet hetzelfde en geeft eventuele extra argumenten door.</p>
+          <p>Vraagt Claude Code bij <b>Accessing workspace</b> of je de map vertrouwt?
+            Controleer het pad en de inhoud van de map. Kies alleen als je die vertrouwt met de pijl
+            omlaag <b>Yes, I trust this folder</b> en druk op Enter.</p>
+          <p>Typ <b>45</b> en daarna <b>9</b>. Houd de eerste terminal met de server open.</p>
+          <figure class="terminal">
+            <img
+              src="claude-code.png"
+              loading="lazy"
+              width="1245"
+              height="990"
+              alt="Echte Claude Code-sessie met model fizzbuzz. Op 45 volgt FizzBuzz, op 9 volgt Fizz."
+            />
+            <figcaption>02 &nbsp; / &nbsp; Claude Code 2.1.332 · lokale sessie met seed 42</figcaption>
+          </figure>
+          <p><b>Waarom staat er “Model isn't recognized”?</b> Claude Code kent de naam
+            <code>fizzbuzz</code> niet en neemt daarom in deze versie een
+            <a href="https://code.claude.com/docs/en/model-config#correct-the-window-for-a-gateway-or-custom-model-id">contextvenster van een miljoen tokens</a> aan.
+            Ons netwerk verwerkt gewoon tien bits per getal. <b>De voorspelling komt wel degelijk
+            van ons eigen model.</b> Via <code>ANTHROPIC_BASE_URL</code> gaan de verzoeken rechtstreeks
+            naar de lokale Kotlin-server.</p>
+          <p>Dat kun je in de eerste terminal controleren. De server toont per voorspelling
+            het invoergetal, het antwoord dat Claude Code ontvangt en de kans die het netwerk
+            aan de gekozen uitkomst geeft.</p>
+          <pre><code>Invoer: 45 | Antwoord: FizzBuzz | Modelkans: 99,9999%
+Invoer: 9 | Antwoord: Fizz | Modelkans: 88,1565%</code></pre>
+          <p>De modelkans hoort bij dit ene antwoord. Hoe vaak het model gelijk heeft,
+            meet je apart met de testset.</p>
+        </section>
+      </article>
+    </main>
+    <script src="article.js"></script>
+  </body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Zelf trainen · FizzBuzz</title>
+    <link rel="stylesheet" href="style.css?v=matrix-3" />
+  </head>
+  <body class="chapter">
+    <header>
+      <a href="index.html" class="brand">R<span>⁄</span>Z &nbsp; FizzBuzz</a>
+      <nav>
+        <a href="index.html">Het model</a
+        ><a href="berekening.html">Van invoer naar uitvoer</a
+        ><a href="training.html">Hoe training werkt</a><a aria-current="page" href="trainen.html">Zelf trainen</a
+        ><a href="claude.html">Claude Code</a><a href="tokens.html">Tokens</a
+        ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Source code</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <section>
+          <small>Proef in de browser</small>
+          <h1>Zie hoe het netwerk leert</h1>
+          <p>
+            Het netwerk begint met willekeurige gewichten en alle biases op nul. Het heeft nog
+            geen voorbeelden gezien. Een goed antwoord in deze eerste tabel is dus toeval.
+          </p>
+          <p>
+            Begin met <b>+1 update</b> om één update te bekijken. Met <b>Start training</b> zie je
+            hoe de voorspellingen na elke ronde veranderen. Het netwerk oefent met de getallen 101 t/m
+            1023. De testgetallen 1 t/m 100 blijven buiten de training.
+          </p>
+          <div class="playback" id="bediening">
+            <div class="controls">
+              <button id="run">Start training</button><button id="single">+1 update</button>
+              <button id="epoch">+1 ronde</button><button id="clear">Opnieuw</button>
+            </div>
+            <div id="round"></div>
+            <progress
+              id="progress"
+              max="500"
+              value="0"
+              aria-label="Voltooide trainingsrondes"
+            ></progress>
+          </div>
+          <h3 id="stage">Hoe doet het model het met willekeurige gewichten?</h3>
+          <p>
+            Bij een goed antwoord zie je hoeveel kans het model aan dat antwoord gaf.
+            Een hoog percentage is geen garantie dat het model een volgend getal goed voorspelt.
+          </p>
+          <div class="ledger" tabindex="0" role="region" aria-label="Voorspellingen voor de testgetallen">
+            <table class="cases">
+              <thead>
+                <tr>
+                  <th>Invoer</th>
+                  <th>Verwacht antwoord</th>
+                  <th>Antwoord van het model</th>
+                  <th>Resultaat</th>
+                  <th>Modelkans</th>
+                </tr>
+              </thead>
+              <tbody id="prediction"></tbody>
+            </table>
+          </div>
+          <p id="feedback"></p>
+          <p>
+            Met tien bits kun je alle getallen van 0 t/m 1023 invoeren. De getallen 101 t/m 1023
+            horen bij de trainingsset. Alleen 1 t/m 100 tellen mee voor de eindtest.
+            Nul valt buiten beide sets en is deelbaar door zowel 3 als 5.
+          </p>
+          <form id="addExample" class="controls">
+            <label for="testNumber">Getal (0 t/m 1023)</label>
+            <input id="testNumber" type="number" min="0" max="1023" step="1" required value="1" />
+            <button type="submit">Voorbeeld toevoegen</button>
+          </form>
+          <div id="notice" role="status"></div>
+          <h2>Wat verandert er in de twee matrices?</h2>
+          <p>
+            De tabellen tonen alle 896 gewichten en 68 biases. Je ziet de actuele waarden op zes
+            decimalen. Na elke stap zie je welke waarden <b class="rise">stegen</b> en welke
+            <b class="fall">daalden</b>. Zonder kleur is de waarde gelijk gebleven. Heel kleine
+            veranderingen zie je soms alleen aan de kleur.
+          </p>
+          <p>
+            Een ronde telt 923 updates. Na een losse stap maakt ‘+1 ronde’ de huidige ronde af. De
+            kleuren vergelijken de waarden met de vorige getoonde stand. Pauzeer om rustig te
+            vergelijken.
+          </p>
+          <nav class="lab-links">
+            <a href="#eerste">W₁ · invoer → neuronen</a><a href="#tweede">W₂ · neuronen → uitgangen</a>
+          </nav>
+          <h3 id="eerste">W₁ · Van tien bits naar 64 neuronen</h3>
+          <p>
+            Elke rij hoort bij één neuron. De getallen boven de kolommen zijn de bitwaarden. Bij de
+            invoer 45 tellen de gewichten onder 32, 8, 4 en 1 mee. Het neuron telt daar zijn bias bij
+            op.
+          </p>
+          <div
+            class="ledger"
+            role="region"
+            aria-label="Alle gewichten en biases van de verborgen laag"
+            tabindex="0"
+          >
+            <table id="w1" class="weights"></table>
+          </div>
+          <h3 id="tweede">W₂ · Van 64 neuronen naar vier uitgangen</h3>
+          <p>
+            Ook hier is elk neuron één rij. Lees een kolom van boven naar beneden om alle gewichten voor
+            één uitkomst te zien. Onderaan staat de bias die bij die uitkomst hoort.
+          </p>
+          <div
+            class="ledger"
+            role="region"
+            aria-label="Alle gewichten en biases van de uitvoerlaag"
+            tabindex="0"
+          >
+            <table id="w2" class="weights"></table>
+          </div>
+          <p>
+            Bij een willekeurige start gebruikt de browser dezelfde startgewichten, volgorde en leerregel als Kotlin. Kleine
+            afrondingsverschillen kunnen zich opstapelen. Opnieuw laden zet het model terug naar de
+            willekeurige startwaarden van seed 42.
+          </p>
+        </section>
+      </article>
+    </main>
+    <script src="weights.js"></script>
+    <script src="model.js"></script>
+    <script src="article.js"></script>
+    <script src="learn.js"></script>
+    <script src="lab.js?v=1024"></script>
+  </body>
+</html>
