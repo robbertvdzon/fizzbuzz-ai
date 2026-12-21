@@ -74,3 +74,17 @@
 .lookup :is(th, td) { padding: 8px clamp(4px, 2vw, 18px); }
 .lookup thead { background: #e2eff7; color: #144f70; }
 .lookup .bank { background: #d3f2e7; color: #005249; font-weight: bold; }
+#vector-view { flex-wrap: wrap; }
+#vector-view [aria-pressed="true"] { background: var(--ink); color: white; }
+.vectors {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  margin: 20px 0;
+}
+.vectors table { font: clamp(10px, 2.85vw, 15px)/1.6 var(--mono); }
+.vectors caption { font: bold 18px system-ui; text-align: left; padding-bottom: 12px; }
+.vectors :is(td, th) { padding: 8px clamp(1px, 0.6vw, 8px); white-space: nowrap; }
+.vectors thead { background: #e2eff7; color: #144f70; }
+.vectors table:first-child tbody tr:nth-child(2),
+.vectors table:last-child tbody tr:nth-child(7) { background: #d3f2e7; color: #005249; font-weight: bold; }

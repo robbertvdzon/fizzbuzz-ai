@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tokens · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=matrix-3" />
-    <link rel="stylesheet" href="tokens.css?v=3" />
+    <link rel="stylesheet" href="tokens.css?v=4" />
   </head>
   <body class="chapter">
     <header>
@@ -161,6 +161,57 @@
           <p>Zo kan dezelfde startvector in de loop van de berekening een andere waarde krijgen.
             Dat helpt ook bij ‘bank’. In ‘De kat zit op de bank’ geven ‘kat’ en ‘zit’ andere
             aanwijzingen dan ‘stort’ en ‘geld’ in ‘Ik stort geld op de bank’.</p>
+          <h3 id="vectoren">Hoe zien de vectoren er echt uit?</h3>
+          <p>Ik heb beide zinnen door <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a>
+            gehaald. Je krijgt per zin een matrix van <b>8 × 1.024 getallen</b>. Elke rij hoort bij
+            één token. Hieronder staan de eerste vier getallen van elke rij, afgerond op vier decimalen.
+            De kolommen zijn steeds dezelfde vier posities in de vector.</p>
+          <div class="controls" id="vector-view" role="group" aria-label="Welke vectoren wil je vergelijken?">
+            <button type="button" aria-pressed="false">Startvectoren</button>
+            <button type="button" aria-pressed="true">Na 28 lagen</button>
+          </div>
+          <div class="vectors">
+              <table>
+                <caption>De kat ziet de hond.</caption>
+                <thead><tr><th>Token</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1 · De</th><td data-start="0,0212">7,2399</td><td data-start="0,0168">31,0279</td><td data-start="−0,0011">−0,1477</td><td data-start="0,0052">−6,3246</td></tr>
+                  <tr><th scope="row">2 · ␣kat</th><td data-start="0,0457">0,8540</td><td data-start="−0,0586">28,2987</td><td data-start="0,0157">−1,1952</td><td data-start="0,0396">8,3274</td></tr>
+                  <tr><th scope="row">3 · ␣z</th><td data-start="0,0074">−0,7563</td><td data-start="−0,0070">43,6346</td><td data-start="−0,0347">−1,1341</td><td data-start="0,0154">2,8905</td></tr>
+                  <tr><th scope="row">4 · iet</th><td data-start="−0,0140">−1,9894</td><td data-start="0,0052">13,8720</td><td data-start="0,0100">−1,2821</td><td data-start="0,0449">22,8423</td></tr>
+                  <tr><th scope="row">5 · ␣de</th><td data-start="−0,0076">0,2659</td><td data-start="0,0118">2,3785</td><td data-start="−0,0408">−1,2822</td><td data-start="0,0181">20,4100</td></tr>
+                  <tr><th scope="row">6 · ␣h</th><td data-start="−0,0190">0,8949</td><td data-start="−0,0039">60,6338</td><td data-start="−0,0457">−0,8806</td><td data-start="0,0084">5,0032</td></tr>
+                  <tr><th scope="row">7 · ond</th><td data-start="−0,0532">−0,2442</td><td data-start="0,0210">16,5632</td><td data-start="−0,0447">−1,2222</td><td data-start="0,0095">16,1799</td></tr>
+                  <tr><th scope="row">8 · .</th><td data-start="0,0070">−0,8035</td><td data-start="0,0625">34,6685</td><td data-start="−0,0610">−1,3026</td><td data-start="−0,0126">19,1598</td></tr>
+                </tbody>
+              </table>
+              <table>
+                <caption>De hond ziet de kat.</caption>
+                <thead><tr><th>Token</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1 · De</th><td data-start="0,0212">7,2399</td><td data-start="0,0168">31,0279</td><td data-start="−0,0011">−0,1477</td><td data-start="0,0052">−6,3246</td></tr>
+                  <tr><th scope="row">2 · ␣h</th><td data-start="−0,0190">−1,3840</td><td data-start="−0,0039">60,7861</td><td data-start="−0,0457">−1,0741</td><td data-start="0,0084">9,3147</td></tr>
+                  <tr><th scope="row">3 · ond</th><td data-start="−0,0532">−0,3421</td><td data-start="0,0210">21,4122</td><td data-start="−0,0447">−1,3888</td><td data-start="0,0095">14,2233</td></tr>
+                  <tr><th scope="row">4 · ␣z</th><td data-start="0,0074">0,2606</td><td data-start="−0,0070">45,3994</td><td data-start="−0,0347">−1,0974</td><td data-start="0,0154">2,5651</td></tr>
+                  <tr><th scope="row">5 · iet</th><td data-start="−0,0140">0,8423</td><td data-start="0,0052">2,8307</td><td data-start="0,0100">−1,2570</td><td data-start="0,0449">18,7487</td></tr>
+                  <tr><th scope="row">6 · ␣de</th><td data-start="−0,0076">0,9688</td><td data-start="0,0118">2,4382</td><td data-start="−0,0408">−1,2813</td><td data-start="0,0181">18,0115</td></tr>
+                  <tr><th scope="row">7 · ␣kat</th><td data-start="0,0457">1,0621</td><td data-start="−0,0586">10,9005</td><td data-start="0,0157">−1,0823</td><td data-start="0,0396">9,7795</td></tr>
+                  <tr><th scope="row">8 · .</th><td data-start="0,0070">−0,7210</td><td data-start="0,0625">40,9393</td><td data-start="−0,0610">−1,2752</td><td data-start="−0,0126">19,7217</td></tr>
+                </tbody>
+              </table>
+          </div>
+          <p id="vector-note" aria-live="polite">Vergelijk de groene rijen. Bij ‘kat’ begint de
+            eindvector in de eerste zin met 0,8540 en in de tweede met 1,0621. De getallen zijn
+            interne waarden van het model. Ze stellen geen kansen voor.</p>
+          <p><b>Kijk ook naar de punt op plek 8.</b> Zelfde token, zelfde positie, dezelfde
+            startvector. Alleen de volgorde van de voorafgaande tokens verschilt. Toch krijgt de
+            punt een andere eindvector. Vanuit die laatste rij berekent het model de scores
+            voor het volgende token.</p>
+          <p>Bij ‘De’ op plek 1 blijven de eindvectoren juist gelijk. Op die positie kan het
+            model de rest van de zin nog niet zien.</p>
+          <p><a href="qwen-vectoren.json" download>Download alle start- en eindvectoren (JSON)</a>
+            · Beide zinnen zijn als losse tekst verwerkt, zonder chatopmaak. De eindvectoren
+            zijn de uitvoer na de laatste normalisatie.</p>
           <h2>5 · Hoe schrijft het model meerdere tokens?</h2>
           <p>Stel dat we het model vragen de tekst <b>De kat zit op de</b> aan te vullen.
             De laatste positie bevat na alle lagen informatie uit de eerdere tokens. Vanuit die
@@ -205,6 +256,6 @@
         </section>
       </article>
     </main>
-    <script src="tokens.js?v=2"></script>
+    <script src="tokens.js?v=4"></script>
   </body>
 </html>

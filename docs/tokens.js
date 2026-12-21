@@ -64,3 +64,20 @@ function showStep() {
 nextToken.onclick = () => { generated++; showStep(); };
 restart.onclick = () => { generated = 0; showStep(); };
 showStep();
+
+const views = document.querySelectorAll("#vector-view button");
+const cells = document.querySelectorAll(".vectors td");
+const finalValues = Array.from(cells, cell => cell.textContent);
+const note = document.getElementById("vector-note");
+const finalNote = note.textContent;
+views.forEach((button, index) => {
+  button.onclick = () => {
+    views.forEach(view => view.setAttribute("aria-pressed", String(view === button)));
+    cells.forEach((cell, i) => {
+      cell.textContent = index === 0 ? cell.dataset.start : finalValues[i];
+    });
+    note.textContent = index === 0
+      ? "Volg de groene rij van plek 2 naar plek 7. Voor ‘kat’ zijn alle 1.024 waarden gelijk. In beide zinnen zoekt het model dezelfde rij op in de embeddingtabel."
+      : finalNote;
+  };
+});
