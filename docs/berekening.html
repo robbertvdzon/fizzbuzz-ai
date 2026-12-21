@@ -27,12 +27,12 @@
             64 neuronen. De tweede combineert hun uitkomsten tot vier scores. We volgen steeds
             <b>neuron 6</b> uit het voorbeeld op de hoofdpagina.</p>
           <h2>1 · Van 45 naar tien bits</h2>
-          <p>De bovenste regel geeft de waarde van elke bitpositie. Omdat 45 gelijk is aan
-            32 + 8 + 4 + 1, staan alleen die vier bits aan.</p>
+          <p>Binair is 45 gelijk aan <code>101101</code>. Voor de tien invoerbits van het netwerk
+            zetten we er vier nullen voor. Dat geeft <code>0000101101</code>.</p>
           <div id="bits"></div>
           <h2>2 · Wat geeft neuron 6 door?</h2>
-          <p>In de eerste matrix (W₁) heeft elk neuron tien gewichten. Vermenigvuldig elk bit met
-            zijn gewicht. Bij een nul valt de bijdrage weg. Voor neuron 6 blijven vier gewichten over.</p>
+          <p>In de eerste matrix (W₁) heeft elk neuron één gewicht per invoerbit, dus tien gewichten
+            in totaal. Vermenigvuldig elk bit met het bijbehorende gewicht. Bij een nul valt de bijdrage weg. Voor neuron 6 blijven vier gewichten over.</p>
           <div class="math" id="addition"></div>
           <p>Bij die som komt de bias van het neuron. ReLU zet een negatieve uitkomst op nul.
             Deze som is positief en gaat dus ongewijzigd door naar de tweede matrix.</p>
