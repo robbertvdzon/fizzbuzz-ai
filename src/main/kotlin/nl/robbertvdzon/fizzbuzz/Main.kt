@@ -11,7 +11,7 @@ import nl.robbertvdzon.fizzbuzz.model.Model
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
 import nl.robbertvdzon.fizzbuzz.report.impl.ReportService
 import nl.robbertvdzon.fizzbuzz.tools.exportSnapshots
-import nl.robbertvdzon.fizzbuzz.training.FizzBuzzExamples
+import nl.robbertvdzon.fizzbuzz.training.impl.FizzBuzzExamples
 import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
 
 private const val INPUT_BITS = 10

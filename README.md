@@ -69,7 +69,7 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 
 ### Waar veranderen de gewichten?
 
-[FizzBuzzExamples.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/FizzBuzzExamples.kt) maakt de voorbeelden voor training en test. Zo levert `examples(45..45)` één voorbeeld op met getal 45, invoerbits `0000101101` en doel `FizzBuzz`. De spelregels bepalen het doel. Bij het voorspellen ziet het model alleen de bits.
+[FizzBuzzExamples.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/FizzBuzzExamples.kt) maakt de voorbeelden voor training en test. Zo levert `examples(45..45)` één voorbeeld op met getal 45, invoerbits `0000101101` en doel `FizzBuzz`. De spelregels bepalen het doel. Bij het voorspellen ziet het model alleen de bits.
 
 `Main.kt` geeft de voorbeelden voor 101 t/m 1023 aan de trainer. De voorbeelden voor 1 t/m 100 gaan alleen naar de evaluatie.
 

@@ -3,7 +3,10 @@ package nl.robbertvdzon.fizzbuzz.training
 import nl.robbertvdzon.fizzbuzz.common.Example
 import nl.robbertvdzon.fizzbuzz.model.TrainableModel
 
-/** Controls how often the network learns from the training set. */
+/**
+ * Organizes repeated passes over the training set. The trainer chooses the order
+ * of examples and the learning rate. [TrainableModel.learn] handles one update.
+ */
 interface Training {
     /**
      * Train [model] in place using the labeled [examples]. An epoch is one pass
@@ -14,7 +17,7 @@ interface Training {
      * The model predicts from the bits, compares its probabilities with the target
      * and updates its weights and biases. The next example uses those new values.
      *
-     * With 923 examples and 500 [epochs], this makes 461,500 calls to learn.
+     * With 923 examples and [epochs] set to 500, this makes 461,500 calls to learn.
      * There is no return value. Call predict on the same model after fit completes.
      */
     fun fit(model: TrainableModel, examples: List<Example>, epochs: Int)

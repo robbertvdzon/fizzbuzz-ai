@@ -13,7 +13,7 @@ import nl.robbertvdzon.fizzbuzz.messages.Messages
 import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
 import nl.robbertvdzon.fizzbuzz.model.Model
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
-import nl.robbertvdzon.fizzbuzz.training.FizzBuzzExamples
+import nl.robbertvdzon.fizzbuzz.training.impl.FizzBuzzExamples
 import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
 import org.junit.Assert.*
 import org.junit.Test

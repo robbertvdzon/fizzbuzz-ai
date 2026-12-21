@@ -1,4 +1,4 @@
-package nl.robbertvdzon.fizzbuzz.training
+package nl.robbertvdzon.fizzbuzz.training.impl
 
 import nl.robbertvdzon.fizzbuzz.common.Example
 import nl.robbertvdzon.fizzbuzz.common.Label
