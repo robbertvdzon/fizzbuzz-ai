@@ -65,9 +65,16 @@ java -jar target/fizzbuzz.jar serve</code></pre>
             een nieuw netwerk met seed 42. Het traint dat netwerk 500 rondes op de getallen 101 t/m 1023.
             Daarna blijven de geleerde gewichten in het geheugen. Alle verzoeken gebruiken hetzelfde
             getrainde netwerk zolang de server draait.</p>
-          <p>Wacht tot je deze regel ziet en laat de eerste terminal open.</p>
-          <pre><code>FizzBuzz op http://127.0.0.1:18185/v1/messages</code></pre>
-          <p>Zie je <code>Address already in use</code>? Dan is poort 18185 bezet. Als de demo al
+          <p>Elke 100 rondes zie je de voortgang. Wacht op de laatste regel en laat deze terminal open.</p>
+          <pre><code>Training gestart · 923 voorbeelden · 500 rondes
+Training · ronde 100 van 500
+Training · ronde 200 van 500
+Training · ronde 300 van 500
+Training · ronde 400 van 500
+Training · ronde 500 van 500
+Training voltooid. De server start nu.
+Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
+          <p>Zie je <code>Server niet gestart</code>? Controleer of poort 18185 al bezet is. Als de demo al
             in een andere terminal draait, kun je die server gebruiken en hieronder verdergaan.</p>
           <h2>Terminal 2 · De koppeling testen</h2>
           <h3>Probeer het HTTP-verzoek zonder Claude Code</h3>

@@ -2,6 +2,8 @@ package nl.robbertvdzon.fizzbuzz
 
 import nl.robbertvdzon.fizzbuzz.impl.*
 import nl.robbertvdzon.fizzbuzz.api.MessagesApi
+import java.net.BindException
+import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
     val encoder: Encoder = BinaryEncoder(10)
@@ -14,12 +16,24 @@ fun main(args: Array<String>) {
     val seeds = if (command == "experiment") listOf(42, 43, 44) else listOf(42)
     for (seed in seeds) {
         val model = ModelService(encoder.width, seed)
-        val trainer: Training = TrainingService(seed)
-        trainer.fit(model, train, 500)
+        val epochs = 500
+        val serving = command == "serve"
+        if (serving) println("Training gestart · ${train.size} voorbeelden · $epochs rondes")
+        val trainer: Training = TrainingService(seed) { round ->
+            if (serving && round % 100 == 0) println("Training · ronde $round van $epochs")
+        }
+        trainer.fit(model, train, epochs)
         when (command) {
             "serve" -> {
-                MessagesApi(FizzBuzzMessages(encoder, model)).start(18185)
-                println("FizzBuzz op http://127.0.0.1:18185/v1/messages")
+                println("Training voltooid. De server start nu.")
+                val port = 18185
+                try {
+                    MessagesApi(FizzBuzzMessages(encoder, model)).start(port)
+                } catch (e: BindException) {
+                    System.err.println("Server niet gestart. Controleer of poort $port al in gebruik is. (${e.message})")
+                    exitProcess(1)
+                }
+                println("Server klaar voor verzoeken op http://127.0.0.1:$port/v1/messages")
             }
             "experiment" -> {
                 println("Seed $seed")

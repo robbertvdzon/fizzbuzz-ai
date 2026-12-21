@@ -27,7 +27,7 @@ java -jar target/fizzbuzz.jar serve
 
 Elke aanroep van de JAR traint het model opnieuw. Bij `serve` gebeurt dat één keer bij het starten, vóór het eerste verzoek. De demo gebruikt seed 42. De vier kansen staan in de volgorde Getal, Fizz, Buzz, FizzBuzz. Getal geeft het oorspronkelijke getal terug.
 
-Laat de server draaien en open een tweede terminal in dezelfde map met Claude Code geïnstalleerd.
+Je ziet de voortgang elke 100 rondes. Wacht op `Server klaar voor verzoeken`. Laat de server draaien en open een tweede terminal in dezelfde map met Claude Code geïnstalleerd.
 
 ```sh
 ./claude-demo.sh
