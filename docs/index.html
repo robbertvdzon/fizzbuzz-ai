@@ -18,7 +18,7 @@
         ><a href="berekening.html">Van invoer naar uitvoer</a
         ><a href="training.html">Hoe training werkt</a><a href="trainen.html">Zelf trainen</a
         ><a href="claude.html">Claude Code</a><a href="tokens.html">Tokens</a
-        ><a href="#code">Source code</a>
+        ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">Source code</a>
       </nav>
     </header>
     <main id="top">
@@ -31,8 +31,6 @@
             klein neuraal netwerk in Kotlin, trainde het op een getallenspel en koppelde het aan Claude
             Code. Zo kon ik mijn eigen model rechtstreeks vanuit de terminal aanroepen.
           </p>
-          <a class="cta" href="#bouw">Volg het getal 45 ↓</a> &nbsp;
-          <a href="matrices.html">Open het rekenblad →</a>
         </div>
         <figure>
           <svg
@@ -51,7 +49,11 @@
             <a href="https://en.wikipedia.org/wiki/Fizz_buzz">FizzBuzz</a> leren?
           </h2>
           <p>
-            Bij FizzBuzz tel je hardop. Voor een veelvoud van 3 zeg je <b>Fizz</b>, voor een veelvoud
+            In deze blog bouw ik een AI-model dat FizzBuzz speelt. FizzBuzz is een bekend telspel
+            dat programmeurs vaak als oefenopdracht gebruiken.
+          </p>
+          <p>
+            Je telt hardop vanaf 1. Voor een veelvoud van 3 zeg je <b>Fizz</b>, voor een veelvoud
             van 5 <b>Buzz</b>. Is het getal door allebei deelbaar, dan zeg je <b>FizzBuzz</b>. Anders
             noem je gewoon het getal.
           </p>
@@ -79,7 +81,7 @@
                 src="fizzbuzz-45.svg"
                 width="1000"
                 height="1080"
-                alt="45 wordt 101101. Na ReLU geven de neuronen 1,60, 0,00 en 0,96 door. De onderste rij geeft FizzBuzz de hoogste score, 2,94."
+                alt="45 wordt 101101. In W₁ staat elke rij voor een bit en elke kolom voor een neuron. In W₂ staat elke rij voor een uitkomst. Na ReLU geven de neuronen 1,60, 0,00 en 0,96 door. De onderste rij geeft FizzBuzz de hoogste score, 2,94."
               />
             </a>
           </figure>
@@ -93,7 +95,7 @@
             som −4,10. Dat neuron geeft daarom 0 door, ook al zijn sommige van zijn gewichten positief.
           </p>
           <p>
-            <b>Lees nu de oranje rij van links naar rechts.</b> De drie neuronen leveren 1,60, 0 en
+            <b>Lees W₂ per rij van links naar rechts.</b> Elke rij hoort bij één uitkomst. De drie neuronen leveren 1,60, 0 en
             0,96. Vermenigvuldig elk getal met het gewicht eronder in de rij FizzBuzz. De drie producten
             samen geven een score van 2,94. Softmax zet alle vier de scores om in kansen die samen 100%
             zijn. In dit voorbeeld wint FizzBuzz met 77,58%.
