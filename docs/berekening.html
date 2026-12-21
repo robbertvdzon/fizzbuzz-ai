@@ -58,7 +58,7 @@
               groter. Maar zijn negatieve bias trekt de som onder nul. ReLU maakt daar nul van.</p>
               <p>Bij neuron 6 verhoogt de bias de som. Dit neuron geeft daardoor <b>2,0102</b> door.
               In de tabel zijn de getallen afgerond.</p>
-              <a href="#bias">Waarom hebben we een bias en ReLU nodig?</a>
+              <a href="#bias">Wanneer staat een neuron aan of uit?</a>
             </div>
           </div>
           <h3>Hoeveel neuronen geven iets door?</h3>
@@ -113,111 +113,19 @@
             Samen zijn dat <b>964 parameters</b>.</p>
         </section>
         <section>
-          <h2 id="bias">Waarom helpen bias en ReLU?</h2>
-          <p>Bij 45 zagen we dat neuron 5 niets doorgaf en neuron 6 wel. Om te begrijpen hoe dat helpt,
-            maken we het voorbeeld kleiner. Stel dat een lamp alleen mag branden als twee schakelaars
-            tegelijk aanstaan. Kan één neuron dat voor elkaar krijgen?</p>
-          <h3>De bias bepaalt hoeveel er nodig is</h3>
-          <p>Elke schakelaar die aanstaat geeft één punt. Met één schakelaar krijg je dus 1 punt,
-            met allebei krijg je 2 punten. We willen dat er pas bij 2 punten iets overblijft.
-            Daarom trekken we altijd 1 punt af. Die vaste correctie is de <b>bias van −1</b>.</p>
-          <div class="lesson-grid">
-            <div class="wide-data" tabindex="0" role="region" aria-label="Een AND-functie met twee bits">
-              <table>
-                <thead><tr><th>A</th><th>B</th><th>Som</th><th>Bias</th><th>Na bias</th><th>ReLU</th></tr></thead>
-                <tbody>
-                  <tr><td>0</td><td>0</td><td>0</td><td>−1</td><td>−1</td><td>0</td></tr>
-                  <tr><td>0</td><td>1</td><td>1</td><td>−1</td><td>0</td><td>0</td></tr>
-                  <tr><td>1</td><td>0</td><td>1</td><td>−1</td><td>0</td><td>0</td></tr>
-                  <tr class="positive"><td>1</td><td>1</td><td>2</td><td>−1</td><td>1</td><td>1</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div><p>Staat één schakelaar aan? Dan blijft er 1 − 1 = 0 over. De lamp blijft uit.
-              Staan ze allebei aan? Dan blijft er 2 − 1 = 1 over. De lamp gaat aan.</p>
-              <p>Dit heet <b>AND</b>. Je hebt A én B nodig. Zonder de aftrek zou één schakelaar al genoeg zijn.</p>
-              <p>Hier koos ik zelf −1. Het FizzBuzz-model leert zijn eigen correcties tijdens de training.</p>
-            </div>
-          </div>
-          <h3 id="relu">Wat als beide schakelaars uitstaan?</h3>
-          <div class="lesson-grid">
-            <div><p>In de eerste rij staat 0 − 1 = −1. Een lamp kan niet minder licht geven dan uit.
-              Met <b>ReLU</b> maken we van die −1 dus 0.</p>
-              <p>Volg de lijn van links naar rechts. Tot aan nul blijft de uitvoer op nul.
-                Daarna gaat elk punt gewoon door. Bij 2 krijg je 2, bij 3 krijg je 3.</p></div>
-            <figure class="lesson-panel">
-              <svg viewBox="0 0 400 240" role="img" aria-label="De uitvoer van ReLU blijft nul tot en met nul en stijgt daarna gelijk met de invoer.">
-                <path stroke="#bccbc6" stroke-dasharray="3 4" d="M40 43H360 M40 113H360 M40 43V183 M120 43V183 M280 43V183 M360 43V183"/>
-                <path d="M200 205V25 M28 183H380" fill="none" stroke="#5d7471"/>
-                <text x="211" y="25">Uitvoer</text><text x="310" y="232">Invoer</text>
-                <path d="M40 183H200L360 43" fill="none" stroke="#00756a" stroke-linecap="round" stroke-width="5"/>
-                <circle cx="200" cy="183" r="6" fill="#c34a19"/>
-                <g text-anchor="middle"><text x="40" y="205">−4</text><text x="120" y="205">−2</text>
-                <text x="200" y="222">0</text><text x="280" y="205">2</text><text x="360" y="205">4</text></g>
-                <text x="178" y="118">2</text><text x="178" y="48">4</text>
-                <text x="52" y="166" fill="#00675e">Uitvoer 0</text>
-              </svg>
-            </figure>
-          </div>
-          <h3>Waarom helpt dat bij FizzBuzz?</h3>
-          <p>Begin bij 1. Tel er 2 bij op en je krijgt 3. Tel je er 8 bij op, dan krijg je 9.
-            Zowel 3 als 9 geeft Fizz. Tellen we zowel 2 als 8 bij 1 op,
-            dan krijgen we 11. Nu is Fizz juist fout.</p>
-          <p>De bits voor 2 en 8 zijn onze twee schakelaars. Bij deze vier getallen willen we Fizz
-            als <b>precies één</b> schakelaar aanstaat. Dat heet <b>XOR</b>.</p>
-          <div class="wide-data" role="region" tabindex="0" aria-label="De vier invoerwaarden van het XOR-voorbeeld">
-            <table><thead><tr><th>Getal</th><th>Binair</th><th>Bit 8</th><th>Bit 2</th><th>Antwoord</th></tr></thead>
-              <tbody><tr><td>1</td><td><code>0001</code></td><td>0</td><td>0</td><td>Getal</td></tr>
-              <tr><td>3</td><td><code>0011</code></td><td>0</td><td>1</td><td>Fizz</td></tr>
-              <tr><td>9</td><td><code>1001</code></td><td>1</td><td>0</td><td>Fizz</td></tr>
-              <tr><td>11</td><td><code>1011</code></td><td>1</td><td>1</td><td>Getal</td></tr></tbody>
-            </table>
-          </div>
-          <p>De groene punten zijn Fizz, de witte geven het getal zelf terug. Probeer één rechte lijn
-            te trekken met alle groene punten aan de ene kant en alle witte aan de andere.</p>
-          <div class="lesson-grid">
-            <figure class="lesson-panel">
-              <svg viewBox="0 0 360 260" role="img" aria-label="Ook 1 komt in het groene vlak terecht. De getallen 3 en 9 liggen diagonaal tegenover elkaar, net als 1 en 11.">
-                <rect x="75" y="49" width="234" height="166" fill="#fffdf7"/>
-                <path fill="#c6ecdf" d="M75 49 H309 V132 L192 215 H75 Z"/>
-                <path d="M192 215 L309 132" stroke="#007466" stroke-width="2.5" stroke-dasharray="6 4"/>
-                <path d="M75 40 V215 H322" stroke="#586e6b" fill="none" stroke-width="1.5"/>
-                <text x="54" y="30">Bit 8</text><text x="21" y="86">1</text><text x="21" y="188">0</text>
-                <g text-anchor="middle">
-                  <text x="114" y="241">0</text><text x="270" y="241">1</text><text x="325" y="241">Bit 2</text>
-                  <g fill="#00675e"><circle cx="114" cy="82" r="20"/><circle cx="270" cy="182" r="20"/></g>
-                  <g fill="#fff" stroke="#173438" stroke-width="2"><circle cx="114" cy="182" r="20"/><circle cx="270" cy="82" r="20"/></g>
-                  <g fill="#fff" font-weight="bold"><text x="114" y="87">9</text><text x="270" y="187">3</text></g>
-                  <text x="114" y="187">1</text><text x="270" y="87">11</text>
-                </g>
-              </svg>
-              <figcaption>Ook 1 komt in het groene vlak terecht.</figcaption>
-            </figure>
-            <figure class="lesson-panel">
-              <svg viewBox="0 0 360 260" role="img" aria-label="Alleen 3 en 9 liggen in de groene strook. De getallen 3 en 9 liggen diagonaal tegenover elkaar, net als 1 en 11.">
-                <rect x="75" y="49" width="234" height="166" fill="#fffdf7"/>
-                <path fill="#c6ecdf" d="M75 132 L192 49 H309 V132 L192 215 H75 Z"/>
-                <path d="M75 132 L192 49 M192 215 L309 132" stroke="#007466" stroke-width="2.5"/>
-                <path d="M75 40 V215 H322" stroke="#586e6b" fill="none" stroke-width="1.5"/>
-                <text x="54" y="30">Bit 8</text><text x="21" y="86">1</text><text x="21" y="188">0</text>
-                <g text-anchor="middle">
-                  <text x="114" y="241">0</text><text x="270" y="241">1</text><text x="325" y="241">Bit 2</text>
-                  <g fill="#00675e"><circle cx="114" cy="82" r="20"/><circle cx="270" cy="182" r="20"/></g>
-                  <g fill="#fff" stroke="#173438" stroke-width="2"><circle cx="114" cy="182" r="20"/><circle cx="270" cy="82" r="20"/></g>
-                  <g fill="#fff" font-weight="bold"><text x="114" y="87">9</text><text x="270" y="187">3</text></g>
-                  <text x="114" y="187">1</text><text x="270" y="87">11</text>
-                </g>
-              </svg>
-              <figcaption>Alleen 3 en 9 liggen in de groene strook.</figcaption>
-            </figure>
-          </div>
-          <p>Probeer één rechte lijn te trekken met 3 en 9 aan de ene kant en 1 en 11 aan de andere.
-            Dat lukt nergens. In de eerste tekening komt 1 per ongeluk bij Fizz terecht.</p>
-          <p>Zonder ReLU kun je de twee stappen met gewichten en biases samenvoegen tot één rekensom
-            per antwoord. De grens tussen de scores voor Fizz en Getal is dan één rechte lijn.</p>
-          <p>Met ReLU kan het ene neuron reageren zodra er minstens één schakelaar aanstaat
-            en een ander pas als ze allebei aanstaan. De tweede laag kan die signalen combineren.
-            Zo kan het model de groene strook in de tweede tekening herkennen.</p>
+          <h2 id="bias">Wanneer staat een neuron aan of uit?</h2>
+          <p>Elk neuron telt een extra getal bij zijn som op. Dat is de <b>bias</b>.
+            Zo kan het tijdens het trainen leren om makkelijker of juist minder snel aan te gaan.</p>
+          <p id="relu"><b>ReLU werkt als een schakelaar.</b> Komt de som op nul of lager uit?
+            Dan staat het neuron uit en geeft het 0 door. Is de som positief? Dan staat het aan
+            en geeft het die waarde door. Bij een som van 3 geeft het dus 3 door.</p>
+          <p>Bij het getal 45 staan 14 van de 64 neuronen aan. Bij een ander getal kan een
+            andere groep meedoen.</p>
+          <h3>Helpt die schakelaar ook bij FizzBuzz?</h3>
+          <p>Ik heb het model vier keer getraind en steeds dezelfde 100 getallen getest.
+            Zonder ReLU gaf het model telkens het getal zelf terug. Dat was <b>53 keer goed</b>,
+            met en zonder bias. Met ReLU had het model <b>93 antwoorden goed</b> zonder bias
+            en <b>94 met bias</b>. In deze proef maakte de schakelaar dus het grootste verschil.</p>
           <p><a href="training.html#varianten">Bekijk de vier trainingen met en zonder bias en ReLU →</a></p>
         </section>
       </article>
