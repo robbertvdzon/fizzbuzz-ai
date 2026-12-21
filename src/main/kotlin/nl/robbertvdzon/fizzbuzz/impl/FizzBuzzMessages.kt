@@ -1,12 +1,25 @@
 package nl.robbertvdzon.fizzbuzz.impl
 
 import nl.robbertvdzon.fizzbuzz.*
+import java.util.Locale
 
-class FizzBuzzMessages(private val encoder: Encoder, private val model: Model) : Messages {
+class FizzBuzzMessages(
+    private val encoder: Encoder,
+    private val model: Model,
+    private val log: (String) -> Unit = ::println
+) : Messages {
     override fun answer(text: String): String {
         val n = text.trim().toIntOrNull()
-        if (n == null || n !in 1..1023) return "Geef één geheel getal van 1 tot en met 1023."
-        val label = model.predict(encoder.encode(n))
-        return if (label == Label.Getal) n.toString() else label.name
+        if (n == null || n !in 1..1023) {
+            val error = "Geef één geheel getal van 1 tot en met 1023."
+            log("Invoer: ${n ?: "ongeldig"} | Antwoord: $error | Modelkans: n.v.t.")
+            return error
+        }
+
+        val (label, probability) = model.prediction(encoder.encode(n))
+        val answer = if (label == Label.Getal) n.toString() else label.name
+        val percentage = "%.4f%%".format(Locale.forLanguageTag("nl-NL"), probability * 100)
+        log("Invoer: $n | Antwoord: $answer | Modelkans: $percentage")
+        return answer
     }
 }

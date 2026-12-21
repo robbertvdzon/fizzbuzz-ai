@@ -14,6 +14,24 @@ class FizzBuzzTest {
     private val encoder = BinaryEncoder(10)
     private val data = TrainingDataService(encoder)
 
+    @Test fun logMatchesTheReturnedPrediction() {
+        var calls = 0
+        val model = object : Model {
+            override fun probabilities(input: DoubleArray): DoubleArray {
+                calls++
+                return doubleArrayOf(0.05, 0.1, 0.05, 0.8)
+            }
+        }
+        val lines = mutableListOf<String>()
+        val messages = FizzBuzzMessages(encoder, model) { lines.add(it) }
+        assertEquals("FizzBuzz", messages.answer("45"))
+        assertEquals("Invoer: 45 | Antwoord: FizzBuzz | Modelkans: 80,0000%", lines.single())
+        messages.answer("geen getal")
+        assertEquals(2, lines.size)
+        assertTrue(lines.last().endsWith("Modelkans: n.v.t."))
+        assertEquals(1, calls)
+    }
+
     @Test fun bitsAndLabels() {
         assertEquals("0000001111", encoder.encode(15).joinToString("") { it.toInt().toString() })
         assertEquals(1023, data.examples(1..1023).map { it.input.toList() }.distinct().size)

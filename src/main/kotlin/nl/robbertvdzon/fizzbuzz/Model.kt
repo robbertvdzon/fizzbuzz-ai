@@ -10,7 +10,12 @@ interface TrainableModel : Model {
     fun learn(input: DoubleArray, target: Label, rate: Double)
 }
 
-fun Model.predict(input: DoubleArray): Label {
+data class Prediction(val label: Label, val probability: Double)
+
+fun Model.predict(input: DoubleArray): Label = prediction(input).label
+
+fun Model.prediction(input: DoubleArray): Prediction {
     val p = probabilities(input)
-    return Label.entries.maxBy { p[it.ordinal] }
+    val winner = Label.entries.maxBy { p[it.ordinal] }
+    return Prediction(winner, p[winner.ordinal])
 }

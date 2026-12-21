@@ -93,8 +93,7 @@ Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
           <p>Vraagt Claude Code bij <b>Accessing workspace</b> of je de map vertrouwt?
             Controleer het pad en de inhoud van de map. Kies alleen als je die vertrouwt met de pijl
             omlaag <b>Yes, I trust this folder</b> en druk op Enter.</p>
-          <p>Typ <b>45</b> en daarna <b>9</b>. Een melding dat Claude Code de modelnaam
-            <code>fizzbuzz</code> niet herkent, kun je in deze demo verwachten.</p>
+          <p>Typ <b>45</b> en daarna <b>9</b>. Houd de eerste terminal met de server open.</p>
           <figure class="terminal">
             <img
               src="claude-code.png"
@@ -105,9 +104,19 @@ Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
             />
             <figcaption>02 &nbsp; / &nbsp; Claude Code 2.1.332 · lokale sessie met seed 42</figcaption>
           </figure>
-          <p>
-            Dezelfde server krijgt twee verschillende getallen. Bij 45 wint de klasse FizzBuzz, bij 9 wint Fizz. Claude Code toont telkens de tekst die mijn server terugstuurt.
-          </p>
+          <p><b>Waarom staat er “Model isn't recognized”?</b> Claude Code kent de naam
+            <code>fizzbuzz</code> niet en neemt daarom in deze versie een
+            <a href="https://code.claude.com/docs/en/model-config#correct-the-window-for-a-gateway-or-custom-model-id">contextvenster van een miljoen tokens</a> aan.
+            Ons netwerk verwerkt gewoon tien bits per getal. <b>De voorspelling komt wel degelijk
+            van ons eigen model.</b> Via <code>ANTHROPIC_BASE_URL</code> gaan de verzoeken rechtstreeks
+            naar de lokale Kotlin-server.</p>
+          <p>Dat kun je in de eerste terminal controleren. De server toont per voorspelling
+            het invoergetal, het antwoord dat Claude Code ontvangt en de kans die het netwerk
+            aan de gekozen uitkomst geeft.</p>
+          <pre><code>Invoer: 45 | Antwoord: FizzBuzz | Modelkans: 99,9999%
+Invoer: 9 | Antwoord: Fizz | Modelkans: 88,1565%</code></pre>
+          <p>De modelkans hoort bij dit ene antwoord. Hoe vaak het model gelijk heeft,
+            meet je apart met de testset.</p>
         </section>
       </article>
     </main>
