@@ -14,8 +14,8 @@ class FizzBuzzMessages(
 ) : Messages {
     override fun answer(text: String): String {
         val number = text.trim().toIntOrNull()
-        if (number == null || number !in 1..1023) {
-            val error = "Enter one integer from 1 to 1023."
+        if (number == null || number !in 1..encoder.maximumInput) {
+            val error = "Enter one integer from 1 to ${encoder.maximumInput}."
             log("Input: ${number ?: "invalid"} | Answer: $error | Model probability: N/A")
             return error
         }

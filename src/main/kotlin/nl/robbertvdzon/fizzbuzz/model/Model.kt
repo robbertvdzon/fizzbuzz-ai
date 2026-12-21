@@ -35,7 +35,7 @@ interface TrainableModel : Model {
      * First compute the probabilities from [input]. Compare them with the desired
      * distribution, which assigns 1 to [target] and 0 to the other classes.
      * Backpropagation calculates how each weight and bias affects the loss.
-     * The learning rate [rate] scales the adjustment made in the opposite
+     * The learning rate [learningRate] scales the adjustment made in the opposite
      * direction of that gradient.
      *
      * For example, if the model assigns FizzBuzz a probability of 0.07 for 105,
@@ -43,5 +43,5 @@ interface TrainableModel : Model {
      * prediction can trigger an update if its probability is below 1.
      * The next prediction uses the updated weights.
      */
-    fun learn(input: DoubleArray, target: Label, rate: Double)
+    fun learn(input: DoubleArray, target: Label, learningRate: Double)
 }

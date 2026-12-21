@@ -6,8 +6,10 @@ import nl.robbertvdzon.fizzbuzz.encoder.Encoder
 class BinaryEncoder(override val width: Int) : Encoder {
     init { require(width in 1..30) }
 
+    override val maximumInput = (1 shl width) - 1
+
     override fun encode(number: Int): DoubleArray {
-        require(number in 1 until (1 shl width))
+        require(number in 1..maximumInput)
         return DoubleArray(width) { i -> ((number shr (width - 1 - i)) and 1).toDouble() }
     }
 }

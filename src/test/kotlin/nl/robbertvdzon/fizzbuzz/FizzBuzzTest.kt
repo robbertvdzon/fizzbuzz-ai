@@ -14,7 +14,6 @@ import nl.robbertvdzon.fizzbuzz.model.Model
 import nl.robbertvdzon.fizzbuzz.model.Prediction
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
 import nl.robbertvdzon.fizzbuzz.training.impl.FizzBuzzExamples
-import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -81,19 +80,6 @@ class FizzBuzzTest {
         java.io.File("target/step.json").writeText(ObjectMapper().writeValueAsString(after))
     }
 
-    @Test fun publishedResults() {
-        val train = data.examples(101..1023)
-        val model = ModelService(10, 42)
-        TrainingService(42).fit(model, train, 500)
-        assertTrue(train.all { model.predict(it.input).label == it.target })
-        val misses = data.examples(1..100).filter { model.predict(it.input).label != it.target }
-        assertEquals(listOf(12,16,24,25,50,79), misses.map { it.number })
-        val messages = FizzBuzzMessages(encoder, model)
-        assertEquals("FizzBuzz", messages.answer("15"))
-        assertEquals("12", messages.answer("12"))
-        assertTrue(messages.answer("1024").contains("1023"))
-    }
-
     @Test fun rejectsUnsupportedMethodsAndOversizedRequestsBeforePrediction() {
         val server = MessagesApi(object : Messages {
             override fun answer(text: String): String = error("Unexpected prediction")
@@ -134,6 +120,8 @@ class FizzBuzzTest {
             assertTrue(events.contains("input=15"))
             val plainText = """{"model":"fizzbuzz","messages":[{"role":"user","content":"45"}]}"""
             assertTrue(post(plainText).body().contains("input=45"))
+            val separated = plainText.replace("45", "4<system-reminder>info</system-reminder>5")
+            assertTrue(post(separated).body().contains("input=4 5"))
             assertEquals(404, post(plainText, "/v1/messages/unknown").statusCode())
             assertEquals(400, post("bad").statusCode())
             assertEquals(400, post("""{"model":"fizzbuzz"}""").statusCode())

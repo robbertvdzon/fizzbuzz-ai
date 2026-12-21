@@ -55,7 +55,8 @@ class MessagesApi(private val messages: Messages) {
                 .joinToString("\n") { it.path("text").asText() }
             else -> return null
         }
-        return text.replace(reminder, "").trim().ifEmpty { null }
+        // Preserve the boundary between digits on either side of a reminder.
+        return text.replace(reminder, " ").trim().ifEmpty { null }
     }
 
     private fun block(text: String) = mapOf("type" to "text", "text" to text)

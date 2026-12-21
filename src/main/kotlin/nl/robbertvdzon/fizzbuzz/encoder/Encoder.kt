@@ -9,6 +9,9 @@ interface Encoder {
     /** Number of input values per example. Each hidden neuron has this many input weights. */
     val width: Int
 
+    /** Largest positive number this encoder accepts. */
+    val maximumInput: Int
+
     /**
      * Encode [number] as a vector of exactly [width] values.
      *

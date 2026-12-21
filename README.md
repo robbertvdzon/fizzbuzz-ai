@@ -4,6 +4,17 @@
 
 Eén getal, tien bits, 64 verborgen neuronen en vier klassen. Dit Kotlin-project laat zien hoe een klein netwerk leert, waar het fouten maakt en hoe je het via Claude Code kunt gebruiken. De enige bibliotheek naast Kotlin in de applicatie is Jackson voor JSON.
 
+## Lees de code als een les
+
+Bouw de JAR met `mvn clean package`. Volg daarna één voorspelling, één update en een volledige training. Voor deze drie stappen heb je geen Claude Code nodig.
+
+| Stap | Probeer in de terminal | Kijk in Kotlin |
+|---|---|---|
+| 1. Wat gebeurt er met 45? | `java -jar target/fizzbuzz.jar explain 45` | [ModelService.explain](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) toont hoe bits via twee matrices en ReLU vier scores opleveren. |
+| 2. Hoe leert het netwerk van 105? | `mvn -Dtest=NetworkMathTest test` | [NetworkMathTest](src/test/kotlin/nl/robbertvdzon/fizzbuzz/NetworkMathTest.kt) controleert de stap die `learn` voor elk gewicht en elke bias zet. |
+| 3. Werkt dat ook op onbekende getallen? | `java -jar target/fizzbuzz.jar progress` | [TrainingService.fit](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/TrainingService.kt) herhaalt de updates. [ReportService.evaluate](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/impl/ReportService.kt) vergelijkt de voorspellingen met de juiste antwoorden. |
+| 4. Wat verandert er met meer neuronen? | `java -jar target/fizzbuzz.jar compare` | [compareNetworks](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt) vergelijkt vijf netwerkgroottes op twee verdelingen van de data. |
+
 ## Interactieve hoofdstukken
 
 - [Van bits naar een voorspelling](https://robbertvdzon.github.io/fizzbuzz-ai/berekening.html)
@@ -47,7 +58,7 @@ De lokale demo ondersteunt tekst en streaming op de Messages-route. Alleen het l
 
 ## Code lezen
 
-Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier komen de onderdelen samen. De tabel koppelt elke interface aan de implementatie in het bijbehorende `impl`-package. In [common](src/main/kotlin/nl/robbertvdzon/fizzbuzz/common) staan `Example` en `Label`. Het [model](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model) definieert zelf `Prediction` en `Weights`.
+Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier komen de onderdelen samen. De tabel koppelt elke interface aan de implementatie in het bijbehorende `impl`-package. De instellingen voor de proef staan in [ExperimentConfig](src/main/kotlin/nl/robbertvdzon/fizzbuzz/common/ExperimentConfig.kt). In [common](src/main/kotlin/nl/robbertvdzon/fizzbuzz/common) staan `Example` en `Label`. Het [model](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model) definieert zelf `Prediction` en `Weights`.
 
 | Interface | Implementatie | Verantwoordelijkheid |
 | --- | --- | --- |
@@ -135,8 +146,8 @@ sequenceDiagram
 
 1. [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt) koppelt de onderdelen aan elkaar. Bij `predict 45` en `serve` gebruikt het programma seed 42. Het traint eerst en houdt de getallen 1 tot en met 100 buiten de training.
 2. [BinaryEncoder.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/encoder/impl/BinaryEncoder.kt) zet 45 om in `0000101101`. Alleen de posities voor 32, 8, 4 en 1 leveren een bijdrage.
-3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) voert de voorspelling uit. In `activate` combineert elk van de 64 neuronen zijn rij van W₁ met de invoer. Het telt zijn bias erbij op en vervangt een negatieve uitkomst door nul. In `softmax` combineert het model de 64 activaties met de vier rijen van W₂ en de vier uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
-4. De interface [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) beschrijft wat `predict` teruggeeft. In `ModelService.predict` kiest het netwerk de klasse met de hoogste kans. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
+3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) voert de voorspelling uit. In `explain` gebruikt het netwerk tweemaal `weightedSums`. Eerst verwerkt het de tien bits met W₁ en de biases van 64 neuronen. ReLU zet negatieve sommen op nul. Daarna combineert het de 64 activaties met de vier rijen van W₂ en de uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
+4. De interface [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) beschrijft wat `predict` teruggeeft. [softmax](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/NetworkMath.kt) zet de vier scores om in kansen. In [ForwardPass](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/ForwardPass.kt) kun je alle tussenwaarden bekijken. `predict` geeft de kansen en de winnende klasse terug. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
 5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse `Number` stuurt de adapter het oorspronkelijke getal terug.
 
 ### Waar veranderen de gewichten?
@@ -149,13 +160,53 @@ sequenceDiagram
 
 Wat doet `trainer.fit(model, trainingSet, 500)`? De trainer doorloopt de 923 voorbeelden 500 keer, telkens in een andere volgorde. Bij 105 krijgt `model.learn` de bits `0001101001`, het doel `FizzBuzz` en de leersnelheid. Het model berekent vier kansen en past de gewichten en biases aan. Het volgende voorbeeld gebruikt die bijgewerkte waarden. Na 461.500 updates kun je op hetzelfde model `predict` aanroepen. Daarom geeft `fit` geen nieuw model terug.
 
-In `ModelService.learn` is de fout per uitgang de voorspelde kans min de doelwaarde. Die doelwaarde is 1 voor de juiste klasse en 0 voor de andere drie. De methode gebruikt de oude W₂ om de fout terug te rekenen naar de verborgen laag. Daarna past hij ook W₂ aan. De biases krijgen hun eigen update. Zo verandert het gedrag bij de volgende voorspelling.
+In `ModelService.learn` is de fout per uitgang de voorspelde kans min de doelwaarde. Die doelwaarde is 1 voor de juiste klasse en 0 voor de andere drie. De methode gebruikt de oude W₂ om de fout terug te rekenen naar de verborgen laag. Pas als beide gradiënten bekend zijn, werkt `updateLayer` eerst W₁ en daarna W₂ bij. De biases krijgen hun eigen update. Zo verandert het gedrag bij de volgende voorspelling.
+
+### Hoe controleer je één update?
+
+In [NetworkMath.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/NetworkMath.kt) berekent `crossEntropyLoss` de straf voor de kans die het juiste antwoord krijgt. Bij 105 is dat FizzBuzz. Hoe groter de kans op FizzBuzz, hoe kleiner de loss. In de code rekenen we rechtstreeks met de scores om ook bij extreem kleine kansen een bruikbare waarde te krijgen.
+
+De test `all964GradientsMatchFiniteDifferencesFor105` verhoogt één gewicht met 0,00001 en berekent de loss. Daarna verlaagt hij dat gewicht met dezelfde afstand ten opzichte van de oorspronkelijke waarde. Het verschil in loss gedeeld door 0,00002 benadert de helling. De test vergelijkt die schatting met de werkelijke update gedeeld door de negatieve leersnelheid. Hij herhaalt dit voor alle 896 gewichten en 68 biases. Dit is een controle van één trainingsstap met seed 42.
+
+## Hoe verloopt de training?
+
+Met `progress` krijg je deze metingen voor het gepubliceerde netwerk. Ronde 0 toont de willekeurige beginwaarden. Elke volgende ronde omvat 923 updates.
+
+| Ronde | Gemiddelde loss op trainingsset | Training goed | Test goed |
+|---:|---:|---:|---:|
+| 0 | 1,728240 | 16,79% | 19% |
+| 1 | 1,147044 | 52,76% | 51% |
+| 10 | 0,962636 | 59,15% | 59% |
+| 100 | 0,360298 | 90,79% | 83% |
+| 500 | 0,003871 | 100% | 94% |
+
+Bij ronde 500 kiest het netwerk voor elk trainingsgetal de juiste klasse. Toch is de loss groter dan nul. De juiste klasse kan immers winnen met minder dan 100% kans.
+
+## Helpen meer neuronen?
+
+Met `compare` train je tien netwerken, elk met seed 42 en 500 rondes. De eerste vijf gebruiken de oorspronkelijke verdeling. De andere vijf gebruiken dezelfde willekeurige verdeling onderling.
+
+| Verborgen neuronen | Oorspronkelijk · training | Oorspronkelijk · test | Willekeurig · training | Willekeurig · validatie |
+|---:|---:|---:|---:|---:|
+| 8 | 55,36% | 54% | 58,20% | 54% |
+| 16 | 71,18% | 53% | 74,36% | 71% |
+| 32 | 90,47% | 74% | 97,57% | 79% |
+| 64 | 100% | 94% | 99,88% | 87% |
+| 128 | 100% | 96% | 100% | 90% |
+
+**Oorspronkelijke verdeling.** Het netwerk oefent op 101 t/m 1023 en krijgt 1 t/m 100 als test. Bij elk testgetal zijn de bits voor 128, 256 en 512 nul. De score zegt dus vooral iets over kleine getallen. De proef uit het artikel blijft op 64 neuronen staan.
+
+**Willekeurige verdeling.** [randomSplit](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/DataSplit.kt) verdeelt de 1023 getallen zonder overlap in 823 trainingsvoorbeelden, 100 validatievoorbeelden en 100 testvoorbeelden. We kiezen het model met de meeste juiste validatieantwoorden. Bij een gelijke stand wint het kleinste netwerk. Alleen de winnaar krijgt de laatste 100 getallen te zien.
+
+Het netwerk met 128 neuronen won met 90 juiste validatieantwoorden en haalde daarna **93 van de 100** op de willekeurige testset. De twee proeven gebruiken verschillende testgetallen en verschillende aantallen trainingsvoorbeelden. Eén seed en één verdeling volstaan ook niet om te bepalen hoeveel neuronen in het algemeen het beste werken.
 
 ## Tests en testdekking
 
 Voer `mvn clean verify` uit en open daarna `target/site/jacoco/index.html` in je browser. JaCoCo meet welke regels en vertakkingen van de Kotlin-code de tests doorlopen. De JavaScript-demo’s op de website vallen buiten deze meting.
 
-De tests vergelijken de resultaten van alle drie de seeds met `docs/resultaten.txt`. Ze schrijven de vijf momentopnamen naar een tijdelijke map en vergelijken die met `docs/weights.js`. De HTTP-tests gebruiken een vrije lokale poort.
+De wiskundige tests in `NetworkMathTest` en de tests van de trainingsprocedure in `TrainingTest` controleren de berekeningen. `ExperimentTest` en `FizzBuzzTest` controleren onder andere het samenspel met de terminal en de HTTP-server.
+
+De regressietests in [PublishedExperimentTest](src/test/kotlin/nl/robbertvdzon/fizzbuzz/PublishedExperimentTest.kt) vergelijken de resultaten van alle drie de seeds met `docs/resultaten.txt`. Ze schrijven de vijf momentopnamen naar een tijdelijke map en vergelijken die met `docs/weights.js`. De HTTP-tests gebruiken een vrije lokale poort.
 
 ## Reproduceren
 

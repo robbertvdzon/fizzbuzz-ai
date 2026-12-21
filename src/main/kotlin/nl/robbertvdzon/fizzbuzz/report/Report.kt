@@ -4,28 +4,19 @@ import nl.robbertvdzon.fizzbuzz.common.Example
 import nl.robbertvdzon.fizzbuzz.model.Model
 
 /**
- * Measures how often a model chooses the expected class.
- *
- * Run the report on the training set to see how well the model fits the examples
- * it practiced on. Run it again on a held-out test set to check how well it
- * handles new numbers. Neither evaluation changes the weights.
+ * Measure accuracy on a training or held-out set without updating the model.
+ * The caller decides how to present the results.
  */
 interface Report {
     /**
-     * Ask [model] to predict from the input bits of each of the [examples].
-     * Compare the winning label with the target and print the number of matches.
-     * Each correct answer counts once, regardless of the probability it received.
+     * Predict once per example using only its bits. Compare the selected label
+     * with the expected class, counting each match once regardless of confidence.
      *
-     * With seed 42, the test summary reads `1..100  correct 94/100`. This means
-     * 94 numbers received the correct label. It says nothing about the probability
-     * assigned to any individual prediction.
+     * For the published seed 42, the 100 test examples yield 94 matches and
+     * six mistakes. One mistake is 12, where the model chose Number instead of Fizz.
      *
-     * Set [details] to true to print the score for each target class and list
-     * each mistake. For example, `12  expected Fizz  predicted Number` means
-     * the model would return 12 even though the game calls for Fizz.
-     *
-     * @param examples A non-empty list in display order. The first and last
-     * numbers form the range printed in the summary.
+     * @param examples A non-empty list. The result preserves the order of the mistakes.
+     * @return Counts per target class, all mistakes, and overall accuracy.
      */
-    fun evaluate(model: Model, examples: List<Example>, details: Boolean = false)
+    fun evaluate(model: Model, examples: List<Example>): EvaluationResult
 }
