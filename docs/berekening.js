@@ -17,9 +17,46 @@ const expression = active.map((v, i) =>
 $("addition").textContent = expression + " ≈ " + number(sum(active));
 $("activation").textContent =
   `${number(sum(active))} + ${number(model.b1[neuron])} ≈ ${number(z[neuron])} → ReLU → ${number(a[neuron])}`;
-const weight = model.w2[fizzbuzz][neuron];
-$("contribution").textContent =
-  `${number(a[neuron])} × ${number(weight)} ≈ ${number(a[neuron] * weight)}`;
+const pair = [5, 6];
+const comparison = [
+  ["Gewogen som", h => number(dot(model.w1[h], x))],
+  ["Bias", h => number(model.b1[h])],
+  ["Som + bias", h => number(z[h])],
+  ["Na ReLU", h => number(a[h])],
+  ["Status", h => a[h] > 0 ? "Actief" : "Inactief"],
+];
+$("two-neurons").innerHTML = comparison.map(([label, value], row) => {
+  const values = pair.map(h => {
+    const tone = row < 3 ? "" : a[h] > 0 ? "positive" : "negative";
+    return `<td class="${tone}">${value(h)}</td>`;
+  });
+  return `<tr><th scope="row">${label}</th>${values.join("")}</tr>`;
+}).join("");
+
+const maximum = Math.max(...a);
+const activeCount = a.filter(value => value > 0).length;
+$("activity-count").textContent = `${activeCount} actief · ${a.length - activeCount} inactief`;
+a.forEach((value, h) => {
+  const tile = document.createElement("span");
+  tile.textContent = h;
+  tile.title = `Neuron ${h} · ${number(value)}`;
+  tile.setAttribute("role", "listitem");
+  tile.setAttribute("aria-label", tile.title);
+  if (pair.includes(h)) tile.classList.add("marked");
+  if (value > 0) {
+    tile.classList.add("active");
+    const strength = value / maximum;
+    tile.style.background = `hsl(169 58% ${84 - strength * 65}%)`;
+    tile.style.color = strength > 0.74 ? "white" : "#092d2a";
+  }
+  $("neuron-grid").append(tile);
+});
+
+$("contribution").textContent = pair.map(h => {
+  const weight = model.w2[fizzbuzz][h];
+  const factor = weight < 0 ? "(" + number(weight) + ")" : number(weight);
+  return `Neuron ${h}  ·  ${number(a[h])} × ${factor} ≈ ${number(a[h] * weight)}`;
+}).join("\n");
 
 // Eén kolom per neuron. In het model zelf is W₁ per neuron opgeslagen.
 function matrixRow(name, values, style = "") {

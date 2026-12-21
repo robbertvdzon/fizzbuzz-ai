@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css?v=review1" />
     <link rel="stylesheet" href="matrices.css?v=review1" />
     <link rel="stylesheet" href="guide.css?v=1" />
+    <link rel="stylesheet" href="experiment.css?v=1" />
   </head>
   <body class="chapter">
     <header>
@@ -38,18 +39,52 @@
           <p>Binair is 45 gelijk aan <code>101101</code>. Voor de tien invoerbits van het netwerk
             zetten we er vier nullen voor. Dat geeft <code>0000101101</code>.</p>
           <div id="bits"></div>
-          <h2>2 · Wat geeft neuron 6 door?</h2>
+          <h2>2 · Van gewichten naar actieve neuronen</h2>
           <p>In de eerste matrix (W₁) heeft elk neuron één gewicht per invoerbit, dus tien gewichten
             in totaal. Vermenigvuldig elk bit met het bijbehorende gewicht. Bij een nul valt de bijdrage weg. Voor neuron 6 blijven vier gewichten over.</p>
           <div class="math" id="addition"></div>
-          <p>Bij die som komt de bias van het neuron. ReLU zet een negatieve uitkomst op nul.
-            Deze som is positief en gaat dus ongewijzigd door naar de tweede matrix.</p>
+          <p>De vier gewichten leveren samen ongeveer 0,2061. De <b>bias</b> van neuron 6
+            komt er één keer bij. ReLU laat de uitkomst door als die positief is.</p>
           <div class="math" id="activation"></div>
+          <h3 id="neuronen">Bijna dezelfde som, toch een ander resultaat</h3>
+          <div class="lesson-grid">
+            <div class="wide-data" role="region" tabindex="0" aria-label="De stappen voor neuron 5 en neuron 6">
+              <table>
+                <thead><tr><th>Stap</th><th>Neuron 5</th><th>Neuron 6</th></tr></thead>
+                <tbody id="two-neurons"></tbody>
+              </table>
+            </div>
+            <div><p>Beide neuronen krijgen de bits van 45. De gewogen som van neuron 5 is zelfs iets
+              groter. Maar zijn negatieve bias trekt de som onder nul. ReLU maakt daar nul van.</p>
+              <p>Bij neuron 6 verhoogt de bias de som. Dit neuron geeft daardoor <b>2,0102</b> door.
+              In de tabel zijn de getallen afgerond.</p>
+              <a href="index.html#bias">Waarom hebben we een bias en ReLU nodig?</a>
+            </div>
+          </div>
+          <h3>Hoeveel neuronen geven iets door?</h3>
+          <div class="lesson-grid">
+            <figure>
+              <div id="neuron-grid" class="neuron-grid" role="list" aria-label="Activaties voor 45, per neuron"></div>
+              <div class="neuron-key">Zwakker <i></i> Sterker</div>
+            </figure>
+            <div>
+              <small>Invoer 45 · na ReLU</small>
+              <h3 id="activity-count"></h3>
+              <p>Elk vakje toont het <b>nummer</b> van één neuron. Groen betekent dat het een positieve
+                waarde doorgeeft. Grijs betekent nul. De oranje randen markeren 5 en 6.</p>
+              <p>Neuron 33 geeft hier de grootste waarde door. Of die waarde de score voor FizzBuzz
+                verhoogt of verlaagt, hangt af van het gewicht in W₂.</p>
+              <p>Bij een ander getal kunnen andere neuronen actief worden, ook als alle gewichten
+                en biases precies gelijk blijven.</p>
+            </div>
+          </div>
           <h2>3 · Hoeveel draagt dat bij aan FizzBuzz?</h2>
-          <p>In de tweede matrix (W₂) heeft neuron 6 voor elke uitkomst een ander gewicht.
-            Voor de score van FizzBuzz vermenigvuldigen we de waarde na ReLU met het gewicht
-            uit de rij FizzBuzz.</p>
+          <p>In W₂ heeft elk neuron een eigen gewicht voor elke uitkomst. We pakken de rij FizzBuzz
+            en vermenigvuldigen de activatie van elk neuron met het gewicht in zijn kolom.</p>
           <div class="math" id="contribution"></div>
+          <p>Bij neuron 5 valt de hele bijdrage weg. Het gewicht in W₂ mag dan negatief zijn, nul maal
+            dat gewicht blijft nul. Neuron 6 voegt ongeveer 3,208 toe aan de score voor FizzBuzz.
+            Een actief neuron met een negatief gewicht zou die score juist verlagen.</p>
           <h2 id="matrix">4 · Alle 64 neuronen in één tabel</h2>
           <p>Volg de oranje kolom van neuron 6 omlaag. De vier blauwe rijen in W₁ horen bij de bits die aanstaan.
             Onder ReLU staan de vier gewichten van W₂ en daaronder hun bijdragen. Tel per uitkomst de bijdragen
@@ -82,6 +117,6 @@
     <script src="weights.js?v=review1"></script>
     <script src="model.js?v=review1"></script>
     <script src="article.js?v=review1"></script>
-    <script src="berekening.js?v=review1"></script>
+    <script src="berekening.js?v=bias1"></script>
   </body>
 </html>

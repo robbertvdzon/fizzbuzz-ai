@@ -52,6 +52,19 @@ class NetworkMathTest {
         assertArrayEquals(prediction.probabilities, model.predict(input).probabilities, 0.0)
     }
 
+    @Test fun disabledBiasesStayZeroAndLinearNeuronsPassNegativeGradients() {
+        val linear = ModelService(10, 42, useBias = false, useRelu = false)
+        val before = linear.snapshot()
+        val pass = linear.explain(input)
+        assertArrayEquals(pass.hiddenSums, pass.activations, 0.0)
+        val negative = pass.hiddenSums.indexOfFirst { it < 0.0 }
+        assertTrue(negative >= 0)
+        linear.learn(input, Label.FizzBuzz, 0.05)
+        val after = linear.snapshot()
+        assertTrue(after.b1.all { it == 0.0 } && after.b2.all { it == 0.0 })
+        assertFalse(before.w1[negative].contentEquals(after.w1[negative]))
+    }
+
     @Test fun inactiveNeuronsAndZeroBitsBlockWeightUpdates() {
         val model = ModelService(10, 42)
         val activations = model.explain(input).activations

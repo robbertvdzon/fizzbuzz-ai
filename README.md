@@ -200,6 +200,20 @@ Met `compare` train je tien netwerken, elk met seed 42 en 500 rondes. De eerste 
 
 Het netwerk met 128 neuronen won met 90 juiste validatieantwoorden en haalde daarna **93 van de 100** op de willekeurige testset. De twee proeven gebruiken verschillende testgetallen en verschillende aantallen trainingsvoorbeelden. Eén seed en één verdeling volstaan ook niet om te bepalen hoeveel neuronen in het algemeen het beste werken.
 
+## Vier varianten van het netwerk
+
+[Vergelijk de vier leercurves](https://robbertvdzon.github.io/fizzbuzz-ai/training.html#varianten) of voer de proef zelf uit.
+
+```sh
+mvn clean package
+java -jar target/fizzbuzz.jar ablation > target/ablation.js
+cmp target/ablation.js docs/ablation.js
+```
+
+Met seed 42 beginnen alle vier de netwerken met dezelfde gewichten. Ze krijgen dezelfde 923 trainingsgetallen in dezelfde volgorde. Zonder bias blijven de biases nul. Zonder ReLU gaat de gewogen som rechtstreeks naar de volgende laag.
+
+Het bestand bevat per variant de aantallen juiste antwoorden op de trainingsset en de testset bij aanvang en na elk van de 500 rondes. De laatste 100 voorspellingen per variant staan in de volgorde van de testgetallen 1 t/m 100. Als `cmp` niets meldt en afsluit met status 0, zijn de bestanden identiek.
+
 ## Tests en testdekking
 
 Voer `mvn clean verify` uit en open daarna `target/site/jacoco/index.html` in je browser. JaCoCo meet welke regels en vertakkingen van de Kotlin-code de tests doorlopen. De JavaScript-demo’s op de website vallen buiten deze meting.

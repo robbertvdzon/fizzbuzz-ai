@@ -6,6 +6,7 @@
     <title>Hoe training werkt · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=review1" />
     <link rel="stylesheet" href="guide.css?v=1" />
+    <link rel="stylesheet" href="experiment.css?v=1" />
   </head>
   <body class="chapter">
     <header>
@@ -140,6 +141,62 @@ val target = when {
             Deze metingen komen uit Kotlin. Lees <a href="trainen.html#verschil">waarom de browser soms anders eindigt</a>.
           </p>
         </section>
+        <section id="varianten">
+          <h2>Wat gebeurt er zonder bias of ReLU?</h2>
+          <p>Ik heb vier netwerken getraind met precies dezelfde beginwaarden voor W₁ en W₂.
+            Elk netwerk kreeg dezelfde 923 voorbeelden in dezelfde volgorde, met dezelfde leersnelheid
+            per ronde. Alleen de <a href="index.html#bias">bias en ReLU</a> wisselden.</p>
+          <p>Zonder bias bleven alle 68 biases op nul staan. Zonder ReLU gaf de verborgen laag ook
+            negatieve sommen door. Bij het terugrekenen konden die neuronen dus ook gewoon leren.
+            Alle varianten gebruikten softmax om vier scores om te zetten in kansen.</p>
+          <h3>Na 500 rondes</h3>
+          <div class="wide-data" role="region" tabindex="0" aria-label="Eindscores van de vier experimenten">
+            <table class="variant-table">
+              <thead><tr><th>Variant</th><th>Bias</th><th>ReLU</th><th>Training · 923</th><th>Test · 100</th></tr></thead>
+              <tbody>
+                <tr><th>A · Alleen matrices</th><td>Nee</td><td>Nee</td><td>493 · 53,41%</td><td>53%</td></tr>
+                <tr><th>B · Alleen bias</th><td>Ja</td><td>Nee</td><td>493 · 53,41%</td><td>53%</td></tr>
+                <tr><th>C · Alleen ReLU</th><td>Nee</td><td>Ja</td><td>923 · 100%</td><td>93%</td></tr>
+                <tr><th>D · Bias en ReLU</th><td>Ja</td><td>Ja</td><td>923 · 100%</td><td>94%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Hoe veranderden de voorspellingen?</h3>
+          <p>De grafiek toont het percentage goede antwoorden bij de start en na elke volledige ronde.
+            Wissel tussen test en training. Klik boven de grafiek op een variant om de lijn uit te lichten of versleep de schuif
+            om de vier scores voor één ronde te vergelijken.</p>
+          <figure class="experiment">
+            <div class="metric-control" role="group" aria-label="Dataset voor de grafiek">
+              <button id="test-view" aria-pressed="true">Test · 100</button>
+              <button id="train-view" aria-pressed="false">Training · 923</button>
+            </div>
+            <div id="series-key" role="group" aria-label="Licht een variant uit"></div>
+            <svg id="experiment-plot" role="img" aria-label="Percentage goede antwoorden per ronde"></svg>
+            <div class="round-control">
+              <label for="round-slider">Ronde <output id="round-label" for="round-slider">500</output></label>
+              <input id="round-slider" type="range" min="0" max="500" step="1" value="500" />
+            </div>
+            <figcaption>Seed 42 · 64 verborgen neuronen · 461.500 updates per variant</figcaption>
+          </figure>
+          <p>De lijnen van A en B vallen na een tijdje samen. Dat geldt ook voor C en D wanneer
+            beide alle trainingsvoorbeelden goed beantwoorden. Klik nogmaals op de gekozen variant
+            om alle lijnen even sterk te tonen.</p>
+          <aside class="insight"><b>Hoe haal je 53% zonder ook maar één keer Fizz of Buzz te zeggen?</b>
+            <p>Na 500 rondes gaven A en B bij alle 100 testgetallen het getal zelf terug.
+              Voor precies 53 getallen is dat het juiste antwoord. Ook bij 15, 30 en 45 kozen
+              beide modellen ‘Getal’, terwijl daar FizzBuzz hoort.</p>
+          </aside>
+          <h3>Wat leverde de bias nog op?</h3>
+          <p>Met ReLU steeg de testscore van 53% naar 93% zonder bias en naar 94% met bias.
+            Die laatste twee modellen schelen maar één punt, maar ze maken bijna allemaal andere fouten.
+            Alleen bij <b>79</b> zitten ze allebei mis. C voorspelt Buzz en D voorspelt Fizz.
+            Het juiste antwoord is 79.</p>
+          <p>In deze proef maakte ReLU het grootste verschil. Hoeveel de bias helpt, kan bij een
+            andere start of verdeling van de voorbeelden anders uitpakken. Ik heb hier één seed gebruikt.
+            De testgetallen 1 t/m 100 telden alleen mee voor de metingen.</p>
+          <p><a href="ablation.js" download>Download alle meetpunten en eindvoorspellingen (JS)</a>
+            · <a href="https://github.com/robbertvdzon/fizzbuzz-ai#vier-varianten-van-het-netwerk">Voer de vier proeven zelf uit →</a></p>
+        </section>
       </article>
     </main>
     <script src="weights.js?v=review1"></script>
@@ -148,5 +205,7 @@ val target = when {
     <script src="learn.js?v=review1"></script>
     <script src="curves.js?v=1"></script>
     <script src="training.js?v=review1"></script>
+    <script src="ablation.js?v=1"></script>
+    <script src="experiment.js?v=1"></script>
   </body>
 </html>

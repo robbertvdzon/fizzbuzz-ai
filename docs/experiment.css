@@ -1,0 +1,53 @@
+.lesson-grid {
+  display:grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  align-items:center;
+  gap:clamp(16px,4vw,48px);
+  margin:24px 0;
+}
+.lesson-grid > * { min-width:0; }
+.lesson-grid .wide-data { margin:0; }
+.lesson-grid svg, .experiment svg { background:none; font: 15px var(--mono); fill:var(--ink); }
+.lesson-grid figure { margin:0; }
+.lesson-grid figcaption { font:600 16px/1.4 system-ui,sans-serif; text-transform:none; letter-spacing:0; }
+.lesson-grid .lesson-panel { background:#edf2ed; border-radius:14px; padding:16px; }
+.lesson-grid .wide-data :is(th,td) { padding:10px 8px; }
+.lesson-grid .wide-data td { font-family:var(--mono); }
+.lesson-grid .positive { color:#00675e; background:#d5f1e7; font-weight:bold; }
+.lesson-grid .negative { color:#913918; background:#fbe2d3; font-weight:bold; }
+.lesson-grid .formula { font:600 clamp(14px,1.35vw,18px)/1.6 var(--mono); color:#005c56; }
+.neuron-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:5px; max-width:440px; margin:auto; }
+.neuron-grid span { display:grid; place-items:center; aspect-ratio:1.16; border-radius:5px; background:#e5e9e5; color:#4e6263; font: 14px var(--mono); }
+.neuron-grid .active { font-weight:800; }
+.neuron-grid .marked { outline:2px solid #ae4516; outline-offset:0; }
+.neuron-key { display:flex; align-items:center; gap:9px; justify-content:center; font-size:14px; margin:14px 0; }
+.neuron-key i { width:32%; height:12px; background:linear-gradient(90deg,#c1eedf,#006359); border-radius:3px; }
+@media(max-width:850px) {
+  .lesson-grid { grid-template-columns:1fr; }
+  .lesson-grid figure { width:100%; max-width:470px; margin:auto; }
+}
+@media(max-width:520px) {
+  .lesson-grid .wide-data :is(th,td) { padding:8px 4px; font-size:13px; }
+  .lesson-grid .lesson-panel {padding:8px;}
+  .neuron-grid span {font-size:12px;}
+}
+.variant-table tr:last-child th, .variant-table tbody tr:last-child td { font-weight:700; color:#00564c; background:#d6efe6; }
+.variant-table thead th { background:#e4ede8; color:var(--ink); }
+.variant-table :is(td,th):nth-child(n+4) { text-align:right; }
+.experiment { margin:28px 0; padding:24px 0; border-block:1px solid var(--line); }
+.metric-control,.round-control { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.metric-control button { border-radius:28px; padding:8px 18px; background:transparent; color:var(--ink); }
+.metric-control button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink); }
+#series-key { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:24px 0 12px; }
+#series-key button { border:0; border-top:4px solid var(--tone); color:var(--ink); text-align:left; background:transparent; border-radius:0 0 8px 8px; padding:10px 6px; font-size:15px; }
+#series-key button[aria-pressed=true], #series-key button:hover { background:#e9ede9; }
+#series-key strong { display:block; font: bold 22px/1.6 var(--mono); color:var(--tone); }
+#experiment-plot { width:100%; overflow:visible; font-size:13px; }
+.round-control label { font-weight:700; font-variant-numeric:tabular-nums; min-width:105px; }
+.round-control input { flex:1; min-width:110px; margin:0; accent-color:var(--green); padding:0; cursor:pointer; }
+@media(max-width:760px) {
+  #series-key {grid-template-columns:1fr 1fr;}
+  #series-key button {font-size:13px;}
+  #series-key strong {font-size:18px;}
+  .metric-control button {padding:8px 12px; font-size:14px;}
+}

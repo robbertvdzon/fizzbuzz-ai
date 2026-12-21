@@ -1,5 +1,6 @@
 package nl.robbertvdzon.fizzbuzz
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import java.net.BindException
 import java.util.Locale
 import kotlin.system.exitProcess
@@ -20,7 +21,7 @@ import nl.robbertvdzon.fizzbuzz.training.impl.FizzBuzzExamples
 import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
 import nl.robbertvdzon.fizzbuzz.training.impl.randomSplit
 
-private const val USAGE = "Usage: java -jar target/fizzbuzz.jar [experiment | predict N... | explain N | progress | compare | serve | export]"
+private const val USAGE = "Usage: java -jar target/fizzbuzz.jar [experiment | predict N... | explain N | progress | ablation | compare | serve | export]"
 
 fun main(args: Array<String>) {
     try {
@@ -58,6 +59,7 @@ internal fun runCommand(args: Array<String>, config: ExperimentConfig = Experime
     when (command) {
         "experiment" -> runExperiment(config, trainingSet, testSet)
         "progress" -> showProgress(config, trainingSet, testSet)
+        "ablation" -> printAblation(config, trainingSet, testSet)
         "compare" -> compareNetworks(config, dataset.examples(1..config.maximumInput))
         "serve" -> startServer(config, encoder, trainingSet)
         "export" -> exportSnapshots(collectSnapshots(trainingSet, config))
@@ -77,9 +79,11 @@ private fun parseNumbers(arguments: List<String>, maximum: Int): List<Int> {
 private fun trainModel(
     config: ExperimentConfig,
     trainingSet: List<Example>,
+    useBias: Boolean = true,
+    useRelu: Boolean = true,
     onCheckpoint: (Int, ModelService) -> Unit = { _, _ -> }
 ): ModelService {
-    val model = ModelService(config.inputBits, config.seed, config.hiddenNeurons)
+    val model = ModelService(config.inputBits, config.seed, config.hiddenNeurons, useBias, useRelu)
     onCheckpoint(0, model)
     val trainer = TrainingService(config.seed, config.initialLearningRate, config.learningRateDecay) { epoch ->
         onCheckpoint(epoch, model)
@@ -197,4 +201,38 @@ private fun startServer(config: ExperimentConfig, encoder: Encoder, trainingSet:
     println("Training complete. Starting the server.")
     MessagesApi(FizzBuzzMessages(encoder, model)).start(config.serverPort)
     println("Server ready at http://127.0.0.1:${config.serverPort}/v1/messages")
+}
+
+/** The website plots counts, so the percentages can be calculated without rounding the data. */
+private data class AccuracyCurve(
+    val bias: Boolean,
+    val relu: Boolean,
+    val trainingHits: MutableList<Int> = mutableListOf(),
+    val testHits: MutableList<Int> = mutableListOf(),
+    val finalTestLabels: MutableList<Label> = mutableListOf()
+)
+
+/** Recreate the same initial weights and shuffle sequence for each combination of switches. */
+private fun printAblation(config: ExperimentConfig, training: List<Example>, test: List<Example>) {
+    val curves = listOf(
+        AccuracyCurve(bias = false, relu = false),
+        AccuracyCurve(bias = true, relu = false),
+        AccuracyCurve(bias = false, relu = true),
+        AccuracyCurve(bias = true, relu = true)
+    )
+    fun hits(model: ModelService, examples: List<Example>) = examples.count { example ->
+        val prediction = model.predict(example.input)
+        check(prediction.probabilities.all { it.isFinite() }) { "Non-finite probability for ${example.number}" }
+        prediction.label == example.target
+    }
+    for (curve in curves) {
+        val trained = trainModel(config, training, curve.bias, curve.relu) { _, model ->
+            curve.trainingHits.add(hits(model, training))
+            curve.testHits.add(hits(model, test))
+        }
+        // Equal accuracy can hide different errors. Retain the final answers in test-set order.
+        test.mapTo(curve.finalTestLabels) { trained.predict(it.input).label }
+    }
+    val data = mapOf("trainingSize" to training.size, "testSize" to test.size, "curves" to curves)
+    println("const ablation = " + ObjectMapper().writeValueAsString(data) + ";")
 }

@@ -17,7 +17,13 @@ import nl.robbertvdzon.fizzbuzz.model.Weights
  * `w1[h][i]` connects bit i to neuron h. `w2[k][h]` connects neuron h to class k.
  * The bias contributes even when every input is zero.
  */
-class ModelService(private val width: Int, seed: Int, hidden: Int = ExperimentConfig.DEFAULT_HIDDEN) : TrainableModel {
+class ModelService(
+    private val width: Int,
+    seed: Int,
+    hidden: Int = ExperimentConfig.DEFAULT_HIDDEN,
+    private val useBias: Boolean = true,
+    private val useRelu: Boolean = true
+) : TrainableModel {
     init {
         require(width > 0 && hidden > 0) { "Both layers need at least one input" }
     }
@@ -43,7 +49,8 @@ class ModelService(private val width: Int, seed: Int, hidden: Int = ExperimentCo
     fun explain(input: DoubleArray): ForwardPass {
         require(input.size == width) { "Expected $width inputs, received ${input.size}" }
         val hiddenSums = weightedSums(input, w1, b1)
-        val activations = DoubleArray(hiddenSums.size) { relu(hiddenSums[it]) }
+        // Removing ReLU means passing every sum through unchanged, including negative values.
+        val activations = if (useRelu) DoubleArray(hiddenSums.size) { relu(hiddenSums[it]) } else hiddenSums.copyOf()
         val scores = weightedSums(activations, w2, b2)
         val probabilities = softmax(scores)
         val winner = Label.entries.maxBy { probabilities[it.ordinal] }
@@ -95,7 +102,7 @@ class ModelService(private val width: Int, seed: Int, hidden: Int = ExperimentCo
     ): DoubleArray {
         val gradients = DoubleArray(activations.size)
         for (neuronIndex in activations.indices) {
-            if (activations[neuronIndex] <= 0.0) continue
+            if (useRelu && activations[neuronIndex] <= 0.0) continue
             for (outputIndex in outputGradients.indices) {
                 gradients[neuronIndex] += w2[outputIndex][neuronIndex] * outputGradients[outputIndex]
             }
@@ -117,7 +124,8 @@ class ModelService(private val width: Int, seed: Int, hidden: Int = ExperimentCo
             for (inputIndex in inputs.indices) {
                 weights[row][inputIndex] -= step * inputs[inputIndex]
             }
-            biases[row] -= step
+            // Disabled biases stay at their initial value of zero in both layers.
+            if (useBias) biases[row] -= step
         }
     }
 }

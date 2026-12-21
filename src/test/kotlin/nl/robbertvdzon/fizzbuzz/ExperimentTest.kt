@@ -1,5 +1,6 @@
 package nl.robbertvdzon.fizzbuzz
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import nl.robbertvdzon.fizzbuzz.common.ExperimentConfig
@@ -48,6 +49,22 @@ class ExperimentTest {
         val comparison = outputOf("compare", config = small)
         assertTrue(comparison.contains("43 training, 10 validation, 10 test"))
         assertTrue(comparison.contains("Selected"))
+    }
+
+    @Test fun ablationMeasuresEveryEpochFromTheSameStartingWeights() {
+        val small = ExperimentConfig(inputBits = 6, testSize = 10, epochs = 3)
+        val data = outputOf("ablation", config = small).trim().removePrefix("const ablation = ").removeSuffix(";")
+        val curves = ObjectMapper().readTree(data)["curves"]
+        assertEquals(4, curves.size())
+        for (curve in curves) {
+            assertEquals(4, curve["trainingHits"].size())
+            assertEquals(4, curve["testHits"].size())
+            assertEquals(10, curve["finalTestLabels"].size())
+        }
+        for (start in listOf(0, 2)) {
+            assertEquals(curves[start]["testHits"][0], curves[start + 1]["testHits"][0])
+            assertEquals(curves[start]["trainingHits"][0], curves[start + 1]["trainingHits"][0])
+        }
     }
 
     @Test fun unknownCommandIsRejected() {

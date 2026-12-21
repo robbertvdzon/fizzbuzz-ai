@@ -10,6 +10,7 @@
     />
     <link rel="stylesheet" href="style.css?v=review1" />
     <link rel="stylesheet" href="guide.css?v=1" />
+    <link rel="stylesheet" href="experiment.css?v=1" />
   </head>
   <body class="overview">
     <header>
@@ -124,13 +125,106 @@
             samen geven een score van 2,94. Softmax zet alle vier de scores om in kansen die samen 100%
             zijn. In dit voorbeeld wint FizzBuzz met 77,58%.
           </p>
-          <h3>Wat is een bias?</h3>
-          <p>
-            Een bias is een extra getal dat een neuron bij zijn som optelt, ongeacht de invoer. In het
-            schema heb ik de biases weggelaten. Stel dat N2 een bias van +5 had. Dan zou de som vóór
-            ReLU van −4,10 naar +0,90 gaan. Het neuron zou dus wél iets doorgeven. Tijdens het trainen
-            leert het model ook die extra getallen.
-          </p>
+          <h3 id="bias">Wanneer wordt een neuron actief?</h3>
+          <p>In het kleine schema heb ik de biases op nul gezet. Wat verandert er als een neuron
+            een <b>bias</b> van −1 krijgt? Neem twee bits, A en B, met elk een gewicht van 1.
+            Het neuron telt de bits op en trekt er telkens 1 van af. Daarna zet ReLU elke negatieve uitkomst op nul.</p>
+          <div class="lesson-grid">
+            <div class="wide-data" tabindex="0" role="region" aria-label="Een AND-functie met twee bits">
+              <table>
+                <thead><tr><th>A</th><th>B</th><th>Som</th><th>Bias</th><th>Na bias</th><th>ReLU</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>0</td><td>0</td><td>−1</td><td>−1</td><td>0</td></tr>
+                  <tr><td>0</td><td>1</td><td>1</td><td>−1</td><td>0</td><td>0</td></tr>
+                  <tr><td>1</td><td>0</td><td>1</td><td>−1</td><td>0</td><td>0</td></tr>
+                  <tr class="positive"><td>1</td><td>1</td><td>2</td><td>−1</td><td>1</td><td>1</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div><p class="formula">Uitvoer = ReLU(A + B − 1)</p>
+              <p>Pas als <b>beide bits</b> aanstaan, geeft het neuron een 1 door. Dat is een logische AND.
+                Met een bias van nul zou één bit al genoeg zijn om dit neuron te activeren.</p>
+              <p>Hier koos ik zelf de drempel. Tijdens het trainen leert elk neuron zijn eigen bias en gewichten.</p>
+            </div>
+          </div>
+          <h3 id="relu">Waarom zetten we negatieve getallen op nul?</h3>
+          <div class="lesson-grid">
+            <div><p>ReLU staat voor <i>Rectified Linear Unit</i>. In Kotlin past de functie op één regel.</p>
+              <pre><code>fun relu(sum: Double) = max(0.0, sum)</code></pre>
+              <p>Links van nul is de uitvoer altijd nul. Rechts van nul gaat de hele waarde door.
+                Juist de <b>knik bij nul</b> maakt deze functie zo nuttig.</p></div>
+            <figure class="lesson-panel">
+              <svg viewBox="0 0 400 240" role="img" aria-label="De uitvoer van ReLU blijft nul tot en met nul en stijgt daarna gelijk met de invoer.">
+                <path stroke="#bccbc6" stroke-dasharray="3 4" d="M40 43H360 M40 113H360 M40 43V183 M120 43V183 M280 43V183 M360 43V183"/>
+                <path d="M200 205V25 M28 183H380" fill="none" stroke="#5d7471"/>
+                <text x="211" y="25">Uitvoer</text><text x="310" y="232">Invoer</text>
+                <path d="M40 183H200L360 43" fill="none" stroke="#00756a" stroke-linecap="round" stroke-width="5"/>
+                <circle cx="200" cy="183" r="6" fill="#c34a19"/>
+                <g text-anchor="middle"><text x="40" y="205">−4</text><text x="120" y="205">−2</text>
+                <text x="200" y="222">0</text><text x="280" y="205">2</text><text x="360" y="205">4</text></g>
+                <text x="178" y="118">2</text><text x="178" y="48">4</text>
+                <text x="52" y="166" fill="#00675e">Uitvoer 0</text>
+              </svg>
+            </figure>
+          </div>
+          <p>Stel dat ik ReLU weglaat. Eerst met 3 en dan met 4 vermenigvuldigen geeft hetzelfde
+            resultaat als meteen met 12 vermenigvuldigen. Zo kun je ook twee opeenvolgende
+            matrixberekeningen samenvoegen tot één matrix met één biasvector.</p>
+          <p>Met ReLU hangt het van de invoer af welke neuronen iets doorgeven.
+            Daardoor kan het netwerk patronen met meerdere beslisgrenzen leren.</p>
+          <h3>Een patroon in FizzBuzz dat één rechte lijn niet kan scheiden</h3>
+          <p>Kijk naar 1, 3, 9 en 11. Alleen de bits met waarde 8 en 2 verschillen.
+            Bij precies één ingeschakeld bit van dit paar is het antwoord Fizz. Dit patroon heet <b>XOR</b>.</p>
+          <div class="wide-data" role="region" tabindex="0" aria-label="De vier invoerwaarden van het XOR-voorbeeld">
+            <table><thead><tr><th>Getal</th><th>Binair</th><th>Bit 8</th><th>Bit 2</th><th>Antwoord</th></tr></thead>
+              <tbody><tr><td>1</td><td><code>0001</code></td><td>0</td><td>0</td><td>Getal</td></tr>
+              <tr><td>3</td><td><code>0011</code></td><td>0</td><td>1</td><td>Fizz</td></tr>
+              <tr><td>9</td><td><code>1001</code></td><td>1</td><td>0</td><td>Fizz</td></tr>
+              <tr><td>11</td><td><code>1011</code></td><td>1</td><td>1</td><td>Getal</td></tr></tbody>
+            </table>
+          </div>
+          <p>De groene punten zijn Fizz, de witte geven het getal zelf terug. Probeer één rechte lijn
+            te trekken met alle groene punten aan de ene kant en alle witte aan de andere.</p>
+          <div class="lesson-grid">
+            <figure class="lesson-panel">
+              <svg viewBox="0 0 360 260" role="img" aria-label="Eén rechte lijn kan de klassen niet scheiden. De getallen 3 en 9 liggen diagonaal tegenover elkaar, net als 1 en 11.">
+                <rect x="75" y="49" width="234" height="166" fill="#fffdf7"/>
+                <path fill="#c6ecdf" d="M75 49 H309 V132 L192 215 H75 Z"/>
+                <path d="M192 215 L309 132" stroke="#007466" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <path d="M75 40 V215 H322" stroke="#586e6b" fill="none" stroke-width="1.5"/>
+                <text x="54" y="30">Bit 8</text><text x="21" y="86">1</text><text x="21" y="188">0</text>
+                <g text-anchor="middle">
+                  <text x="114" y="241">0</text><text x="270" y="241">1</text><text x="325" y="241">Bit 2</text>
+                  <g fill="#00675e"><circle cx="114" cy="82" r="20"/><circle cx="270" cy="182" r="20"/></g>
+                  <g fill="#fff" stroke="#173438" stroke-width="2"><circle cx="114" cy="182" r="20"/><circle cx="270" cy="82" r="20"/></g>
+                  <g fill="#fff" font-weight="bold"><text x="114" y="87">9</text><text x="270" y="187">3</text></g>
+                  <text x="114" y="187">1</text><text x="270" y="87">11</text>
+                </g>
+              </svg>
+              <figcaption>Eén rechte lijn kan de klassen niet scheiden.</figcaption>
+            </figure>
+            <figure class="lesson-panel">
+              <svg viewBox="0 0 360 260" role="img" aria-label="Twee grenzen isoleren de Fizz-punten. De getallen 3 en 9 liggen diagonaal tegenover elkaar, net als 1 en 11.">
+                <rect x="75" y="49" width="234" height="166" fill="#fffdf7"/>
+                <path fill="#c6ecdf" d="M75 132 L192 49 H309 V132 L192 215 H75 Z"/>
+                <path d="M75 132 L192 49 M192 215 L309 132" stroke="#007466" stroke-width="2.5"/>
+                <path d="M75 40 V215 H322" stroke="#586e6b" fill="none" stroke-width="1.5"/>
+                <text x="54" y="30">Bit 8</text><text x="21" y="86">1</text><text x="21" y="188">0</text>
+                <g text-anchor="middle">
+                  <text x="114" y="241">0</text><text x="270" y="241">1</text><text x="325" y="241">Bit 2</text>
+                  <g fill="#00675e"><circle cx="114" cy="82" r="20"/><circle cx="270" cy="182" r="20"/></g>
+                  <g fill="#fff" stroke="#173438" stroke-width="2"><circle cx="114" cy="182" r="20"/><circle cx="270" cy="82" r="20"/></g>
+                  <g fill="#fff" font-weight="bold"><text x="114" y="87">9</text><text x="270" y="187">3</text></g>
+                  <text x="114" y="187">1</text><text x="270" y="87">11</text>
+                </g>
+              </svg>
+              <figcaption>Twee grenzen isoleren de Fizz-punten.</figcaption>
+            </figure>
+          </div>
+          <p>Links ligt 1 ook in het groene gebied. Welke kant je de lijn ook op draait, er blijft
+            minstens één fout. Rechts valt alleen het middelste gebied tussen de lijnen onder Fizz.
+            Dit illustreert wat meerdere neuronen met ReLU mogelijk maken.</p>
+          <p><a href="training.html#varianten">Bekijk de vier trainingen met en zonder bias en ReLU →</a></p>
           <h3>Van het schema naar mijn Kotlin-model</h3>
           <p>
             Het echte netwerk gebruikt tien bits en 64 verborgen neuronen. Ik noem de twee
