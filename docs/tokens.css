@@ -1,0 +1,28 @@
+.sentence-demo, .merges {
+  margin: 28px 0;
+  padding: clamp(12px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#choices { margin: 0; flex-wrap: wrap; gap: 8px; }
+#choices button { font-size: 16px; text-align: left; white-space: normal; }
+#choices button[aria-pressed="true"] { background: var(--ink); color: white; }
+#pieces, .merges div { display: flex; flex-wrap: wrap; gap: 6px; }
+#pieces { margin: 26px 0; }
+#pieces span, .merges i {
+  font: 14px/1.6 var(--mono);
+  text-align: center;
+  background: #e2eff7;
+  color: #144f70;
+  padding: 8px;
+  border-radius: 7px;
+}
+#pieces span { flex: 1 0 84px; }
+#pieces b { display: block; font-size: 21px; }
+#pieces span:nth-child(even) { background: #d3f2e7; color: #005249; }
+.sentence-demo figcaption { font: 15px/1.5 system-ui; text-transform: none; letter-spacing: normal; }
+.merges { list-style: none; }
+.merges li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.merges div { width: 280px; max-width: 100%; }
+.merges i { min-width: 40px; font-size: 18px; }
+.merges .joined { background: var(--green); color: white; }

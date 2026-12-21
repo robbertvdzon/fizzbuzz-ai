@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tokens · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="tokens.css" />
   </head>
   <body class="chapter">
     <header>
@@ -20,96 +21,99 @@
     <main>
       <article>
         <section id="invoer">
-          <small>06 &nbsp; / &nbsp; Van invoer naar vector</small>
-          <h1>Hoe werkt dat met tekst of een afbeelding?</h1>
-          <p>
-            Een <b>vector</b> is een geordende rij getallen. De betekenis van iedere plek hangt af van
-            de manier waarop je de invoer omzet. Bij FizzBuzz heb ik die betekenis zelf gekozen. Bij een
-            taalmodel worden de waarden van de tokenvectoren meestal geleerd.
-          </p>
-          <h3>Van tekst naar token-ID’s</h3>
-          <p>
-            Probeer een kleine tokenizer met precies twee woorden. Hij zet hoofdletters om in kleine
-            letters en splitst op witruimte. Daarna zoekt hij elk woord op in zijn woordenboek. Tik
-            heeft ID 0, tak heeft ID 1. De vectoren hieronder zijn handgekozen.
-          </p>
-          <div class="sample">
-            <label>Tekst <input id="words" maxlength="100" value="tik tik tak" /></label>
-            <div id="tokens" aria-live="polite"></div>
-          </div>
-          <p>
-            Een onbekend woord heeft in dit speelgoedvoorbeeld geen ID. Een grote tokenizer kan zo’n
-            woord meestal in kleinere stukken splitsen.
-          </p>
+          <small>06 &nbsp; / &nbsp; Tokens en context</small>
+          <h1>Hoe leest Qwen een hele zin?</h1>
+          <p>Ons FizzBuzz-model krijgt per voorspelling <b>één getal</b>. Je kunt dat zien als
+            één invoertoken. De encoder leest de tekst ‘45’ als één getal en maakt er één vector
+            van tien bits van. Die tien bits beschrijven samen 45. Het zijn dus geen tien tokens.</p>
+          <p>Een taalmodel zoals Qwen kan een hele reeks tokens tegelijk verwerken.
+            Een <b>token</b> is hier een stukje tekst uit een vaste woordenlijst. De
+            <b>tokenizer</b> is de software die uitzoekt welke stukjes achter elkaar precies
+            jouw tekst vormen. Zelfs bij de invoer ‘45’ zie je al verschil.</p>
           <div class="compare">
-            <div>
-              <code>45<br />↓<br />0000101101</code>
-              <p>
-                <b>Een getal als bits.</b> Mijn programma leest de tekst ‘45’ als het getal vijfenveertig.
-                De bits voor 32, 8, 4 en 1 staan aan. Dat geeft één vector van tien waarden.
-                Hier komt geen woordenboek aan te pas.
-              </p>
-            </div>
-            <div>
-              <code>.###.<br />#...#<br />#..##<br />#.#.#<br />##..#<br />#...#<br />.###.</code>
-              <p>
-                <b>Een tekening als pixels.</b> In mijn cijferherkenner wordt elk hekje een 1 en elke
-                punt een 0. De eerste rij wordt [0, 1, 1, 1, 0]. Alle zeven rijen achter elkaar vormen
-                één vector van 35 waarden. Het model kiest uit tien cijfers.
-              </p>
-            </div>
-            <div>
-              <code>tik → ID 0<br />↓<br />[1,0 &nbsp; 0,5]</code>
-              <p>
-                <b>Een token als sleutel.</b> In mijn eerste Tik-Tak-model krijgt ‘tik’ nummer 0. Dat
-                nummer wijst rij 0 van een tabel aan. In dit rekenvoorbeeld staan daar 1,0 en 0,5. Die
-                rij is de <b>embedding</b>. Bij training kunnen die twee waarden veranderen terwijl het
-                ID gelijk blijft.
-              </p>
-            </div>
-            <div>
-              <code>tik tik tak<br />↓<br />3 × 8 waarden</code>
-              <p>
-                <b>Een reeks tokens.</b> In mijn latere Tik-Tak-transformer krijgt elk token acht
-                waarden. Drie tokens vormen dus drie rijen van acht. Positie-informatie en attention
-                maken het mogelijk om eerdere tokens mee te wegen. Mijn model kijkt maximaal acht tokens
-                terug.
-              </p>
-            </div>
+            <div><b>FizzBuzz</b><p><code>45 → 0000101101</code><br />Eén getal, één vector van tien bits.</p></div>
+            <div><b>Qwen3-0.6B</b><p><code>“45” → “4” + “5” → [19, 20]</code><br />Twee teksttokens, elk met een eigen nummer en vector.</p></div>
           </div>
-          <h3>Van een prompt naar het volgende token</h3>
-          <p>
-            Een tekst zoals ‘Hoe laat is het?’ gaat eerst door een <b>tokenizer</b>. Die kan woorden,
-            delen van woorden, spaties en leestekens in tokens verdelen. De precieze opdeling hangt van
-            de tokenizer af. Ieder token krijgt een ID. Net als bij Tik-Tak wijst dat ID naar een
-            vector.
-          </p>
-          <div class="pathway">
-            <div><small>Tekst</small><strong>Prompt</strong>n tokens</div>
-            <div><small>Invoer</small><strong>n × d</strong>één rij per token</div>
-            <div><small>Context</small><strong>Attention</strong>posities combineren</div>
-            <div><small>Uitvoer</small><strong>+1 token</strong>en dan opnieuw</div>
+          <h2>1 · Waar knipt de tokenizer?</h2>
+          <p>Neem de zin <b>De kat zit op de bank.</b> Je telt zes woorden. De tokenizer van
+            Qwen3-0.6B maakt er acht tokens van. Lees de gekleurde stukjes achter elkaar.
+            Het teken <code>␣</code> maakt een spatie zichtbaar. Onder elk stukje staat zijn
+            nummer in de woordenlijst, het <b>token-ID</b>.</p>
+          <figure class="sentence-demo">
+            <div class="controls" id="choices" role="group" aria-label="Kies een voorbeeldzin">
+              <button type="button" aria-pressed="true">De kat zit op de bank.</button>
+              <button type="button" aria-pressed="false">De kat zit op de vensterbank.</button>
+              <button type="button" aria-pressed="false">Ik stort geld op de bank.</button>
+            </div>
+            <div aria-live="polite">
+              <div id="pieces"></div>
+              <b id="dimensions"></b>
+              <p id="observation"></p>
+            </div>
+            <figcaption>Vooraf berekend met de Qwen3-0.6B-tokenizer. Alleen de zin zelf telt mee.
+              Een chatprogramma voegt doorgaans ook markeringen toe voor de rollen en berichten.</figcaption>
+          </figure>
+          <h2>2 · Hoe ontstaan die stukjes?</h2>
+          <p>De tokenizer verdeelt de zin eerst grofweg in woorden en leestekens. Een spatie
+            komt vaak bij het volgende woord terecht. Neem het stukje <code>␣bank</code>.
+            Hoe weet de tokenizer dat hij dit als één geheel kan bewaren?</p>
+          <p>Dat gebeurt met <b>Byte Pair Encoding</b> (BPE). Bij het maken van de tokenizer
+            zijn in veel tekst telkens veelvoorkomende paren samengevoegd. Zo ontstond een
+            vaste lijst van samenvoegregels in volgorde van prioriteit. Bij een nieuwe zin past
+            de tokenizer die lijst toe. Hij hoeft de betekenis van ‘bank’ daarvoor niet te kennen.</p>
+          <p>Hij begint met de bytes van het stukje tekst. In dit voorbeeld is elke letter
+            precies één byte, net als de spatie. Van alle toegestane buurparen voegt hij steeds
+            het paar met de hoogste prioriteit samen. Dit zijn de echte stappen voor <code>␣bank</code>.</p>
+          <ol class="merges">
+            <li><div><i>␣</i><i>b</i><i>a</i><i>n</i><i>k</i></div>Begin met vijf losse bytes.</li>
+            <li><div><i>␣</i><i>b</i><i class="joined">an</i><i>k</i></div>De letters a en n vormen samen ‘an’.</li>
+            <li><div><i class="joined">␣b</i><i>an</i><i>k</i></div>De spatie en de b worden één stukje.</li>
+            <li><div><i>␣b</i><i class="joined">ank</i></div>De k sluit aan bij ‘an’.</li>
+            <li><div><i class="joined">␣bank</i></div>Het hele stukje krijgt ID 6073.</li>
+          </ol>
+          <p>Bij <code>␣zit</code> stopt het samenvoegen eerder. Voor <code>␣z</code> en
+            <code>it</code> bestaat geen volgende samenvoegregel. Daarom zie je twee tokens
+            waar je misschien één woord verwachtte.</p>
+          <h2>3 · Van acht nummers naar acht vectoren</h2>
+          <p>Voor de eerste zin levert de tokenizer deze nummers op, in de oorspronkelijke volgorde.</p>
+          <div class="math">[1912, 44256, 1147, 275, 1179, 409, 6073, 13]</div>
+          <p>Een ID is een rijnummer. Het model zoekt voor <code>␣bank</code> rij 6073 op in zijn
+            <b>embeddingtabel</b>. Die rij bevat bij dit model 1.024 getallen die tijdens de training
+            zijn geleerd. Samen vormen ze de startvector voor dit token.</p>
+          <p>Het model doet dezelfde opzoeking voor alle acht posities en zet de vectoren onder
+            elkaar. Zo ontstaat een matrix met <b>8 rijen en 1.024 kolommen</b>. Kies bovenaan
+            ‘vensterbank’ en je krijgt tien rijen. De breedte blijft gelijk. Dezelfde berekeningen
+            kunnen dus op korte en lange zinnen worden toegepast, tot aan de contextlimiet.</p>
+          <h2>4 · Hoe weet Qwen welke bank je bedoelt?</h2>
+          <p>Vergelijk ‘De kat zit op de bank.’ met ‘Ik stort geld op de bank.’ In beide zinnen
+            krijgt <code>␣bank</code> ID 6073 en precies dezelfde startvector. Toch denk je bij
+            de eerste zin aan een meubel en bij de tweede aan een financiële instelling.</p>
+          <p>Het verschil ontstaat in de lagen van het model. Met <b>self-attention</b>
+            berekent het voor elke positie hoeveel informatie het overneemt van die positie
+            en eerdere posities. Daarbij speelt ook de volgorde van de tokens mee.
+            Bij ‘bank’ kan het zo informatie uit ‘kat’ en ‘zit’ combineren, of uit ‘stort’ en
+            ‘geld’. De vector voor ‘bank’ kan daardoor per zin anders worden.</p>
+          <h2>5 · Hoe komt er tekst uit?</h2>
+          <p>Stel dat de invoer stopt na <b>De kat zit op de</b>. Het model gebruikt de
+            verwerkte vector op de laatste positie om mogelijke vervolgtokens een score te geven.
+            Softmax zet die scores om in kansen, net als bij FizzBuzz. Nu kiest de software
+            uit een hele woordenlijst.</p>
+          <div class="compare">
+            <div><code>De kat zit op de</code><p>Stel dat de software ID 6073 kiest. Dat voegt <b>␣bank</b> toe.</p></div>
+            <div><code>De kat zit op de bank</code><p>Het nieuwe token hoort nu bij de context. Stel dat de volgende keuze ID 13 is, de punt.</p></div>
+            <div><code>De kat zit op de bank.</code><p>De tokenizer kan de ID’s weer als tekst weergeven, inclusief de spaties.</p></div>
           </div>
-          <p>
-            De prompt mag in lengte variëren binnen het contextvenster. Het aantal rijen
-            <b>n</b> varieert mee en de breedte <b>d</b> blijft gelijk. De transformer verwerkt de rijen
-            in hun context. Uit de laatste positie berekent de uitvoerlaag een score voor elk mogelijk
-            volgend token.
-          </p>
-          <p>
-            Daar herken je FizzBuzz weer in. Mijn model heeft vier scores en kiest de hoogste. Een
-            taalmodel kan duizenden tokens een score geven. De software kiest er één, bijvoorbeeld door
-            uit de kansen te trekken. Het gekozen token wordt onderdeel van de context voor de volgende
-            stap. De tokenizer kan de verzamelde ID’s weer als tekst weergeven.
-          </p>
-          <p>
-            Als ik dus 45 typ in Claude Code met mijn eigen model, zie ik dezelfde chatinterface als bij
-            een taalmodel. Onder die interface loopt een veel kortere route. Tien bits erin, vier scores
-            eruit en één keuze uit mijn lijst.
+          <p>Dit is een mogelijk vervolg. De token-ID’s zijn echt, de twee keuzes zijn ter illustratie.
+            Het genereren gaat token voor token door tot bijvoorbeeld een stoptoken of de ingestelde
+            limiet is bereikt.</p>
+          <p class="links">
+            <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/tokenizer.json">Qwen · woordenlijst en samenvoegregels ↗</a>
+            <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">Qwen · modelafmetingen ↗</a>
+            <a href="https://huggingface.co/learn/llm-course/chapter6/5">Hugging Face · BPE ↗</a>
           </p>
         </section>
       </article>
     </main>
-    <script src="tokens.js"></script>
+    <script src="tokens.js?v=qwen3"></script>
   </body>
 </html>
