@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tokens · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=matrix-3" />
-    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="tokens.css?v=2" />
   </head>
   <body class="chapter">
     <header>
@@ -22,14 +22,19 @@
       <article>
         <section id="invoer">
           <small>06 &nbsp; / &nbsp; Tokens en context</small>
-          <h1>Hoe leest Qwen een hele zin?</h1>
-          <p>Ons FizzBuzz-model krijgt per voorspelling <b>één getal</b>. Je kunt dat zien als
-            één invoertoken. De encoder leest de tekst ‘45’ als één getal en maakt er één vector
-            van tien bits van. Die tien bits beschrijven samen 45. Het zijn dus geen tien tokens.</p>
-          <p>Een taalmodel zoals Qwen kan een hele reeks tokens tegelijk verwerken.
-            Een <b>token</b> is hier een stukje tekst uit een vaste woordenlijst. De
-            <b>tokenizer</b> is de software die uitzoekt welke stukjes achter elkaar precies
-            jouw tekst vormen. Zelfs bij de invoer ‘45’ zie je al verschil.</p>
+          <h1>Hoe leest een taalmodel een zin en schrijft het een antwoord?</h1>
+          <p>Ons FizzBuzz-model verwerkt <b>één getal per keer</b>. Je kunt 45 zien als één
+            invoereenheid. De encoder zet dat getal rechtstreeks om in tien bits. Samen vormen
+            die bits één vector. Daarna kiest het netwerk uit vier uitkomsten.</p>
+          <p>Hoe kan een groot taalmodel (LLM) dan een hele vraag lezen en een antwoord van
+            drie alinea’s schrijven? De modellen achter ChatGPT en Claude van Anthropic, en open modellen
+            zoals Qwen, kunnen <b>veel tokens als invoer</b> verwerken. Bij het schrijven
+            komt er telkens <b>één volgend token</b> bij. Dat wordt meteen deel van de invoer
+            voor de volgende stap.</p>
+          <p>Een token is een stukje tekst, bijvoorbeeld een woord, een deel van een woord of
+            een leesteken. De <b>tokenizer</b> zet tekst om in een geordende lijst van nummers.
+            Elk model heeft zijn eigen afspraken over die indeling. Ik gebruik hier Qwen3-0.6B
+            omdat je de woordenlijst en de regels zelf kunt bekijken.</p>
           <div class="compare">
             <div><b>FizzBuzz</b><p><code>45 → 0000101101</code><br />Eén getal, één vector van tien bits.</p></div>
             <div><b>Qwen3-0.6B</b><p><code>“45” → “4” + “5” → [19, 20]</code><br />Twee teksttokens, elk met een eigen nummer en vector.</p></div>
@@ -53,27 +58,41 @@
             <figcaption>Vooraf berekend met de <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/tokenizer.json">Qwen3-0.6B-tokenizer</a>. Alleen de zin zelf telt mee.
               Een chatprogramma voegt doorgaans ook markeringen toe voor de rollen en berichten.</figcaption>
           </figure>
-          <h2>2 · Hoe ontstaan die stukjes?</h2>
-          <p>De tokenizer verdeelt de zin eerst grofweg in woorden en leestekens. Een spatie
-            komt vaak bij het volgende woord terecht. Neem het stukje <code>␣bank</code>.
-            Hoe weet de tokenizer dat hij dit als één geheel kan bewaren?</p>
-          <p>Dat gebeurt met <a href="https://huggingface.co/learn/llm-course/chapter6/5">Byte Pair Encoding</a> (BPE). Bij het maken van de tokenizer
-            zijn in veel tekst telkens veelvoorkomende paren samengevoegd. Zo ontstond een
-            vaste lijst van samenvoegregels in volgorde van prioriteit. Bij een nieuwe zin past
-            de tokenizer die lijst toe. Hij hoeft de betekenis van ‘bank’ daarvoor niet te kennen.</p>
-          <p>Hij begint met de bytes van het stukje tekst. In dit voorbeeld is elke letter
-            precies één byte, net als de spatie. Van alle toegestane buurparen voegt hij steeds
-            het paar met de hoogste prioriteit samen. Dit zijn de echte stappen voor <code>␣bank</code>.</p>
+          <h2>2 · Waarom is ‘bank’ één token en ‘zit’ twee?</h2>
+          <p>Stel je voor dat je de zin na het splitsen weer exact moet kunnen terugschrijven.
+            Dan moet je ook de spaties bewaren. Qwen groepeert de tekst eerst grofweg in woorden
+            en leestekens. De spatie vóór een woord gaat vaak mee met dat woord.
+            In <code>␣bank</code> staat <code>␣</code> dus voor één echte spatie.</p>
+          <p>De tokenizer heeft twee hulpmiddelen. Een <b>lijst met samenvoegregels</b> bepaalt
+            welke stukjes aan elkaar mogen en in welke volgorde. Een <b>woordenlijst</b> geeft
+            elk overgebleven stukje zijn ID. Beide lijsten zijn al gemaakt voordat jij iets typt.</p>
+          <h3>Waarom begint hij midden in ‘bank’?</h3>
+          <p>Bij het maken van de tokenizer zijn veelvoorkomende paren in een grote verzameling
+            teksten samengevoegd. Die volgorde is bewaard. Dit heet
+            <a href="https://huggingface.co/learn/llm-course/chapter6/5">Byte Pair Encoding</a> (BPE).
+            Bij het lezen begint Qwen met losse bytes. Hier neemt elk teken één byte in.
+            Vijf tekens geven vier mogelijke buurparen.</p>
+          <div class="pairs">
+            <span>␣ + b<small>Regel 38</small></span><span>b + a<small>Regel 4.390</small></span>
+            <span class="first-pair">a + n<small>Regel 21 ✓</small></span><span>n + k<small>Regel 49.181</small></span>
+          </div>
+          <p><b>De eerste toepasselijke regel wint.</b> Regel 21 komt eerder dan de andere drie.
+            Daarom worden a en n samen ‘an’. Nu kijkt de tokenizer opnieuw welke stukjes naast
+            elkaar liggen. ‘an’ kan vanaf nu als geheel met een buur samengaan.</p>
           <ol class="merges">
-            <li><div><i>␣</i><i>b</i><i>a</i><i>n</i><i>k</i></div>Begin met vijf losse bytes.</li>
-            <li><div><i>␣</i><i>b</i><i class="joined">an</i><i>k</i></div>De letters a en n vormen samen ‘an’.</li>
-            <li><div><i class="joined">␣b</i><i>an</i><i>k</i></div>De spatie en de b worden één stukje.</li>
-            <li><div><i>␣b</i><i class="joined">ank</i></div>De k sluit aan bij ‘an’.</li>
-            <li><div><i class="joined">␣bank</i></div>Het hele stukje krijgt ID 6073.</li>
+            <li><div><i>␣</i><i>b</i><i>a</i><i>n</i><i>k</i></div>Start met de spatie en vier letters.</li>
+            <li><div><i>␣</i><i>b</i><i class="joined">an</i><i>k</i></div>Regel 21 voegt a en n samen.</li>
+            <li><div><i class="joined">␣b</i><i>an</i><i>k</i></div>Regel 38 koppelt de spatie aan b.</li>
+            <li><div><i>␣b</i><i class="joined">ank</i></div>Regel 925 voegt an en k samen.</li>
+            <li><div><i class="joined">␣bank</i></div>Regel 5.818 voegt ␣b en ank samen.</li>
           </ol>
-          <p>Bij <code>␣zit</code> stopt het samenvoegen eerder. Voor <code>␣z</code> en
-            <code>it</code> bestaat geen volgende samenvoegregel. Daarom zie je twee tokens
-            waar je misschien één woord verwachtte.</p>
+          <p>Er blijft één stukje over. In de woordenlijst staat bij <code>␣bank</code> het
+            <b>token-ID 6073</b>. Het regelnummer gaf alleen aan welke stap eerst kwam.
+            Alleen het token-ID gaat door naar het model.</p>
+          <p>Bij <code>␣zit</code> blijven <code>␣z</code> en <code>it</code> over.
+            Er is geen regel die deze twee samenvoegt. De tokenizer zoekt ze dus apart op
+            en geeft twee ID’s door, 1147 en 275. Plak je de stukjes weer aan elkaar,
+            dan krijg je precies dezelfde tekst terug.</p>
           <h2>3 · Van acht nummers naar acht vectoren</h2>
           <p>Voor de eerste zin levert de tokenizer deze nummers op, in de oorspronkelijke volgorde.</p>
           <div class="math">[1912, 44256, 1147, 275, 1179, 409, 6073, 13]</div>
@@ -84,31 +103,70 @@
             elkaar. Zo ontstaat een matrix met <b>8 rijen en 1.024 kolommen</b>. Kies bovenaan
             ‘vensterbank’ en je krijgt tien rijen. De breedte blijft gelijk. Dezelfde berekeningen
             kunnen dus op korte en lange zinnen worden toegepast, tot aan de contextlimiet.</p>
-          <h2>4 · Hoe weet Qwen welke bank je bedoelt?</h2>
-          <p>Vergelijk ‘De kat zit op de bank.’ met ‘Ik stort geld op de bank.’ In beide zinnen
-            krijgt <code>␣bank</code> ID 6073 en precies dezelfde startvector. Toch denk je bij
-            de eerste zin aan een meubel en bij de tweede aan een financiële instelling.</p>
-          <p>Het verschil ontstaat in de lagen van het model. Met <b>self-attention</b>
-            berekent het voor elke positie hoeveel informatie het overneemt van die positie
-            en eerdere posities. Daarbij speelt ook de volgorde van de tokens mee.
-            Bij ‘bank’ kan het zo informatie uit ‘kat’ en ‘zit’ combineren, of uit ‘stort’ en
-            ‘geld’. De vector voor ‘bank’ kan daardoor per zin anders worden.</p>
-          <h2>5 · Hoe komt er tekst uit?</h2>
-          <p>Stel dat de invoer stopt na <b>De kat zit op de</b>. Het model gebruikt de
-            verwerkte vector op de laatste positie om mogelijke vervolgtokens een score te geven.
-            Softmax zet die scores om in kansen, net als bij FizzBuzz. Nu kiest de software
-            uit een hele woordenlijst.</p>
-          <div class="compare">
-            <div><code>De kat zit op de</code><p>Stel dat de software ID 6073 kiest. Dat voegt <b>␣bank</b> toe.</p></div>
-            <div><code>De kat zit op de bank</code><p>Het nieuwe token hoort nu bij de context. Stel dat de volgende keuze ID 13 is, de punt.</p></div>
-            <div><code>De kat zit op de bank.</code><p>De tokenizer kan de ID’s weer als tekst weergeven, inclusief de spaties.</p></div>
+          <h2>4 · Waarom maakt de volgorde uit?</h2>
+          <p>In beide zinnen hieronder zitten precies dezelfde acht tokens. Toch is het antwoord
+            op de vraag ‘Wie kijkt er?’ anders. Let op de positie van het woord ‘kat’.</p>
+          <div class="order-demo">
+            <p>De kat ziet de hond.</p>
+            <div><span>De</span><strong>␣kat</strong><span>␣z</span><span>iet</span><span>␣de</span><span>␣h</span><span>ond</span><span>.</span></div>
+            <p>De hond ziet de kat.</p>
+            <div><span>De</span><span>␣h</span><span>ond</span><span>␣z</span><span>iet</span><span>␣de</span><strong>␣kat</strong><span>.</span></div>
           </div>
-          <p>Dit is een mogelijk vervolg. De token-ID’s zijn echt, de twee keuzes zijn ter illustratie.
-            Het genereren gaat token voor token door tot bijvoorbeeld een stoptoken of de ingestelde
-            limiet is bereikt.</p>
+          <p><b>Het ID vertelt welk stukje het is. De positie vertelt waar het staat.</b>
+            Het token <code>␣kat</code> heeft beide keren ID 44256 en dezelfde startvector.
+            In de eerste zin staat die vector op plek 2, vóór ‘ziet’. In de tweede staat hij
+            op plek 7, erna.</p>
+          <p>In de transformerlagen berekent <b>self-attention</b> voor elke positie hoeveel
+            informatie van de eigen en eerdere posities meetelt. Qwen gebruikt daarbij ook de
+            onderlinge afstand en richting. Op plek 2 kan ‘kat’ alleen ‘De’ en zichzelf zien.
+            Op plek 7 kan het ook informatie uit ‘De hond ziet de’ meenemen.</p>
+          <p>Zo kan dezelfde startvector in de loop van de berekening een andere waarde krijgen.
+            Dat helpt ook bij ‘bank’. In ‘De kat zit op de bank’ geven ‘kat’ en ‘zit’ andere
+            aanwijzingen dan ‘stort’ en ‘geld’ in ‘Ik stort geld op de bank’.</p>
+          <h2>5 · Hoe schrijft het model meerdere tokens?</h2>
+          <p>Stel dat we het model vragen de tekst <b>De kat zit op de</b> aan te vullen.
+            De laatste positie bevat na alle lagen informatie uit de eerdere tokens. Vanuit die
+            positie berekent het model een score voor elk mogelijk volgend token. Softmax maakt
+            daar kansen van. De software kan het hoogst scorende token kiezen of er één loten
+            op basis van die kansen.</p>
+          <p>Volg hieronder één mogelijk vervolg. De token-ID’s komen uit de woordenlijst van Qwen.
+            Ik heb het vervolg gekozen om de stappen te laten zien. Er draait hier geen taalmodel.</p>
+          <figure class="sentence-demo">
+            <div aria-live="polite">
+              <small id="roundLabel"></small>
+              <p id="continuation"></p>
+              <p id="stepNote"></p>
+            </div>
+            <div class="controls">
+              <button id="nextToken" type="button">Volgend token →</button>
+              <button id="restart" type="button">Opnieuw</button>
+            </div>
+          </figure>
+          <p>Na de eerste keuze is de invoer dus langer. Bij de tweede keuze kent het model
+            ook het stukje ‘␣ven’. Daardoor kan het ‘ster’ als vervolg voorstellen. Eén woord
+            kan zo meerdere voorspelstappen kosten. De software kan eerdere tussenresultaten
+            bewaren om die bij de volgende stap opnieuw te gebruiken.</p>
+          <h2>6 · Wanneer stopt het antwoord?</h2>
+          <p>Een punt is een gewoon token. Na een punt kan nog een hele alinea volgen.
+            Er zijn verschillende manieren waarop het genereren eindigt.</p>
+          <ul>
+            <li><b>Het model geeft het einde van een bericht aan.</b> Tijdens de training
+              ziet het voorbeelden waarin een speciale markering het antwoord afsluit.
+              Die kan het ook zelf voorspellen. Bij dit Qwen-model is
+              <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/generation_config.json">ID 151645</a>
+              zo’n stoptoken. De software herkent het en laat het weg uit de zichtbare tekst.</li>
+            <li><b>De uitvoerlimiet is bereikt.</b> Met ruimte voor slechts twee nieuwe tokens
+              eindigt ons voorbeeld al bij ‘De kat zit op de venster’. De software stopt dan
+              midden in een woord.</li>
+            <li><b>De gebruiker of applicatie stopt de generatie.</b> Je kunt op Stop drukken,
+              of de applicatie kan een vooraf afgesproken tekenreeks herkennen.</li>
+          </ul>
+          <p>Bij FizzBuzz is één keuze uit vier uitkomsten meteen het hele antwoord. Bij een
+            taalmodel levert één keuze doorgaans een stukje van het antwoord op. Dat stukje
+            wordt context voor de volgende keuze.</p>
         </section>
       </article>
     </main>
-    <script src="tokens.js?v=qwen3"></script>
+    <script src="tokens.js?v=2"></script>
   </body>
 </html>

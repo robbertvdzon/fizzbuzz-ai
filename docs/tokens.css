@@ -26,3 +26,42 @@
 .merges div { width: 280px; max-width: 100%; }
 .merges i { min-width: 40px; font-size: 18px; }
 .merges .joined { background: var(--green); color: white; }
+.pairs, .order-demo div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-width: 840px;
+  text-align: center;
+  font: 18px var(--mono);
+}
+.pairs span, .order-demo div > * {
+  padding: 14px 0;
+  background: #e2eff7;
+  border-radius: 6px;
+}
+.pairs small, .order-demo div > *::before {
+  display: block;
+  font-size: 13px;
+  color: inherit;
+}
+.pairs small { margin-top: 6px; }
+.pairs .first-pair, .order-demo strong { background: var(--green); color: white; }
+.order-demo div {
+  grid-template-columns: repeat(8, 1fr);
+  counter-reset: pos;
+  font-size: clamp(11px, 3vw, 18px);
+}
+.order-demo div > *::before {
+  counter-increment: pos;
+  content: counter(pos);
+  margin-bottom: 6px;
+  opacity: .8;
+}
+.order-demo p { margin-bottom: 8px; font-weight: bold; }
+#continuation { font-size: clamp(21px, 4vw, 34px); margin: 18px 0; }
+#continuation mark { color: #005249; background: #d3f2e7; }
+#continuation mark:nth-child(even) { background: #e2eff7; color: #144f70; }
+@media (max-width: 600px) {
+  .pairs { grid-template-columns: repeat(2, 1fr); }
+  .order-demo div { gap: 2px; }
+}

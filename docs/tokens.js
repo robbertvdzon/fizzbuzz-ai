@@ -32,3 +32,35 @@ function showSentence(index) {
 }
 choices.forEach((button, i) => button.addEventListener("click", () => showSentence(i)));
 showSentence(0);
+
+// Een vaste aanvulling met de echte ID's van Qwen3-0.6B.
+const continuation = [11208, 3667, 17033, 13, 151645];
+const nextToken = document.getElementById("nextToken");
+const restart = document.getElementById("restart");
+let generated = 0;
+function showStep() {
+  const done = generated === continuation.length;
+  const last = continuation[generated - 1];
+  document.getElementById("roundLabel").textContent = generated
+    ? `Stap ${generated} van ${continuation.length}` : "Begin · 6 invoertokens";
+  const output = document.getElementById("continuation");
+  output.textContent = "De kat zit op de";
+  for (const id of continuation.slice(0, generated)) {
+    if (id === 151645) break;
+    const token = document.createElement("mark");
+    token.textContent = pieces[id].replace("␣", " ");
+    output.append(token);
+  }
+  document.getElementById("stepNote").textContent = done
+    ? "ID 151645 is het einde van het bericht. De vier zichtbare tokens vormen samen ‘ vensterbank.’ Het stoptoken zelf blijft onzichtbaar."
+    : generated === 0
+      ? "Kies het eerste vervolg. Elke klik laat één voorspelstap zien."
+      : `Gekozen token ‘${pieces[last]}’ (ID ${last}). ` +
+        (last === 13 ? "De punt sluit de zin af. Is ook het bericht klaar?"
+          : `De volgende voorspelling gebruikt nu ${6 + generated} tokens als context.`);
+  nextToken.disabled = done;
+  restart.disabled = !generated;
+}
+nextToken.onclick = () => { generated++; showStep(); };
+restart.onclick = () => { generated = 0; showStep(); };
+showStep();
