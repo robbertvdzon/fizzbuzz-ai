@@ -789,67 +789,13 @@ progress {
 }
 .calculation #bars {font-size:clamp(12px,2vw,15px)}
 
-
 .mini {
-  margin: 24px 0;
-  padding: clamp(12px, 4vw, 42px);
-  border-radius: 12px;
-  color: #f3f6ea;
-  background: #132d31;
+  width: min(100%, 930px);
+  margin: 32px auto;
 }
-
+.mini img {
+  border: 1px solid var(--line);
+}
 .mini figcaption {
-  color: #e0ebe5;
-  margin-top: 20px;
-}
-
-.mini h3 {
-  margin: 0 0 14px;
-  color: inherit;
-  font-size: clamp(21px, 3vw, 32px);
-  text-align: center;
-}
-
-
-.mini { padding: clamp(8px,2.4vw,25px); }
-.mini-input, .mini-sum {
-  text-align: center;
-  font: 600 clamp(12px,2vw,17px)/1.5 var(--mono);
-  margin: 12px auto;
-}
-.mini-sum { color: #ffbf8b; }
-.mini-grid {
-  width: 100%;
-  border-spacing: 3px;
-  border-collapse: separate;
-  table-layout: fixed;
-  font: 600 clamp(11px,2.1vw,17px)/1.35 var(--mono);
-}
-.mini-grid :is(td,th) {
-  font: inherit;
-  text-align: center;
-  border: none;
-  padding: 5px 0;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-.mini-grid th, .mini-grid .guide {
-  font: 600 clamp(11px,1.9vw,15px)/1.45 system-ui,sans-serif;
-}
-.mini-grid thead, .mini-grid .incoming { color: #bee4ff; }
-.mini-grid .incoming td:not(.guide) { color: #103653; background: #c5e5fb; }
-.mini-grid .incoming td:nth-child(2) { background: #347097; color:white; }
-.mini-grid .incoming .off td:not(.guide) { background:#29444c; color:#b8cacf; }
-.mini-grid .off .guide { color:#b8cacf; }
-.mini-grid .bridge tr:first-child td:not(.guide) { background:#345253; }
-.mini-grid .bridge tr:nth-child(2) td:not(.guide) { background:#ffbe87; color:#152e32; }
-.mini-grid .bridge tr:last-child { color:#ffbe87; font-size:1.35em; }
-.mini-grid .outgoing { color: #aaebdd; }
-.mini-grid .outgoing td:nth-last-child(n+4) { background:#a7e8d1; color:#112d32; }
-.mini-grid .outgoing td:nth-last-child(5) { background:#50746e; color:white; }
-.mini-grid .outgoing .chosen :is(td,th) { background:#ffbe87; color:#132d31; }
-@media (max-width: 550px) {
-  .mini-grid { border-spacing: 2px; }
-  .mini-grid th, .mini-grid .guide { font-size:clamp(9px,2.55vw,13px); }
-  .mini-grid .outgoing td:last-child { font-size:clamp(10px,2.7vw,13px); }
+  margin-top: 12px;
 }

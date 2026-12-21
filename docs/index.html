@@ -73,51 +73,26 @@
           <div><small>Netwerk</small><strong>64 → 4</strong>neuronen → scores</div>
           <div><small>Antwoord</small><strong>FizzBuzz</strong>keuze 4</div>
         </div>
-        <figure class="mini" aria-labelledby="mini-titel">
-          <h3 id="mini-titel">Hoe 15 FizzBuzz wordt</h3>
-          <p class="mini-input">15 = 1 + 2 + 4 + 8 &nbsp; · &nbsp; binair 001111</p>
-          <table class="mini-grid" aria-labelledby="mini-titel">
-            <colgroup><col style="width:14%"><col style="width:8%"></colgroup>
-            <colgroup><col span="3" style="width:11%"></colgroup>
-            <colgroup><col style="width:19%"><col style="width:10%"><col style="width:16%"></colgroup>
-            <thead>
-              <tr><th colspan="2">Invoer</th><th colspan="3">Neuronen ↓</th><th colspan="3">W₁ · gewichten</th></tr>
-              <tr><th>Waarde</th><th>Bit</th><th>N1</th><th>N2</th><th>N3</th><th colspan="3">Lees per kolom ↓</th></tr>
-            </thead>
-            <tbody class="incoming">
-              <tr><th>1</th><td>1</td><td>0</td><td>0</td><td>−1</td><td rowspan="4" colspan="3" class="guide">Deze vier rijen<br>tellen mee.</td></tr>
-              <tr><th>2</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
-              <tr><th>4</th><td>1</td><td>0</td><td>−1</td><td>1</td></tr>
-              <tr><th>8</th><td>1</td><td>1</td><td>0</td><td>1</td></tr>
-              <tr class="off"><th>16</th><td>0</td><td>0</td><td>1</td><td>−1</td><td rowspan="2" colspan="3" class="guide">Bit 0 × gewicht = 0</td></tr>
-              <tr class="off"><th>32</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
-            </tbody>
-            <tbody class="bridge">
-              <tr><th colspan="2">Som</th><td>2</td><td>−1</td><td>1</td><td colspan="3" class="guide">Tel per kolom op.</td></tr>
-              <tr><th colspan="2">ReLU</th><td>2</td><td>0</td><td>1</td><td colspan="3" class="guide">−1 wordt 0.</td></tr>
-              <tr><th colspan="2"></th><td>↓</td><td>↓</td><td>↓</td><td colspan="3"></td></tr>
-            </tbody>
-            <tbody class="outgoing">
-              <tr><th colspan="2">W₂</th><th>N1</th><th>N2</th><th>N3</th><th>Uitvoer</th><th>Score</th><th>Kans</th></tr>
-              <tr><th colspan="2" rowspan="4">Per rij<br>→</th><td>0</td><td>0</td><td>1</td><th>Getal</th><td>1</td><td>8,7%</td></tr>
-              <tr><td>1</td><td>0</td><td>0</td><th>Fizz</th><td>2</td><td>23,7%</td></tr>
-              <tr><td>0</td><td>1</td><td>0</td><th>Buzz</th><td>0</td><td>3,2%</td></tr>
-              <tr class="chosen"><td>1</td><td>0</td><td>1</td><th>FizzBuzz</th><td>3</td><td>64,4%</td></tr>
-            </tbody>
-          </table>
-          <p class="mini-sum">FizzBuzz &nbsp; 2 × 1 + 0 × 0 + 1 × 1 = <b>3</b></p>
-          <figcaption>Klein rekenvoorbeeld · handgekozen gewichten · alle biases zijn nul</figcaption>
+        <figure class="mini" id="mini-titel">
+          <a href="fizzbuzz-15.svg" aria-label="Open de twee matrices op volledige grootte">
+            <img src="fizzbuzz-15.svg" width="1000" height="938"
+              alt="Hoe 15 FizzBuzz wordt. De zes bits gaan via drie neuronen naar vier scores. FizzBuzz wint met 77,58%." />
+          </a>
+          <figcaption>Klein rekenvoorbeeld · willekeurige gewichten · biases op nul · <a href="fizzbuzz-15.svg">Vergroot de afbeelding ↗</a></figcaption>
         </figure>
         <p>
-          <b>Lees eerst omlaag.</b> Links staan de bitwaarden van klein naar groot. Voor 15 staan
-          de bits bij 1, 2, 4 en 8 aan. Tel in elke kolom alleen die vier gewichten op.
-          Zo krijg je 2, −1 en 1. Na ReLU geven de drie neuronen 2, 0 en 1 door.
+          <b>Lees de bovenste matrix omlaag.</b> De bits bij 1, 2, 4 en 8 staan aan. Voor neuron N1
+          tel ik dus de eerste vier gewichten op. Dat geeft −0,32 + 0,94 − 0,36 + 1,34 = 1,60.
+          De som voor N2 is negatief. ReLU zet die op nul.
         </p>
         <p>
-          <b>Lees nu naar rechts.</b> Elk neuron blijft in dezelfde kolom. Vermenigvuldig de
-          drie waarden na ReLU met de gewichten in één rij van W₂. De onderste rij geeft
-          FizzBuzz de hoogste score, 3. Na softmax is de kans op FizzBuzz 64,4%.
+          <b>Lees de onderste matrix naar rechts.</b> De drie neuronen staan nog steeds in dezelfde
+          kolommen. Voor elke uitkomst vermenigvuldig ik 1,60, 0,00 en 0,96 met de drie gewichten
+          van die rij en tel de producten op. FizzBuzz wint met een score van 2,94 en een kans van
+          77,58%. De kansen zijn berekend vóór het afronden van de scores.
         </p>
+        <p>Voor dit schema koos ik een willekeurige set gewichten waarbij 15 op FizzBuzz uitkomt.
+          Hieronder gebruik ik de gewichten die mijn grotere netwerk zelf heeft geleerd.</p>
         <h3>De vorm van het echte netwerk</h3>
         <p>
           Ik koos tien ingangen, een tussenlaag met 64 neuronen en vier uitgangen. Dat is de
