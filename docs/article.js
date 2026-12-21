@@ -130,6 +130,52 @@ function render(auto = false) {
   $("answer").className = k === expected(n) ? "" : "miss";
 }
 
+function explainModel() {
+  const m = weights[500],
+    x = bits(15);
+  $("sampleRow").innerHTML = x
+    .map(
+      (bit, i) =>
+        `<div class="${bit ? "included" : ""}"><b>${bit}</b>×<span>${fmt(m.w1[6][i], 3)}</span></div>`,
+    )
+    .join("");
+  const versions = Object.entries(weights);
+  $("epochs").innerHTML = versions
+    .map(([epoch, model]) => {
+      let train = 0,
+        test = 0;
+      for (let n = 1; n <= 1023; n++) {
+        if (forward(model, n).k !== expected(n)) continue;
+        if (n <= 100) test++;
+        else train++;
+      }
+      const bar = (v, group) =>
+        `<div class="history ${group}"><div class="track"><i style="width:${v}%"></i></div><b>${fmt(v, 1)}%</b></div>`;
+      return `<div class="pair"><b>Ronde ${epoch}</b><div>${bar((train / 923) * 100, "train")}${bar(test, "test")}</div></div>`;
+    })
+    .join("");
+}
+explainModel();
+
+let previous;
+function trainingChart(f) {
+  const before = previous || f;
+  const bars = f.p
+    .map(
+      (p, i) => `<div class="distribution ${i === 3 ? "goal" : ""}">
+  <b>${labels[i]}</b><div class="track"><i style="width:${100 * p}%"></i><span style="left:${100 * before.p[i]}%"></span></div>
+  <span>${fmt(100 * p, 2)}%</span></div>`,
+    )
+    .join("");
+  $("progress105").innerHTML =
+    `<strong>Stap ${count} · voorspelling ${display(105, f.k)} · doel FizzBuzz</strong>
+  ${bars}<div class="loss">Loss ${previous ? fmt(-Math.log(before.p[3]), 4) + " → " : ""}${fmt(-Math.log(f.p[3]), 4)}</div>
+  <div class="connections">
+   <div>Laatste bit → neuron ${neuron}<b>${previous ? fmt(previous.inputWeight, 5) + " → " : ""}${fmt(demo.w1[neuron][9], 5)}</b></div>
+   <div>Neuron ${neuron} → FizzBuzz<b>${previous ? fmt(previous.outputWeight, 5) + " → " : ""}${fmt(demo.w2[3][neuron], 5)}</b></div>
+  </div>`;
+}
+
 let demo, count;
 const initial = forward(weights[0], 105);
 const neuron = winner(initial.a.map((v, i) => Math.abs(v * weights[0].w2[3][i])));
@@ -143,6 +189,7 @@ function update(commit) {
     grad = error[3] * f.a[h],
     first = demo.w1[h][9];
   if (commit) {
+    previous = { ...f, inputWeight: first, outputWeight: w };
     demo.w1.forEach((row, i) => {
       row.forEach((v, j) => (row[j] -= 0.05 * slope[i] * f.x[j]));
       demo.b1[i] -= 0.05 * slope[i];
@@ -155,6 +202,7 @@ function update(commit) {
     update(false);
     return;
   }
+  trainingChart(f);
   $("step").innerHTML =
     `<p><b>Stap ${count} · P(FizzBuzz) ${fmt(f.p[3] * 100, 3)}% · loss ${fmt(-Math.log(f.p[3]), 5)}</b></p>
     <p>Voor FizzBuzz is het doel 1, voor de andere drie klassen 0. De fout per uitgang is kans min doel.</p>
@@ -167,6 +215,7 @@ function update(commit) {
 }
 function reset() {
   demo = structuredClone(weights[0]);
+  previous = null;
   count = 0;
   update(false);
 }

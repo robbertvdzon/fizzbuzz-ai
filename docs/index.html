@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="nl">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kan een neuraal netwerk FizzBuzz leren? · Robbert van der Zon</title>
+  <title>Hoe ik mijn eigen AI-model bouwde · FizzBuzz in Kotlin</title>
   <meta
     name="description"
     content="Bouw een neuraal netwerk in Kotlin. Volg een getal door twee matrices, stuur de gewichten bij en test het resultaat in Claude Code."
@@ -10,22 +10,22 @@
   <header>
     <a href="#top" class="brand">R<span>⁄</span>Z &nbsp; Robbert van der Zon</a>
     <nav>
-      <a href="#invoer">Invoer</a><a href="#model">Matrices</a><a href="matrices.html">Rekenblad ↗</a
-      ><a href="#leren">Training</a><a href="#claude">Claude Code</a
+      <a href="#bouw">Het model</a><a href="#model">Matrices</a><a href="#leren">Training</a
+      ><a href="#claude">Claude Code</a><a href="#invoer">Van tekst naar tokens</a
       ><a href="https://github.com/robbertvdzon/fizzbuzz-ai">GitHub ↗</a>
     </nav>
   </header>
   <main id="top">
     <div class="hero">
       <div>
-        <small>Experiment 01 &nbsp; / &nbsp; Kotlin &amp; machine learning</small>
-        <h1>Kan een neuraal netwerk <em>FizzBuzz</em> leren?</h1>
+        <small>Mijn experiment &nbsp; / &nbsp; Kotlin · FizzBuzz</small>
+        <h1>Hoe ik mijn eigen <em>AI-model</em> bouwde</h1>
         <p>
-          Ik gaf een netwerk 923 voorbeelden en hield de getallen 1 tot en met 100 achter. Het leerde de
-          trainingsset foutloos. Toen typte ik 12.
+          Ik wilde weten wat er tussen invoer en antwoord gebeurt. Dus schreef ik in Kotlin zelf een
+          klein neuraal netwerk, trainde het op een getallenspel en koppelde het aan Claude Code.
         </p>
-        <a class="cta" href="matrices.html">Reken zelf mee →</a> &nbsp;
-        <a href="#resultaat">Bekijk de uitslag</a>
+        <a class="cta" href="#bouw">Volg het getal 15 ↓</a> &nbsp;
+        <a href="matrices.html">Open het rekenblad →</a>
       </div>
       <figure>
         <svg
@@ -39,77 +39,83 @@
     </div>
     <article>
       <p class="intro">
-        Voor FizzBuzz heb je aan een paar regels Kotlin genoeg. Een veelvoud van 3 geeft Fizz, een
-        veelvoud van 5 Buzz en een veelvoud van beide FizzBuzz. Anders geef je het getal terug. Wat
-        gebeurt er als je alleen voorbeelden laat zien?
+        Ik typ 15 in Claude Code. Op het scherm verschijnt FizzBuzz. Waar in mijn model staat dat
+        antwoord eigenlijk?
       </p>
       <p>
-        Na mijn taalmodel Tik-Tak en mijn cijferherkenner wilde ik precies kunnen aanwijzen waar een
-        antwoord vandaan komt. Daarom schreef ik ook de vermenigvuldigingen en de leerlus zelf. De
-        uitkomst kun je hier narekenen met de gewichten uit mijn Kotlin-programma.
+        Als programmeur zou ik meteen testen of 15 deelbaar is door 3 en door 5. Voor dit experiment
+        wilde ik weten of een netwerk die keuze kon leren uit voorbeelden. Ik gebruikte de spelregels om
+        antwoorden te maken en hield de getallen 1 tot en met 100 apart. Zo kon ik achteraf testen wat
+        het netwerk met een onbekend getal doet.
       </p>
-      <section id="invoer">
-        <small>01 &nbsp; / &nbsp; Representatie</small>
-        <h2>Wat is één invoer?</h2>
+      <p>
+        De opdracht is klein genoeg om elke stap te volgen. Een veelvoud van 3 geeft <b>Fizz</b>, een
+        veelvoud van 5 <b>Buzz</b> en een veelvoud van beide <b>FizzBuzz</b>. In alle andere gevallen
+        laat ik het getal staan.
+      </p>
+      <section id="bouw">
+        <small>01 &nbsp; / &nbsp; De bouwstenen</small>
+        <h2>Wat zit er in mijn AI-model?</h2>
         <p>
-          Ik typ <strong>15</strong>. Dat is één voorbeeld. De adapter leest de tekst als één geheel
-          getal. Het netwerk krijgt tien getallen tegelijk, één per bit. De twee tekens ‘1’ en ‘5’
-          spelen daarna geen rol meer.
+          Het woord ‘FizzBuzz’ staat in een lijstje met vier mogelijke antwoorden in mijn programma. Het
+          netwerk berekent voor elke keuze één score. Welke score het hoogst uitvalt, hangt af van de
+          getallen die het tijdens de training heeft geleerd.
         </p>
-        <div class="compare">
-          <div>
-            <code>0000001111</code>
-            <p>
-              <b>FizzBuzz</b> Eén getal van 1 t/m 1023 wordt een vector met tien bits. Eén
-              netwerkberekening levert vier scores op.
-            </p>
-          </div>
-          <div>
-            <code>tik → [x₀, x₁]</code>
-            <p>
-              <b>Het eerste Tik-Tak</b> Eén token-ID kiest één rij uit de embeddingmatrix. Die twee
-              geleerde getallen bepalen samen de scores voor tik en tak.
-            </p>
-          </div>
-          <div>
-            <code>tik tik tak<br />3 × 8 waarden</code>
-            <p>
-              <b>Tik-Tak met attention</b> Mijn latere transformer kijkt naar maximaal acht tokens. Elk
-              token krijgt een vector van acht waarden. Positie en onderlinge aandacht bepalen welke
-              context meetelt voor het vervolg.
-            </p>
-          </div>
-          <div>
-            <code>.###.<br />#...#<br />#..##<br />#.#.#<br />##..#<br />#...#<br />.###.</code>
-            <p>
-              <b>Cijferherkenning</b> Eén tekening van 5 × 7 wordt rij voor rij een vector van 35
-              pixels. Het netwerk kiest uit tien cijfers. Hier telt de vorm van de 0, bij FizzBuzz de
-              numerieke waarde.
-            </p>
-          </div>
-          <div>
-            <code>n tokens × d</code>
-            <p>
-              <b>Vrije tekst</b> Een tokenizer splitst een prompt in n tokens. Elk krijgt d waarden. De
-              lengte n varieert binnen het contextvenster, de breedte d ligt vast. Een generatief
-              taalmodel kiest steeds een volgend token en gebruikt dat weer als context.
-            </p>
-          </div>
+        <div class="pathway" aria-label="De weg van 15 naar FizzBuzz">
+          <div><small>Invoer</small><strong>15</strong>één getal</div>
+          <div><small>Omzetting</small><strong>0000001111</strong>tien bits</div>
+          <div><small>Netwerk</small><strong>64 → 4</strong>neuronen → scores</div>
+          <div><small>Antwoord</small><strong>FizzBuzz</strong>keuze 4</div>
+        </div>
+        <h3>De vorm leg ik vast</h3>
+        <p>
+          Ik koos tien ingangen, een tussenlaag met 64 neuronen en vier uitgangen. Dat is de
+          <b>architectuur</b>. Een neuron is hier een kleine berekening. Het vermenigvuldigt elke invoer
+          met een eigen <b>gewicht</b>, telt alles op en voegt een extra getal toe, de <b>bias</b>.
+        </p>
+        <p>
+          Schrijf de tien gewichten van één neuron op een rij en zet de 64 rijen onder elkaar. Je hebt
+          nu de eerste <b>matrix</b>, W₁. Zo ziet die er voor één neuron uit.
+        </p>
+        <div class="sample">
+          <small>Neuron 6 · ronde 500 · afgeronde waarden</small>
+          <div id="sampleRow"></div>
+          <p>Alleen de laatste vier bits zijn 1. De andere zes producten zijn dus nul.</p>
+          <div class="math">−2,266 + 2,167 − 1,981 + 2,210 + bias 1,804 ≈ 1,933</div>
         </div>
         <p>
-          Die drie aantallen haal ik nu uit elkaar. Hoeveel voorbeelden geef ik? Hoeveel posities heeft
-          één voorbeeld? Hoeveel waarden beschrijven elke positie? De grootte van een woordenschat is
-          weer iets anders.
+          De functie <b>ReLU</b> laat positieve sommen door en vervangt negatieve sommen door nul.
+          Neuron 6 geeft dus 1,933 door. Dezelfde berekening gebeurt bij de 63 andere neuronen, elk met
+          hun eigen gewichten.
+        </p>
+        <h3>De training bepaalt de getallen</h3>
+        <p>
+          In de tweede matrix, W₂, heeft elke uitgang 64 gewichten. De verbinding van neuron 6 naar
+          FizzBuzz heeft na training gewicht 1,596. Dit neuron draagt dus ongeveer
+          <b>1,933 × 1,596 = 3,085</b> bij. Met de andere bijdragen en de uitvoerbias komt FizzBuzz op
+          11,890.
+        </p>
+        <p>
+          Het netwerk heeft daarmee 640 + 256 gewichten en 64 + 4 biases. Die
+          <b>964 trainbare getallen</b> vormen samen met de architectuur het model. De Kotlin-code voert
+          de berekeningen uit. Bij het voorspellen blijven de getallen vast, bij het leren veranderen
+          ze.
+        </p>
+        <p>
+          De vier scores voor 15 zijn achtereenvolgens 2,397, −2,658, −12,643 en 11,890.
+          <b>Softmax</b> zet die scores om in kansen die samen 100% zijn. FizzBuzz wint met 99,9924%. Zo
+          komt mijn programma bij het vierde woord uit de lijst.
         </p>
       </section>
       <section id="model">
-        <p><a href="matrices.html">Bekijk beide volledige matrices naast elkaar →</a></p>
         <small>02 &nbsp; / &nbsp; Forward pass</small>
         <h2>Van tien bits naar vier scores</h2>
         <p>
           Probeer 15 en daarna 12. Wissel van trainingsronde om hetzelfde getal door een eerdere versie
-          van het netwerk te sturen. Alles hieronder rekent in je browser.
+          van het netwerk te sturen. Alles hieronder rekent in je browser. Voor het voorbeeld hierboven
+          kies je neuron 6 en uitgang FizzBuzz.
         </p>
+        <p><a href="matrices.html">Bekijk beide volledige matrices naast elkaar →</a></p>
         <div class="wide lab">
           <div class="controls">
             <label>Getal <input type="number" id="number" min="1" max="1023" value="15" /></label
@@ -214,10 +220,16 @@
       </section>
       <section id="leren">
         <small>03 &nbsp; / &nbsp; Training</small>
-        <h2>Hoe verandert één gewicht?</h2>
+        <h2>Hoe leert het netwerk van een fout?</h2>
         <p>
-          De spelregels gebruik ik om de antwoorden voor de training en de toets te maken. Het netwerk
-          zelf ontvangt per stap alleen de bits en het juiste label.
+          Ik houd 15 apart voor de test en train met de getallen 101 tot en met 1023. Neem 105. Dat is
+          ook deelbaar door 3 én 5. De juiste uitkomst is dus FizzBuzz. Aan het begin geeft het netwerk
+          die keuze maar 6,8% kans.
+        </p>
+        <p>
+          Voor elk trainingsvoorbeeld maak ik met deze Kotlin-code een <b>label</b>, het juiste
+          antwoord. De voorspelling zelf gebruikt alleen de bits. Pas als de vier kansen er zijn,
+          gebruik ik het label om de fout te meten.
         </p>
         <pre>
 val target = when {
@@ -228,32 +240,67 @@ val target = when {
 }</pre
         >
         <p>
-          De gewichten beginnen willekeurig, de biases op nul. Bij twee volledig lege gewichtsmatrices
-          en ReLU komen de verborgen neuronen hier niet op gang. Dan kunnen alleen de uitvoerbiases
-          leren hoe vaak de klassen voorkomen.
+          De gewichten beginnen willekeurig en de biases op nul. Hetzelfde voorbeeld gaat nu twee kanten
+          door het netwerk. Eerst bereken ik vooruit de kansen. Dan reken ik terug welke verandering van
+          de gewichten de fout kleiner kan maken.
+        </p>
+        <div class="cycle">
+          <div><b>1 · Voorspel</b>105 → tien bits → 64 neuronen → vier kansen</div>
+          <div><b>2 · Meet de fout</b>Hoeveel kans kreeg het juiste antwoord FizzBuzz?</div>
+          <div><b>3 · Reken terug</b>Uitvoerlaag → verborgen laag. Bepaal de helling per gewicht.</div>
+          <div><b>4 · Pas aan</b>Nieuw gewicht = oud gewicht − leersnelheid × helling</div>
+        </div>
+        <p>
+          De <b>loss</b> is hier −ln(kans op het juiste antwoord). Bij 6,8% is die ongeveer 2,69. Bij
+          100% zou de loss nul zijn. Het netwerk kan dus al vooruitgang boeken terwijl het nog steeds de
+          verkeerde klasse kiest.
+        </p>
+        <p>
+          <b>Backpropagation</b> berekent met de kettingregel hoe gevoelig die loss is voor elk gewicht.
+          Bij een positieve helling zou een kleine verhoging van het gewicht de loss vergroten. Daarom
+          zetten we een stap omlaag. Bij een negatieve helling gaan we omhoog. Die manier van bijsturen
+          heet <b>gradient descent</b>.
         </p>
         <div class="lab">
-          <small>Losse oefening &nbsp; / &nbsp; 105 → FizzBuzz</small>
-          <h3>Eén voorbeeld herhalen</h3>
+          <small>Proef · één trainingsvoorbeeld</small>
+          <h3>Wat verandert er na één stap?</h3>
           <p>
-            Deze oefening begint bij dezelfde startgewichten als ronde 0. Iedere klik past beide
-            matrices en de biases aan met hetzelfde voorbeeld en een vaste leersnelheid van 0,05. De
-            volledige training hieronder schudt juist alle voorbeelden.
+            Klik op ‘Leer van 105’. De gekleurde balken tonen de nieuwe kansen. De dunne streepjes
+            markeren de stand vóór de laatste stap. Onder de balken zie je twee gewichten vóór en na
+            elke stap. Kijk wanneer FizzBuzz het van Buzz overneemt.
           </p>
-          <div id="step"></div>
+          <div id="progress105" aria-live="polite"></div>
           <div class="controls">
             <button id="learn">Leer van 105 →</button><button id="reset">Opnieuw</button>
           </div>
+          <details>
+            <summary>Reken de volgende update van twee gewichten na</summary>
+            <div id="step"></div>
+          </details>
         </div>
+        <h3>Van één voorbeeld naar 923</h3>
         <p>
-          <b>Loss</b> drukt de fout uit als −ln(kans op het juiste label). Een kleine kans op FizzBuzz
-          wordt dus zwaar bestraft. <b>Backpropagation</b> rekent terug hoe gevoelig die loss is voor
-          elk gewicht. <b>Gradient descent</b> trekt een klein deel van die helling af van het gewicht.
+          Met steeds dezelfde 105 kan het netwerk leren om vaak FizzBuzz te zeggen. Daarom begin ik
+          opnieuw en wissel ik de voorbeelden af. Na 105 kan bijvoorbeeld 106 komen, waarvoor de juiste
+          klasse ‘Getal’ is.
         </p>
         <p>
           In de echte training laat ik per ronde alle 923 getallen precies één keer zien, steeds in een
           andere volgorde. Na ieder voorbeeld volgt een update. De leersnelheid is 0,05 / (1 + 0,005 ×
           ronde-index), geteld vanaf nul. Na 500 rondes zijn dat 461.500 updates.
+        </p>
+        <figure class="sample">
+          <small>De volledige training · seed 42</small>
+          <h3>Hoeveel voorspellingen kloppen?</h3>
+          <div id="epochs"></div>
+          <figcaption>
+            Groen · 923 trainingsgetallen &nbsp; / &nbsp; Oranje · 100 apart gehouden getallen
+          </figcaption>
+        </figure>
+        <p>
+          Elke balk komt uit een opgeslagen versie van hetzelfde netwerk. Ik heb achteraf de twee
+          groepen met iedere versie doorgerekend. Alleen de groene groep leverde updates aan de
+          gewichten. De laatste twee balken laten zien waarom dat onderscheid ertoe doet.
         </p>
         <p class="links">
           <a data-file="impl/TrainingDataService">TrainingDataService.kt ↗</a>
@@ -431,6 +478,78 @@ java -jar target/fizzbuzz.jar serve
           <a href="https://platform.claude.com/docs/en/build-with-claude/streaming"
             >Anthropic · streaming ↗</a
           >
+        </p>
+      </section>
+      <section id="invoer">
+        <small>06 &nbsp; / &nbsp; Van invoer naar vector</small>
+        <h2>Hoe werkt dat met tekst of een afbeelding?</h2>
+        <p>
+          Een <b>vector</b> is een geordende rij getallen. De betekenis van iedere plek hangt af van de
+          manier waarop je de invoer omzet. Bij FizzBuzz heb ik die betekenis zelf gekozen. Bij een
+          taalmodel worden de waarden van de tokenvectoren meestal geleerd.
+        </p>
+        <div class="compare">
+          <div>
+            <code>15<br />↓<br />0000001111</code>
+            <p>
+              <b>Een getal als bits.</b> Mijn programma leest de tekst ‘15’ als het getal vijftien. De
+              laatste vier posities staan voor 8, 4, 2 en 1. Dat geeft één vector van tien waarden. Hier
+              komt geen woordenboek aan te pas.
+            </p>
+          </div>
+          <div>
+            <code>.###.<br />#...#<br />#..##<br />#.#.#<br />##..#<br />#...#<br />.###.</code>
+            <p>
+              <b>Een tekening als pixels.</b> In mijn cijferherkenner wordt elk hekje een 1 en elke punt
+              een 0. De eerste rij wordt [0, 1, 1, 1, 0]. Alle zeven rijen achter elkaar vormen één
+              vector van 35 waarden. Het model kiest uit tien cijfers.
+            </p>
+          </div>
+          <div>
+            <code>tik → ID 0<br />↓<br />[1,0 &nbsp; 0,5]</code>
+            <p>
+              <b>Een token als sleutel.</b> In mijn eerste Tik-Tak-model krijgt ‘tik’ nummer 0. Dat
+              nummer wijst rij 0 van een tabel aan. In dit rekenvoorbeeld staan daar 1,0 en 0,5. Die rij
+              is de <b>embedding</b>. Bij training kunnen die twee waarden veranderen terwijl het ID
+              gelijk blijft.
+            </p>
+          </div>
+          <div>
+            <code>tik tik tak<br />↓<br />3 × 8 waarden</code>
+            <p>
+              <b>Een reeks tokens.</b> In mijn latere Tik-Tak-transformer krijgt elk token acht waarden.
+              Drie tokens vormen dus drie rijen van acht. Positie-informatie en attention maken het
+              mogelijk om eerdere tokens mee te wegen. Mijn model kijkt maximaal acht tokens terug.
+            </p>
+          </div>
+        </div>
+        <h3>Van een prompt naar het volgende token</h3>
+        <p>
+          Een tekst zoals ‘Hoe laat is het?’ gaat eerst door een <b>tokenizer</b>. Die kan woorden,
+          delen van woorden, spaties en leestekens in tokens verdelen. De precieze opdeling hangt van de
+          tokenizer af. Ieder token krijgt een ID. Net als bij Tik-Tak wijst dat ID naar een vector.
+        </p>
+        <div class="pathway">
+          <div><small>Tekst</small><strong>Prompt</strong>n tokens</div>
+          <div><small>Invoer</small><strong>n × d</strong>één rij per token</div>
+          <div><small>Context</small><strong>Attention</strong>posities combineren</div>
+          <div><small>Uitvoer</small><strong>+1 token</strong>en dan opnieuw</div>
+        </div>
+        <p>
+          De prompt mag in lengte variëren binnen het contextvenster. Het aantal rijen <b>n</b> varieert
+          mee en de breedte <b>d</b> blijft gelijk. De transformer verwerkt de rijen in hun context. Uit
+          de laatste positie berekent de uitvoerlaag een score voor elk mogelijk volgend token.
+        </p>
+        <p>
+          Daar herken je FizzBuzz weer in. Mijn model heeft vier scores en kiest de hoogste. Een
+          taalmodel kan duizenden tokens een score geven. De software kiest er één, bijvoorbeeld door
+          uit de kansen te trekken. Het gekozen token wordt onderdeel van de context voor de volgende
+          stap. De tokenizer kan de verzamelde ID’s weer als tekst weergeven.
+        </p>
+        <p>
+          Als ik dus 15 typ in Claude Code met mijn eigen model, zie ik dezelfde chatinterface als bij
+          een taalmodel. Onder die interface loopt een veel kortere route. Tien bits erin, vier scores
+          eruit en één keuze uit mijn lijst.
         </p>
       </section>
     </article>

@@ -465,3 +465,215 @@ footer {
 li {
   margin-bottom: 14px;
 }
+.pathway,
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin: 28px 0;
+}
+.pathway > div,
+.cycle > div {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 14px 10px;
+  position: relative;
+  font-size: 14px;
+}
+.pathway strong,
+.cycle b {
+  display: block;
+  font: 600 18px/1.6 var(--mono);
+  letter-spacing: -0.05em;
+}
+.pathway > div:not(:last-child)::after,
+.cycle > div:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 36%;
+  right: -21px;
+  color: var(--green);
+  font: 20px var(--mono);
+}
+.pathway > div:last-child,
+.cycle > div:last-child {
+  background: #ffeadc;
+}
+.sample {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 26px 0;
+  font-size: 16px;
+}
+.sample .math {
+  margin-top: 12px;
+}
+#sampleRow {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin: 16px 0;
+  font: 13px/1.7 var(--mono);
+  text-align: center;
+}
+#sampleRow div {
+  background: #edf1f0;
+  padding: 8px 0;
+  border-radius: 4px;
+}
+#sampleRow b,
+#sampleRow span {
+  display: block;
+}
+#sampleRow .included,
+.pathway > div:nth-child(3) {
+  background: #d2f3e7;
+  color: #005249;
+}
+.cycle {
+  grid-template-columns: 1fr 1fr;
+}
+.cycle > div {
+  font-size: 16px;
+  padding: 16px;
+}
+.cycle > div:nth-child(3) {
+  grid-area: 2/2;
+}
+.cycle > div:nth-child(2)::after {
+  content: "↓";
+  right: 50%;
+  top: auto;
+  bottom: -23px;
+}
+.cycle > div:nth-child(3)::after {
+  content: "←";
+  right: auto;
+  left: -20px;
+}
+.cycle > div:last-child::after {
+  content: "↑";
+  position: absolute;
+  top: -23px;
+  right: 50%;
+  font: 20px var(--mono);
+  color: var(--green);
+}
+.distribution,
+.pair,
+.history {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  font: 14px var(--mono);
+}
+.distribution {
+  grid-template-columns: 84px 1fr 70px;
+  text-align: right;
+  margin: 14px 0;
+}
+.distribution b {
+  text-align: left;
+}
+.track {
+  background: #edf1f0;
+  position: relative;
+}
+.track i {
+  display: block;
+  height: 16px;
+  background: var(--green);
+}
+.track span {
+  position: absolute;
+  height: 22px;
+  top: -3px;
+  border-left: 2px solid var(--ink);
+}
+.test i,
+.goal i {
+  background: var(--red);
+}
+.goal,
+.loss {
+  color: var(--red);
+  font-weight: bold;
+}
+.loss {
+  padding: 10px 0;
+  font-family: var(--mono);
+}
+.pair {
+  grid-template-columns: 95px 1fr;
+  margin: 18px 0;
+}
+.history {
+  grid-template-columns: 1fr 65px;
+  margin: 4px 0;
+  text-align: right;
+}
+@media (max-width: 730px) {
+  .pathway {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pathway > div:nth-child(3) {
+    grid-area: 2/2;
+  }
+  .pathway > div:nth-child(2)::after {
+    content: "↓";
+    right: 50%;
+    top: auto;
+    bottom: -23px;
+  }
+  .pathway > div:nth-child(3)::after {
+    content: "←";
+    right: auto;
+    left: -20px;
+  }
+  #sampleRow {
+    grid-template-columns: repeat(5, 1fr);
+    font-size: 12px;
+  }
+  .cycle > div {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .cycle b,
+  .pathway strong {
+    font-size: 16px;
+  }
+  .distribution,
+  .pair,
+  .history {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .distribution {
+    grid-template-columns: 65px 1fr 58px;
+  }
+  .pair {
+    grid-template-columns: 72px 1fr;
+  }
+  .sample {
+    padding: 12px;
+  }
+}
+.connections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 10px;
+}
+.connections div {
+  padding: 10px;
+  background: #eff5f1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.connections b {
+  display: block;
+  color: var(--green);
+  font: 600 14px/1.8 var(--mono);
+}
