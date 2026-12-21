@@ -3,9 +3,6 @@ main {
   margin: 38px auto 80px;
   font-size: 16px;
 }
-header {
-  width: min(1480px, 95%);
-}
 h1 {
   font-size: clamp(38px, 4.4vw, 70px);
   margin: 10px 0 28px;
