@@ -1,6 +1,6 @@
 package nl.robbertvdzon.fizzbuzz.messages
 
-/** Verwerk één tekstbericht en geef het antwoord als tekst terug. */
+/** Process one text message and return a plain text answer. */
 interface Messages {
     fun answer(text: String): String
 }

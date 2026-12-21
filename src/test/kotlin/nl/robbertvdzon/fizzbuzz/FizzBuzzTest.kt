@@ -5,7 +5,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import nl.robbertvdzon.fizzbuzz.api.MessagesApi
+import nl.robbertvdzon.fizzbuzz.api.impl.MessagesApi
 import nl.robbertvdzon.fizzbuzz.common.Label
 import nl.robbertvdzon.fizzbuzz.common.Prediction
 import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
@@ -33,10 +33,10 @@ class FizzBuzzTest {
         val lines = mutableListOf<String>()
         val messages = FizzBuzzMessages(encoder, model) { lines.add(it) }
         assertEquals("FizzBuzz", messages.answer("45"))
-        assertEquals("Invoer: 45 | Antwoord: FizzBuzz | Modelkans: 80,0000%", lines.single())
-        messages.answer("geen getal")
+        assertEquals("Input: 45 | Answer: FizzBuzz | Model probability: 80.0000%", lines.single())
+        messages.answer("not a number")
         assertEquals(2, lines.size)
-        assertTrue(lines.last().endsWith("Modelkans: n.v.t."))
+        assertTrue(lines.last().endsWith("Model probability: N/A"))
         assertEquals(1, calls)
     }
 
@@ -45,7 +45,7 @@ class FizzBuzzTest {
         assertEquals(1023, data.examples(1..1023).map { it.input.toList() }.distinct().size)
         assertThrows(IllegalArgumentException::class.java) { encoder.encode(1024) }
         assertThrows(IllegalArgumentException::class.java) { encoder.encode(0) }
-        assertEquals(listOf(Label.Getal, Label.Fizz, Label.Buzz, Label.FizzBuzz),
+        assertEquals(listOf(Label.Number, Label.Fizz, Label.Buzz, Label.FizzBuzz),
             listOf(1,3,5,15).map { data.examples(it..it).single().target })
     }
 
@@ -86,7 +86,7 @@ class FizzBuzzTest {
 
     @Test fun localMessagesProtocol() {
         val server = MessagesApi(object : Messages {
-            override fun answer(text: String) = "invoer=$text"
+            override fun answer(text: String) = "input=$text"
         }).start(0)
         try {
             val client = HttpClient.newHttpClient()
@@ -100,10 +100,10 @@ class FizzBuzzTest {
               {"role":"user","content":[{"type":"text","text":"<system-reminder>42</system-reminder>15"}]}]}"""
             val answer = post(body)
             assertEquals(200, answer.statusCode())
-            assertEquals("invoer=15", ObjectMapper().readTree(answer.body())["content"][0]["text"].asText())
+            assertEquals("input=15", ObjectMapper().readTree(answer.body())["content"][0]["text"].asText())
             val events = post(body.replace("false","true")).body()
             assertTrue(events.contains("event: message_stop"))
-            assertTrue(events.contains("invoer=15"))
+            assertTrue(events.contains("input=15"))
             assertEquals(400, post("bad").statusCode())
             assertEquals(404, post(body.replace("fizzbuzz","other")).statusCode())
         } finally {

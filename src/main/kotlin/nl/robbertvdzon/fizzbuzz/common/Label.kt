@@ -1,4 +1,4 @@
 package nl.robbertvdzon.fizzbuzz.common
 
-/** De volgorde bepaalt welke uitgang bij welke klasse hoort. Getal betekent dat we de invoer teruggeven. */
-enum class Label { Getal, Fizz, Buzz, FizzBuzz }
+/** The enum order matches the output layer. [Number] means the answer is the original input. */
+enum class Label { Number, Fizz, Buzz, FizzBuzz }

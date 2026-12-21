@@ -8,17 +8,17 @@ import nl.robbertvdzon.fizzbuzz.common.Weights
 import nl.robbertvdzon.fizzbuzz.model.TrainableModel
 
 /**
- * Een neuraal netwerk met één verborgen laag. Bij de standaardinstellingen gaan
- * tien bits via 64 neuronen naar vier scores. De spelregels komen hier nergens voor.
+ * A neural network with one hidden layer. By default, ten input bits feed 64 neurons
+ * that produce four class scores. The network never sees the FizzBuzz rules.
  *
- * Elke rij bevat de inkomende gewichten van één neuron of uitgang.
- * w1[h][i] verbindt bit i met neuron h. w2[k][h] verbindt neuron h met klasse k.
- * De bijbehorende bias wordt ook opgeteld als alle invoerwaarden nul zijn.
+ * Each row holds the incoming weights of one neuron or output.
+ * `w1[h][i]` connects bit i to neuron h. `w2[k][h]` connects neuron h to class k.
+ * The bias contributes even when every input is zero.
  */
 class ModelService(private val width: Int, seed: Int, hidden: Int = 64) : TrainableModel {
     private val random = Random(seed)
 
-    // Hoe meer invoerwaarden we optellen, hoe kleiner we de beginwaarden kiezen.
+    // Use smaller initial weights when a neuron has more inputs.
     private fun weights(rows: Int, cols: Int) = Array(rows) {
         DoubleArray(cols) { random.nextDouble(-1.0, 1.0) * sqrt(6.0 / cols) }
     }
@@ -27,29 +27,29 @@ class ModelService(private val width: Int, seed: Int, hidden: Int = 64) : Traina
     private val w2 = weights(Label.entries.size, hidden)
     private val b2 = DoubleArray(w2.size)
 
-    /** Kopieer ook de rijen, zodat verder trainen deze momentopname intact laat. */
+    /** Copy each row so later updates cannot change this snapshot. */
     fun snapshot() = Weights(
         w1.map { it.copyOf() }.toTypedArray(), b1.copyOf(),
         w2.map { it.copyOf() }.toTypedArray(), b2.copyOf()
     )
 
-    /** Vermenigvuldig bij elkaar horende waarden en tel de producten op. */
+    /** Multiply corresponding values and add the products. */
     private fun dot(row: DoubleArray, x: DoubleArray): Double {
         var sum = 0.0
         for (i in row.indices) sum += row[i] * x[i]
         return sum
     }
 
-    /** ReLU laat de positieve sommen door en vervangt negatieve sommen door nul. */
+    /** ReLU passes positive sums through and replaces negative sums with zero. */
     private fun activate(x: DoubleArray): DoubleArray {
         require(x.size == width)
         return DoubleArray(w1.size) { h -> max(0.0, dot(w1[h], x) + b1[h]) }
     }
 
-    private fun softmax(a: DoubleArray): DoubleArray {
-        val scores = DoubleArray(w2.size) { k -> dot(w2[k], a) + b2[k] }
-        // Dezelfde score van alle scores aftrekken houdt de exponenten klein.
-        // De verhoudingen tussen de kansen blijven daarbij gelijk.
+    private fun softmax(activations: DoubleArray): DoubleArray {
+        val scores = DoubleArray(w2.size) { k -> dot(w2[k], activations) + b2[k] }
+        // Subtract the highest score before taking exponentials to avoid overflow.
+        // This shifts all scores equally and preserves the softmax probabilities.
         val highest = scores.max()
         val expScores = scores.map { exp(it - highest) }
         val total = expScores.sum()
@@ -63,25 +63,25 @@ class ModelService(private val width: Int, seed: Int, hidden: Int = 64) : Traina
     }
 
     override fun learn(input: DoubleArray, target: Label, rate: Double) {
-        val a = activate(input)
-        // Voor softmax met cross-entropy is de helling per score gelijk aan kans − doel.
-        // Alleen de juiste klasse heeft doel 1. De andere drie hebben doel 0.
-        val error = softmax(a)
+        val activations = activate(input)
+        // For softmax with cross-entropy, the loss gradient with respect to each score is probability minus target.
+        // Only the correct class has target 1. All other targets are zero.
+        val error = softmax(activations)
         error[target.ordinal] -= 1.0
 
-        // Gebruik de oude uitvoergewichten om de fout terug te rekenen.
-        for (h in a.indices) {
-            // Voor een inactief neuron nemen we de helling van ReLU als nul.
-            if (a[h] <= 0.0) continue
+        // Backpropagate through the original output weights before updating them.
+        for (h in activations.indices) {
+            // Use a zero ReLU derivative for inactive neurons.
+            if (activations[h] <= 0.0) continue
             var slope = 0.0
             for (k in error.indices) slope += w2[k][h] * error[k]
             for (i in input.indices) w1[h][i] -= rate * slope * input[i]
             b1[h] -= rate * slope
         }
-        // Nu mag W₂ veranderen. Een neuron met activatie nul draagt niets bij
-        // aan dit gewicht, maar de bias van de uitgang kan wel veranderen.
+        // Update the output weights using the activations from the forward pass.
+        // A zero activation leaves its weight unchanged, but the output bias can still change.
         for (k in error.indices) {
-            for (h in a.indices) w2[k][h] -= rate * error[k] * a[h]
+            for (h in activations.indices) w2[k][h] -= rate * error[k] * activations[h]
             b2[k] -= rate * error[k]
         }
     }

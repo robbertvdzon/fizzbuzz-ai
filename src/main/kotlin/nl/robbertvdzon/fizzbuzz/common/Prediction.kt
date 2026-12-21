@@ -1,7 +1,7 @@
 package nl.robbertvdzon.fizzbuzz.common
 
-/** Eén voorspelling. De kansen staan in dezelfde volgorde als de klassen in [Label]. */
+/** One prediction with probabilities in [Label] order. */
 data class Prediction(val label: Label, val probabilities: DoubleArray) {
-    /** De kans die het netwerk aan het gekozen antwoord geeft. */
+    /** The probability assigned to the selected class. */
     val probability: Double get() = probabilities[label.ordinal]
 }

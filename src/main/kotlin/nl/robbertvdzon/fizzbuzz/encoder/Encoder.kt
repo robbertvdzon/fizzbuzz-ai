@@ -1,6 +1,6 @@
 package nl.robbertvdzon.fizzbuzz.encoder
 
-/** Zet een getal om in precies [width] invoerwaarden voor het netwerk. */
+/** Convert a number into exactly [width] input values. */
 interface Encoder {
     val width: Int
     fun encode(number: Int): DoubleArray

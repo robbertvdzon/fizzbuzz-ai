@@ -64,14 +64,14 @@ java -jar target/fizzbuzz.jar serve</code></pre>
             Daarna blijven de geleerde gewichten in het geheugen. Alle verzoeken gebruiken hetzelfde
             getrainde netwerk zolang de server draait.</p>
           <p>Elke 100 rondes zie je de voortgang. Wacht op de laatste regel en laat deze terminal open.</p>
-          <pre><code>Training gestart · 923 voorbeelden · 500 rondes
-Training · ronde 100 van 500
-Training · ronde 200 van 500
-Training · ronde 300 van 500
-Training · ronde 400 van 500
-Training · ronde 500 van 500
-Training voltooid. De server start nu.
-Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
+          <pre><code>Training started · 923 examples · 500 epochs
+Training · epoch 100 of 500
+Training · epoch 200 of 500
+Training · epoch 300 of 500
+Training · epoch 400 of 500
+Training · epoch 500 of 500
+Training complete. Starting the server.
+Server ready at http://127.0.0.1:18185/v1/messages</code></pre>
           <h2>Terminal 2 · De koppeling testen</h2>
           <h3>Probeer het HTTP-verzoek zonder Claude Code</h3>
           <p>Open een tweede terminal in de projectmap. Met dit verzoek kun je eerst controleren
@@ -121,8 +121,8 @@ Server klaar voor verzoeken op http://127.0.0.1:18185/v1/messages</code></pre>
           <p>Dat kun je in de eerste terminal controleren. De server toont per voorspelling
             het invoergetal, het antwoord dat Claude Code ontvangt en de kans die het netwerk
             aan de gekozen uitkomst geeft.</p>
-          <pre><code>Invoer: 45 | Antwoord: FizzBuzz | Modelkans: 99,9999%
-Invoer: 9 | Antwoord: Fizz | Modelkans: 88,1565%</code></pre>
+          <pre><code>Input: 45 | Answer: FizzBuzz | Model probability: 99.9999%
+Input: 9 | Answer: Fizz | Model probability: 88.1565%</code></pre>
           <p>De modelkans hoort bij dit ene antwoord. Hoe vaak het model gelijk heeft,
             meet je apart met de testset.</p>
         </section>

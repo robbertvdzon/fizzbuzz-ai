@@ -1,41 +1,41 @@
 Seed 42
 101..1023  correct 923/923
 1..100  correct 94/100
-Getal  51/53
+Number  51/53
 Fizz  25/27
 Buzz  12/14
 FizzBuzz  6/6
-12  verwacht Fizz  voorspeld Getal
-16  verwacht Getal  voorspeld Fizz
-24  verwacht Fizz  voorspeld Getal
-25  verwacht Buzz  voorspeld Getal
-50  verwacht Buzz  voorspeld Getal
-79  verwacht Getal  voorspeld Fizz
+12  expected Fizz  predicted Number
+16  expected Number  predicted Fizz
+24  expected Fizz  predicted Number
+25  expected Buzz  predicted Number
+50  expected Buzz  predicted Number
+79  expected Number  predicted Fizz
 Seed 43
 101..1023  correct 923/923
 1..100  correct 94/100
-Getal  52/53
+Number  52/53
 Fizz  23/27
 Buzz  13/14
 FizzBuzz  6/6
-21  verwacht Fizz  voorspeld Buzz
-23  verwacht Getal  voorspeld Buzz
-84  verwacht Fizz  voorspeld Getal
-87  verwacht Fizz  voorspeld Buzz
-93  verwacht Fizz  voorspeld Getal
-100  verwacht Buzz  voorspeld Getal
+21  expected Fizz  predicted Buzz
+23  expected Number  predicted Buzz
+84  expected Fizz  predicted Number
+87  expected Fizz  predicted Buzz
+93  expected Fizz  predicted Number
+100  expected Buzz  predicted Number
 Seed 44
 101..1023  correct 923/923
 1..100  correct 92/100
-Getal  52/53
+Number  52/53
 Fizz  22/27
 Buzz  13/14
 FizzBuzz  5/6
-15  verwacht FizzBuzz  voorspeld Getal
-21  verwacht Fizz  voorspeld Getal
-42  verwacht Fizz  voorspeld Getal
-65  verwacht Buzz  voorspeld FizzBuzz
-69  verwacht Fizz  voorspeld Getal
-83  verwacht Getal  voorspeld Fizz
-84  verwacht Fizz  voorspeld Getal
-93  verwacht Fizz  voorspeld Getal
+15  expected FizzBuzz  predicted Number
+21  expected Fizz  predicted Number
+42  expected Fizz  predicted Number
+65  expected Buzz  predicted FizzBuzz
+69  expected Fizz  predicted Number
+83  expected Number  predicted Fizz
+84  expected Fizz  predicted Number
+93  expected Fizz  predicted Number

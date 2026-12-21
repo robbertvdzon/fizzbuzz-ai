@@ -3,14 +3,14 @@ package nl.robbertvdzon.fizzbuzz.model
 import nl.robbertvdzon.fizzbuzz.common.Label
 import nl.robbertvdzon.fizzbuzz.common.Prediction
 
-/** Alleen voorspellen. De aanroeper geeft de bits mee, zonder het juiste antwoord. */
+/** Predict from input bits alone, without access to the correct answer. */
 interface Model {
-    /** Bereken alle klassekansen en kies de klasse met de hoogste kans. */
+    /** Compute all class probabilities and select the most likely class. */
     fun predict(input: DoubleArray): Prediction
 }
 
-/** De trainer gebruikt dit uitgebreidere contract om ook gewichten te kunnen aanpassen. */
+/** The trainer also needs to change the weights while learning from labeled examples. */
 interface TrainableModel : Model {
-    /** Voer één update uit met het juiste antwoord [target] en leersnelheid [rate]. */
+    /** Update the network once using the correct class [target] and learning rate [rate]. */
     fun learn(input: DoubleArray, target: Label, rate: Double)
 }

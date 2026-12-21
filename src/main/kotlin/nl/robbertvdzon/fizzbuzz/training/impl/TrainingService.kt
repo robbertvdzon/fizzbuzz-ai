@@ -5,19 +5,24 @@ import nl.robbertvdzon.fizzbuzz.common.Example
 import nl.robbertvdzon.fizzbuzz.model.TrainableModel
 import nl.robbertvdzon.fizzbuzz.training.Training
 
-/** De seed bepaalt de volgorde van de voorbeelden. Na elke ronde ontvangt [afterEpoch] het rondenummer vanaf 1. */
+/** The seed controls shuffling. After each epoch, [afterEpoch] receives its one-based number. */
 class TrainingService(
     private val seed: Int,
     private val afterEpoch: (Int) -> Unit = {}
 ) : Training {
     override fun fit(model: TrainableModel, examples: List<Example>, epochs: Int) {
-        val shuffled = examples.toMutableList()
+        // Shuffle a copy so the caller can still report results in the original order.
+        val trainingOrder = examples.toMutableList()
         val random = Random(seed)
         repeat(epochs) { epoch ->
-            shuffled.shuffle(random)
-            // Binnen één ronde is de leersnelheid vast. Elke volgende ronde wordt de stap kleiner.
-            val rate = 0.05 / (1 + epoch * 0.005)
-            for (e in shuffled) model.learn(e.input, e.target, rate)
+            trainingOrder.shuffle(random)
+            // Keep the learning rate fixed within each epoch and reduce it for the next one.
+            val learningRate = 0.05 / (1 + epoch * 0.005)
+            // Each example triggers its own update, even if the top prediction was correct.
+            for (example in trainingOrder) {
+                model.learn(example.input, example.target, learningRate)
+            }
+            // Report completed epochs only, after the last update of this pass.
             afterEpoch(epoch + 1)
         }
     }

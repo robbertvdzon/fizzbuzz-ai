@@ -36,10 +36,10 @@
           </p>
           <pre>
 val target = when {
-    n % 15 == 0 -> Label.FizzBuzz
-    n % 3 == 0  -> Label.Fizz
-    n % 5 == 0  -> Label.Buzz
-    else        -> Label.Getal
+    number % 15 == 0 -> Label.FizzBuzz
+    number % 3 == 0  -> Label.Fizz
+    number % 5 == 0  -> Label.Buzz
+    else             -> Label.Number
 }</pre
           >
           <p>
@@ -113,7 +113,7 @@ val target = when {
           <p>
             Met steeds dezelfde 105 kan het netwerk leren om vaak FizzBuzz te zeggen. Daarom begin ik
             opnieuw en wissel ik de voorbeelden af. Na 105 kan bijvoorbeeld 106 komen, waarvoor de
-            juiste klasse ‘Getal’ is.
+            juiste klasse ‘Getal’ (<code>Label.Number</code>) is.
           </p>
           <p>
             In de echte training laat ik per ronde alle 923 getallen precies één keer zien, steeds in

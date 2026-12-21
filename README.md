@@ -25,9 +25,9 @@ java -jar target/fizzbuzz.jar predict 45 9 105
 java -jar target/fizzbuzz.jar serve
 ```
 
-Elke aanroep van de JAR traint het model opnieuw. Bij `serve` gebeurt dat één keer bij het starten, vóór het eerste verzoek. De demo gebruikt seed 42. De vier kansen staan in de volgorde Getal, Fizz, Buzz, FizzBuzz. Getal geeft het oorspronkelijke getal terug.
+Elke aanroep van de JAR traint het model opnieuw. Bij `serve` gebeurt dat één keer bij het starten, vóór het eerste verzoek. De demo gebruikt seed 42. De vier kansen staan in de volgorde `Number`, `Fizz`, `Buzz`, `FizzBuzz`. De klasse `Number` (Getal) geeft het oorspronkelijke getal terug.
 
-Je ziet de voortgang elke 100 rondes. Wacht op `Server klaar voor verzoeken`. Laat de server draaien en open een tweede terminal in dezelfde map met Claude Code geïnstalleerd.
+Je ziet de voortgang elke 100 rondes. Wacht op `Server ready at`. Laat de server draaien en open een tweede terminal in dezelfde map met Claude Code geïnstalleerd.
 
 ```sh
 ./claude-demo.sh
@@ -57,7 +57,7 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 | [Report](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/Report.kt) | [ReportService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/impl/ReportService.kt) | Voorspellingen vergelijken met de labels |
 | [Messages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/Messages.kt) | [FizzBuzzMessages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) | Tekst omzetten en de gekozen klasse teruggeven |
 
-[MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) verzorgt HTTP, JSON en server-sent events. [SiteExport.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/export/SiteExport.kt) schrijft met `exportSnapshots` de gewichten voor de interactieve webpagina’s naar `docs/weights.js`.
+[MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/MessagesApi.kt) verzorgt HTTP, JSON en server-sent events. [SiteExport.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/tools/SiteExport.kt) schrijft met `exportSnapshots` de gewichten voor de interactieve webpagina’s naar `docs/weights.js`.
 
 ### Volg 45 door de broncode
 
@@ -65,7 +65,7 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 2. [BinaryEncoder.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/encoder/impl/BinaryEncoder.kt) zet 45 om in `0000101101`. Alleen de posities voor 32, 8, 4 en 1 leveren een bijdrage.
 3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) voert de voorspelling uit. In `activate` combineert elk van de 64 neuronen zijn rij van W₁ met de invoer. Het telt zijn bias erbij op en vervangt een negatieve uitkomst door nul. In `softmax` combineert het model de 64 activaties met de vier rijen van W₂ en de vier uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
 4. De interface [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) beschrijft wat `predict` teruggeeft. In `ModelService.predict` kiest het netwerk de klasse met de hoogste kans. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
-5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse Getal stuurt de adapter het oorspronkelijke getal terug.
+5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/impl/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse `Number` stuurt de adapter het oorspronkelijke getal terug.
 
 ### Waar veranderen de gewichten?
 
@@ -74,6 +74,8 @@ Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier kome
 `Main.kt` geeft de voorbeelden voor 101 t/m 1023 aan de trainer. De voorbeelden voor 1 t/m 100 gaan alleen naar de evaluatie.
 
 [TrainingService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/TrainingService.kt) schudt de voorbeelden en roept voor elk voorbeeld één keer `learn` aan. Een ronde bevat 923 updates.
+
+Wat doet `trainer.fit(model, trainingSet, 500)`? De trainer doorloopt de 923 voorbeelden 500 keer, telkens in een andere volgorde. Bij 105 krijgt `model.learn` de bits `0001101001`, het doel `FizzBuzz` en de leersnelheid. Het model berekent vier kansen en past de gewichten en biases aan. Het volgende voorbeeld gebruikt die bijgewerkte waarden. Na 461.500 updates kun je op hetzelfde model `predict` aanroepen. Daarom geeft `fit` geen nieuw model terug.
 
 In `ModelService.learn` is de fout per uitgang de voorspelde kans min de doelwaarde. Die doelwaarde is 1 voor de juiste klasse en 0 voor de andere drie. De methode gebruikt de oude W₂ om de fout terug te rekenen naar de verborgen laag. Daarna past hij ook W₂ aan. De biases krijgen hun eigen update. Zo verandert het gedrag bij de volgende voorspelling.
 

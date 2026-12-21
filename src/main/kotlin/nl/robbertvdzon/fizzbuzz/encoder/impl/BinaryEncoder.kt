@@ -2,7 +2,7 @@ package nl.robbertvdzon.fizzbuzz.encoder.impl
 
 import nl.robbertvdzon.fizzbuzz.encoder.Encoder
 
-/** Het zwaarste bit staat vooraan. Met tien bits wordt 45 dus 0000101101. */
+/** Encode the most significant bit first. For example, 45 becomes 0000101101 in ten bits. */
 class BinaryEncoder(override val width: Int) : Encoder {
     init { require(width in 1..30) }
 

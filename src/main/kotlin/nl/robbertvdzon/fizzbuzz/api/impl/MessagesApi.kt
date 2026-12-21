@@ -1,4 +1,4 @@
-package nl.robbertvdzon.fizzbuzz.api
+package nl.robbertvdzon.fizzbuzz.api.impl
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -8,7 +8,7 @@ import java.net.InetSocketAddress
 import java.util.UUID
 import nl.robbertvdzon.fizzbuzz.messages.Messages
 
-// Kleine lokale subset van de Anthropic Messages API. Geen tools of gespreksgeheugen.
+// Local subset of the Anthropic Messages API. Each request is independent and uses no tools.
 class MessagesApi(private val messages: Messages) {
     private val json = ObjectMapper()
     private val reminder = Regex("(?s)<system-reminder>.*?</system-reminder>")
@@ -23,14 +23,14 @@ class MessagesApi(private val messages: Messages) {
     }
 
     private fun handle(http: HttpExchange) {
-        if (http.requestMethod != "POST") return fail(http, 405, "POST vereist")
-        if (http.requestURI.path != "/v1/messages") return fail(http, 404, "Onbekende route")
+        if (http.requestMethod != "POST") return fail(http, 405, "POST required")
+        if (http.requestURI.path != "/v1/messages") return fail(http, 404, "Unknown route")
         val bytes = http.requestBody.readNBytes(1_048_577)
-        if (bytes.size > 1_048_576) return fail(http, 413, "Bericht te groot")
+        if (bytes.size > 1_048_576) return fail(http, 413, "Request too large")
         val body = runCatching { json.readTree(bytes) }.getOrNull()
-            ?: return fail(http, 400, "Geen JSON")
-        if (body.path("model").asText() != "fizzbuzz") return fail(http, 404, "Kies fizzbuzz")
-        val text = lastText(body) ?: return fail(http, 400, "Gebruikerstekst ontbreekt")
+            ?: return fail(http, 400, "Invalid JSON")
+        if (body.path("model").asText() != "fizzbuzz") return fail(http, 404, "Select the fizzbuzz model")
+        val text = lastText(body) ?: return fail(http, 400, "Missing user text")
         val answer = messages.answer(text)
         val stream = body.path("stream").asBoolean()
         val message = mapOf(
@@ -38,7 +38,7 @@ class MessagesApi(private val messages: Messages) {
             "model" to "fizzbuzz", "role" to "assistant",
             "content" to if (stream) emptyList() else listOf(block(answer)),
             "stop_reason" to if (stream) null else "end_turn", "stop_sequence" to null,
-            // De demo telt één invoergetal en één antwoord als protocol-eenheden.
+            // Count one input number and one answer as placeholder token counts for the API.
             "usage" to mapOf("input_tokens" to 1, "output_tokens" to if (stream) 0 else 1)
         )
         if (stream) sendEvents(http, message, answer) else sendJson(http, 200, message)

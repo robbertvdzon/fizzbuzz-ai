@@ -2,59 +2,83 @@ package nl.robbertvdzon.fizzbuzz
 
 import java.net.BindException
 import kotlin.system.exitProcess
-import nl.robbertvdzon.fizzbuzz.api.MessagesApi
+import nl.robbertvdzon.fizzbuzz.api.impl.MessagesApi
+import nl.robbertvdzon.fizzbuzz.common.Example
 import nl.robbertvdzon.fizzbuzz.encoder.Encoder
 import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
-import nl.robbertvdzon.fizzbuzz.export.exportSnapshots
 import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
+import nl.robbertvdzon.fizzbuzz.model.Model
 import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
-import nl.robbertvdzon.fizzbuzz.report.Report
 import nl.robbertvdzon.fizzbuzz.report.impl.ReportService
+import nl.robbertvdzon.fizzbuzz.tools.exportSnapshots
 import nl.robbertvdzon.fizzbuzz.training.FizzBuzzExamples
-import nl.robbertvdzon.fizzbuzz.training.Training
 import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
 
+private const val INPUT_BITS = 10
+private const val DEFAULT_SEED = 42
+private const val EPOCHS = 500
+private const val SERVER_PORT = 18185
+
 fun main(args: Array<String>) {
-    val encoder: Encoder = BinaryEncoder(10)
-    val data = FizzBuzzExamples(encoder)
-    // Alleen deze 923 voorbeelden mogen de gewichten veranderen. 1..100 blijft apart voor de test.
-    val train = data.examples(101..1023)
-    val report: Report = ReportService()
-    val command = args.firstOrNull() ?: "experiment"
-    if (command == "export") return exportSnapshots(encoder.width, train)
-    require(command in setOf("predict", "serve", "experiment")) { "Gebruik experiment, predict, serve of export" }
-    val seeds = if (command == "experiment") listOf(42, 43, 44) else listOf(42)
-    for (seed in seeds) {
-        val model = ModelService(encoder.width, seed)
-        val epochs = 500
-        val serving = command == "serve"
-        if (serving) println("Training gestart · ${train.size} voorbeelden · $epochs rondes")
-        val trainer: Training = TrainingService(seed) { round ->
-            if (serving && round % 100 == 0) println("Training · ronde $round van $epochs")
-        }
-        trainer.fit(model, train, epochs)
-        when (command) {
-            "serve" -> {
-                println("Training voltooid. De server start nu.")
-                val port = 18185
-                try {
-                    MessagesApi(FizzBuzzMessages(encoder, model)).start(port)
-                } catch (e: BindException) {
-                    System.err.println("Server niet gestart. Controleer of poort $port al in gebruik is. (${e.message})")
-                    exitProcess(1)
-                }
-                println("Server klaar voor verzoeken op http://127.0.0.1:$port/v1/messages")
-            }
-            "experiment" -> {
-                println("Seed $seed")
-                report.evaluate(model, train)
-                report.evaluate(model, data.examples(1..100), details = true)
-            }
-            "predict" -> for (arg in args.drop(1)) {
-                val x = encoder.encode(arg.toInt())
-                val prediction = model.predict(x)
-                println("$arg  ${prediction.label}  ${prediction.probabilities.contentToString()}")
-            }
-        }
+    val encoder = BinaryEncoder(INPUT_BITS)
+    val dataset = FizzBuzzExamples(encoder)
+
+    // Keep 1..100 out of every training run so we can test on unseen numbers.
+    val trainingSet = dataset.examples(101..1023)
+    when (args.firstOrNull() ?: "experiment") {
+        "experiment" -> runExperiment(trainingSet, dataset.examples(1..100))
+        "predict" -> printPredictions(encoder, trainModel(trainingSet), args.drop(1))
+        "serve" -> startServer(encoder, trainingSet)
+        "export" -> exportSnapshots(encoder.width, trainingSet)
+        else -> throw IllegalArgumentException("Use experiment, predict, serve or export")
     }
+}
+
+/** Train a fresh network. The seed controls both the initial weights and the order of examples. */
+private fun trainModel(
+    trainingSet: List<Example>,
+    seed: Int = DEFAULT_SEED,
+    afterEpoch: (Int) -> Unit = {}
+): Model {
+    val model = ModelService(INPUT_BITS, seed)
+    val trainer = TrainingService(seed, afterEpoch)
+    // fit updates this instance in place. Return it with its learned weights.
+    trainer.fit(model, trainingSet, EPOCHS)
+    return model
+}
+
+/** Compare three starting points on the same split. Only the test report lists individual mistakes. */
+private fun runExperiment(trainingSet: List<Example>, testSet: List<Example>) {
+    val report = ReportService()
+    for (seed in listOf(DEFAULT_SEED, 43, 44)) {
+        val model = trainModel(trainingSet, seed)
+        println("Seed $seed")
+        report.evaluate(model, trainingSet)
+        report.evaluate(model, testSet, details = true)
+    }
+}
+
+private fun printPredictions(encoder: Encoder, model: Model, numbers: List<String>) {
+    for (number in numbers) {
+        val input = encoder.encode(number.toInt())
+        val prediction = model.predict(input)
+        println("$number  ${prediction.label}  ${prediction.probabilities.contentToString()}")
+    }
+}
+
+/** Train once before opening the port. Every request uses the same model until the server stops. */
+private fun startServer(encoder: Encoder, trainingSet: List<Example>) {
+    println("Training started · ${trainingSet.size} examples · $EPOCHS epochs")
+    val model = trainModel(trainingSet) { epoch ->
+        if (epoch % 100 == 0) println("Training · epoch $epoch of $EPOCHS")
+    }
+    println("Training complete. Starting the server.")
+    val messages = FizzBuzzMessages(encoder, model)
+    try {
+        MessagesApi(messages).start(SERVER_PORT)
+    } catch (error: BindException) {
+        System.err.println("Could not start the server. Check whether port $SERVER_PORT is in use. (${error.message})")
+        exitProcess(1)
+    }
+    println("Server ready at http://127.0.0.1:$SERVER_PORT/v1/messages")
 }

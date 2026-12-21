@@ -1,6 +1,6 @@
 package nl.robbertvdzon.fizzbuzz.common
 
-/** Momentopname van de twee gewichtsmatrices en hun biases voor de berekeningen op de website. */
+/** A snapshot of both weight matrices and their biases for the interactive website. */
 data class Weights(
     val w1: Array<DoubleArray>,
     val b1: DoubleArray,
