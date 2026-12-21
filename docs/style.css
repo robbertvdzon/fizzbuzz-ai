@@ -769,8 +769,14 @@ article p {
   white-space: normal;
   font-family: system-ui, sans-serif;
 }
-#init {
-  max-width: 100%;
+#addExample {
+  flex-wrap: wrap;
+}
+#testNumber {
+  width: 6em;
+}
+#notice {
+  color: var(--green);
 }
 .ledger tbody tr:hover {
   outline: 1px solid var(--green);
@@ -905,3 +911,4 @@ article p {
     top: -27px;
   }
 }
+#addExample[hidden] { display: none; }

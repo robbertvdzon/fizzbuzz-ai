@@ -22,23 +22,17 @@
           <small>Proef in de browser</small>
           <h1>Zie hoe het netwerk leert</h1>
           <p>
-            Vóór de training heeft het netwerk nog geen voorbeelden gezien. Kies hieronder hoe de
-            gewichten en biases beginnen. Als je wisselt, begint de training opnieuw.
+            Het netwerk begint met willekeurige gewichten en alle biases op nul. Het heeft nog
+            geen voorbeelden gezien. Een goed antwoord in deze eerste tabel is dus toeval.
           </p>
-          <label for="init"><b>Beginstand</b></label>
-          <select id="init" autocomplete="off">
-            <option value="random">Willekeurige gewichten</option>
-            <option value="fixed">Alles op 0,01</option>
-          </select>
-          <p id="initNote"></p>
           <p>
-            Begin met <b>+1 voorbeeld</b> om één update te bekijken. Met <b>Start training</b> zie je
+            Begin met <b>+1 update</b> om één update te bekijken. Met <b>Start training</b> zie je
             hoe de voorspellingen na elke ronde veranderen. Het netwerk oefent met de getallen 101 t/m
-            1023. De vier getallen hieronder blijven buiten de training.
+            1023. De testgetallen 1 t/m 100 blijven buiten de training.
           </p>
           <div class="playback" id="bediening">
             <div class="controls">
-              <button id="run">Start training</button><button id="single">+1 voorbeeld</button>
+              <button id="run">Start training</button><button id="single">+1 update</button>
               <button id="epoch">+1 ronde</button><button id="clear">Opnieuw</button>
             </div>
             <div id="round"></div>
@@ -49,12 +43,12 @@
               aria-label="Voltooide trainingsrondes"
             ></progress>
           </div>
-          <h3 id="stage">Vóór de training · willekeurige gewichten</h3>
+          <h3 id="stage">Hoe doet het model het met willekeurige gewichten?</h3>
           <p>
             Bij een goed antwoord zie je hoeveel kans het model aan dat antwoord gaf.
             Een hoog percentage is geen garantie dat het model een volgend getal goed voorspelt.
           </p>
-          <div class="ledger" tabindex="0" role="region" aria-label="Vier vaste testgevallen">
+          <div class="ledger" tabindex="0" role="region" aria-label="Voorspellingen voor de testgetallen">
             <table class="cases">
               <thead>
                 <tr>
@@ -69,6 +63,12 @@
             </table>
           </div>
           <p id="feedback"></p>
+          <form id="addExample" class="controls">
+            <label for="testNumber">Testgetal (1 t/m 100)</label>
+            <input id="testNumber" type="number" min="1" max="100" step="1" required value="1" />
+            <button type="submit">Voorbeeld toevoegen</button>
+          </form>
+          <div id="notice" role="status"></div>
           <h2>Wat verandert er in de twee matrices?</h2>
           <p>
             De tabellen tonen alle 896 gewichten en 68 biases. Je ziet de actuele waarden op zes

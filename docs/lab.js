@@ -3,14 +3,6 @@ let model, before, shuffle, sequence, step, last, timer;
 function resetLab() {
   pause();
   model = structuredClone(weights[0]);
-  const fixed = $("init").value === "fixed";
-  if (fixed) {
-    for (const row of [...model.w1, ...model.w2, model.b1, model.b2]) row.fill(0.01);
-  }
-  $("initNote").textContent = fixed
-    ? "Alle gewichten en biases beginnen op 0,01. De 64 neuronen krijgen daardoor steeds dezelfde updates. Kijk in W₁ hoe alle rijen gelijk blijven, ook als de getallen veranderen."
-    : "De gewichten beginnen met verschillende willekeurige waarden. Alle biases beginnen op nul. Met dezelfde startwaarden kun je de proef herhalen.";
-  startPredictions = examples.map((n) => forward(model, n).k);
   before = model;
   shuffle = trainingOrder();
   step = 0;
@@ -52,10 +44,42 @@ $("run").onclick = () => {
 $("clear").onclick = resetLab;
 $("single").onclick = () => train(1);
 $("epoch").onclick = finishRound;
-const examples = [23, 9, 10, 45];
+const examples = [23, 9, 10, 45, 37, 63, 85, 90];
 const neurons = Array.from({ length: 64 }, (_, i) => i);
-let startPredictions;
-$("init").onchange = resetLab;
+
+$("addExample").onsubmit = (event) => {
+  event.preventDefault();
+  const field = $("testNumber");
+  const n = field.valueAsNumber;
+  if (examples.includes(n)) {
+    $("notice").textContent = `${n} staat al in de tabel. Kies een ander getal.`;
+    field.select();
+    return;
+  }
+  examples.push(n);
+  predict();
+  if (examples.length === 100) {
+    $("addExample").hidden = true;
+    $("notice").textContent = "Alle 100 testgetallen staan in de tabel.";
+    return;
+  }
+  $("notice").textContent = `${n} staat nu onderaan de tabel.`;
+  let next = n;
+  do {
+    next = (next % 100) + 1;
+  } while (examples.includes(next));
+  field.value = next;
+};
+
+function stageTitle() {
+  if (!step) return "Hoe doet het model het met willekeurige gewichten?";
+  const rounds = Math.floor(step / 923);
+  const updates = step % 923;
+  const parts = [];
+  if (rounds) parts.push(rounds === 1 ? "1 trainingsronde" : `${rounds} trainingsrondes`);
+  if (updates) parts.push(updates === 1 ? "1 update" : `${updates} updates`);
+  return `Hoe doet het model het na ${parts.join(" en ")}?`;
+}
 
 // Bouw de tabellen één keer zodat de scrollpositie tijdens het trainen behouden blijft.
 function matrixCells(id, columns, rows) {
@@ -110,32 +134,16 @@ function predict() {
       <td>${chance}</td></tr>`;
     })
     .join("");
-  $("stage").textContent =
-    step === 0
-      ? "Vóór de training · " + ($("init").value === "fixed" ? "alles op 0,01" : "willekeurige gewichten")
-      : step === 500 * 923
-        ? "Na 500 rondes · training afgerond"
-        : timer
-          ? "Tijdens de training"
-          : "Tussenstand · training gepauzeerd";
-  if (step === 500 * 923) {
+  $("stage").textContent = stageTitle();
+  let feedback = `${correct} van de ${examples.length} voorbeelden goed.`;
+  if (step === 500 * 923 && examples.length < 100) {
     let hits = 0;
     for (let n = 1; n <= 100; n++) {
       if (forward(model, n).k === expected(n)) hits++;
     }
-    $("feedback").textContent =
-      `${correct} van de 4 voorbeelden goed. Op de hele testset (1 t/m 100) had het model ${hits} van de 100 goed.`;
-    return;
+    feedback += ` Op de hele testset (1 t/m 100) had het model ${hits} van de 100 goed.`;
   }
-  $("feedback").textContent =
-    `${correct} van de 4 goed. ` +
-    (step === 0
-      ? $("init").value === "fixed"
-        ? "Alle vier de uitkomsten krijgen 25%. Bij gelijke kansen kiest de code de eerste uitkomst, dus het getal zelf."
-        : "Deze eerste voorspellingen zijn gebaseerd op toeval."
-      : "Bij de start voorspelde het netwerk voor deze getallen achtereenvolgens " +
-        examples.map((n, i) => display(n, startPredictions[i])).join(", ") +
-        ".");
+  $("feedback").textContent = feedback;
 }
 function draw() {
   predict();
