@@ -75,47 +75,48 @@
         </div>
         <figure class="mini" aria-labelledby="mini-titel">
           <h3 id="mini-titel">Hoe 15 FizzBuzz wordt</h3>
-          <div class="matrix-stages">
-            <div class="matrix-stage">
-              <table class="matrix first">
-                <caption>Van zes bits naar drie neuronen</caption>
-                <thead>
-                  <tr><th scope="col">Bitwaarde</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">15 = 001111</th><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
-                  <tr><th scope="rowgroup" rowspan="3">W₁ · 3 × 6</th><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
-                  <tr><td>0</td><td>1</td><td>0</td><td>−1</td><td>0</td><td>0</td></tr>
-                  <tr><td>1</td><td>−1</td><td>1</td><td>1</td><td>0</td><td>−1</td></tr>
-                </tbody>
-              </table>
-              <p class="matrix-note">Elke kolom gebruikt één bit. Na optellen en ReLU houden de drie neuronen 2, 0 en 1 over.</p>
-            </div>
-            <div class="matrix-arrow" aria-hidden="true">↓</div>
-            <div class="matrix-stage">
-              <table class="matrix second">
-                <caption>W₂ · Van drie neuronen naar vier kansen</caption>
-                <thead>
-                  <tr><th scope="col">Klasse</th><th>Getal</th><th>Fizz</th><th>Buzz</th><th>FizzBuzz</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">Neuron 1 · 2</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
-                  <tr><th scope="row">Neuron 2 · 0</th><td>0</td><td>0</td><td>1</td><td>0</td></tr>
-                  <tr><th scope="row">Neuron 3 · 1</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-                  <tr class="matrix-scores"><th scope="row">Score</th><td>1</td><td>2</td><td>0</td><td>3</td></tr>
-                  <tr class="matrix-probs"><th scope="row">Kans</th><td>8,7%</td><td>23,7%</td><td>3,2%</td><td class="winner">64,4%</td></tr>
-                </tbody>
-              </table>
-              <p class="matrix-note">In W₂ (3 × 4) krijgt elke klasse een kolom. Softmax zet de scores om in kansen.</p>
-            </div>
-          </div>
-          <figcaption>Voorbeeldgewichten zijn handgekozen. Alle biases zijn nul.</figcaption>
+          <p class="mini-input">15 = 1 + 2 + 4 + 8 &nbsp; · &nbsp; binair 001111</p>
+          <table class="mini-grid" aria-labelledby="mini-titel">
+            <colgroup><col style="width:14%"><col style="width:8%"></colgroup>
+            <colgroup><col span="3" style="width:11%"></colgroup>
+            <colgroup><col style="width:19%"><col style="width:10%"><col style="width:16%"></colgroup>
+            <thead>
+              <tr><th colspan="2">Invoer</th><th colspan="3">Neuronen ↓</th><th colspan="3">W₁ · gewichten</th></tr>
+              <tr><th>Waarde</th><th>Bit</th><th>N1</th><th>N2</th><th>N3</th><th colspan="3">Lees per kolom ↓</th></tr>
+            </thead>
+            <tbody class="incoming">
+              <tr><th>1</th><td>1</td><td>0</td><td>0</td><td>−1</td><td rowspan="4" colspan="3" class="guide">Deze vier rijen<br>tellen mee.</td></tr>
+              <tr><th>2</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr><th>4</th><td>1</td><td>0</td><td>−1</td><td>1</td></tr>
+              <tr><th>8</th><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+              <tr class="off"><th>16</th><td>0</td><td>0</td><td>1</td><td>−1</td><td rowspan="2" colspan="3" class="guide">Bit 0 × gewicht = 0</td></tr>
+              <tr class="off"><th>32</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+            </tbody>
+            <tbody class="bridge">
+              <tr><th colspan="2">Som</th><td>2</td><td>−1</td><td>1</td><td colspan="3" class="guide">Tel per kolom op.</td></tr>
+              <tr><th colspan="2">ReLU</th><td>2</td><td>0</td><td>1</td><td colspan="3" class="guide">−1 wordt 0.</td></tr>
+              <tr><th colspan="2"></th><td>↓</td><td>↓</td><td>↓</td><td colspan="3"></td></tr>
+            </tbody>
+            <tbody class="outgoing">
+              <tr><th colspan="2">W₂</th><th>N1</th><th>N2</th><th>N3</th><th>Uitvoer</th><th>Score</th><th>Kans</th></tr>
+              <tr><th colspan="2" rowspan="4">Per rij<br>→</th><td>0</td><td>0</td><td>1</td><th>Getal</th><td>1</td><td>8,7%</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><th>Fizz</th><td>2</td><td>23,7%</td></tr>
+              <tr><td>0</td><td>1</td><td>0</td><th>Buzz</th><td>0</td><td>3,2%</td></tr>
+              <tr class="chosen"><td>1</td><td>0</td><td>1</td><th>FizzBuzz</th><td>3</td><td>64,4%</td></tr>
+            </tbody>
+          </table>
+          <p class="mini-sum">FizzBuzz &nbsp; 2 × 1 + 0 × 0 + 1 × 1 = <b>3</b></p>
+          <figcaption>Klein rekenvoorbeeld · handgekozen gewichten · alle biases zijn nul</figcaption>
         </figure>
         <p>
-          Van bovenaf gaan de zes bits <code>001111</code> W₁ in. De drie rijsommen zijn 2, −1 en 1.
-          ReLU maakt van −1 een nul. In W₂ staan de vier klassen naast elkaar. Voor FizzBuzz
-          tel je 2 × 1 + 0 × 0 + 1 × 1 = 3. Softmax geeft die score de grootste kans,
-          ongeveer 64%. Daarom geeft het netwerk FizzBuzz terug.
+          <b>Lees eerst omlaag.</b> Links staan de bitwaarden van klein naar groot. Voor 15 staan
+          de bits bij 1, 2, 4 en 8 aan. Tel in elke kolom alleen die vier gewichten op.
+          Zo krijg je 2, −1 en 1. Na ReLU geven de drie neuronen 2, 0 en 1 door.
+        </p>
+        <p>
+          <b>Lees nu naar rechts.</b> Elk neuron blijft in dezelfde kolom. Vermenigvuldig de
+          drie waarden na ReLU met de gewichten in één rij van W₂. De onderste rij geeft
+          FizzBuzz de hoogste score, 3. Na softmax is de kans op FizzBuzz 64,4%.
         </p>
         <h3>De vorm van het echte netwerk</h3>
         <p>
@@ -124,7 +125,7 @@
           met een eigen <b>gewicht</b>, telt alles op en voegt een extra getal toe, de <b>bias</b>.
         </p>
         <p>
-          Schrijf de tien gewichten van één neuron op een rij en zet de 64 rijen onder elkaar. Je hebt
+          In het schema staat elk neuron in een kolom van W₁. In mijn Kotlin-code staat elk neuron in een rij. Zet die 64 rijen met elk tien gewichten onder elkaar en je hebt
           nu de eerste <b>matrix</b>, W₁. Zo ziet die er voor één neuron uit.
         </p>
         <div class="sample">
