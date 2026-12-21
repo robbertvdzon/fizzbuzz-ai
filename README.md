@@ -1,6 +1,6 @@
 # Het bouwen van een eigen AI-model · FizzBuzz in Kotlin
 
-[Lees het interactieve artikel op GitHub Pages](https://robbertvdzon.github.io/fizzbuzz-ai/) · [Volg 45 door beide matrices](https://robbertvdzon.github.io/fizzbuzz-ai/matrices.html)
+[Lees het interactieve artikel op GitHub Pages](https://robbertvdzon.github.io/fizzbuzz-ai/) · [Volg 45 door beide matrices](https://robbertvdzon.github.io/fizzbuzz-ai/berekening.html#matrix)
 
 Eén getal, tien bits, 64 verborgen neuronen en vier klassen. Dit Kotlin-project laat zien hoe een klein netwerk leert, waar het fouten maakt en hoe je het via Claude Code kunt gebruiken. De enige bibliotheek naast Kotlin in de applicatie is Jackson voor JSON.
 

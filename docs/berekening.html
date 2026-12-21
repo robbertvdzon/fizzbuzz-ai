@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Van invoer naar uitvoer · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="matrices.css?v=45" />
   </head>
   <body class="chapter">
     <header>
@@ -21,124 +22,49 @@
       <article>
         <section id="model">
           <small>02 &nbsp; / &nbsp; Forward pass</small>
-          <h1>Van tien bits naar vier scores</h1>
-          <p>
-            FizzBuzz zet de tekst ‘45’ om in één getal en daarna in tien bits. Het netwerk kiest één
-            klasse. Bij een taalmodel is zo’n keuze een volgend token.
-            <a href="tokens.html">Bekijk hoe tekst tokens wordt.</a>
-          </p>
-          <p>
-            Probeer 45 en daarna 9. Wissel van trainingsronde om hetzelfde getal door een eerdere
-            versie van het netwerk te sturen. Alles hieronder rekent in je browser. Voor het voorbeeld
-            van de hoofdpagina kies je neuron 6 en uitgang FizzBuzz.
-          </p>
-          <p><a href="matrices.html">Bekijk beide volledige matrices naast elkaar →</a></p>
-          <div class="calculation">
-            <div class="controls">
-              <label>Getal <input type="number" id="number" min="1" max="1023" value="45" /></label
-              ><button data-n="45">45</button><button data-n="9">9</button
-              ><button data-n="105">105</button>
-              <label
-                >Trainingsronde
-                <select id="epoch">
-                  <option>0</option>
-                  <option>1</option>
-                  <option>10</option>
-                  <option>100</option>
-                  <option selected>500</option>
-                </select></label
-              >
-            </div>
-            <div id="validation" role="alert"></div>
-            <div id="calc">
-              <h3>A &nbsp; De invoervector x</h3>
-              <div id="bits"></div>
-              <p id="binary"></p>
-              <h3>B &nbsp; Twee matrices vol gewichten</h3>
-              <p>
-                Elk vakje is één gewicht. Links staat W₁ met 64 rijen van 10, rechts W₂ met vier rijen
-                van 64. De gemarkeerde rij en kolom horen bij hetzelfde verborgen neuron.
-              </p>
-              <div class="controls">
-                <label
-                  >Neuron
-                  <select id="neuron"></select></label
-                ><button id="strong">Grootste bijdrage aan winnaar</button
-                ><label
-                  >Uitgang
-                  <select id="out"></select
-                ></label>
-              </div>
-              <div class="map">
-                <div>
-                  <b>W₁ · 64 × 10</b
-                  ><canvas
-                    id="one"
-                    width="300"
-                    height="768"
-                    aria-label="Eerste gewichtsmatrix"
-                  ></canvas>
-                </div>
-                <div>
-                  <b>W₂ · 4 × 64</b
-                  ><canvas
-                    id="two"
-                    width="1280"
-                    height="224"
-                    aria-label="Tweede gewichtsmatrix"
-                  ></canvas>
-                  <p class="legend">− negatief <i></i> positief +</p>
-                  <p id="cell"></p>
-                  <p>
-                    Kies een vakje om het getal te inspecteren. Donkerder betekent een groter absoluut
-                    gewicht binnen die matrix.
-                  </p>
-                </div>
-              </div>
-              <h4>Bekijk beide matrices met getallen</h4>
-                <p>
-                  De rijen en kolommen beginnen bij 0. De laatste kolom bevat de aparte bias van de rij.
-                  Schuif binnen de tabel om alle gewichten te zien.
-                </p>
-                <div id="matrices"></div>
-
-              <h3>C &nbsp; Eén rij helemaal uitgerekend</h3>
-              <p>
-                Vermenigvuldig ieder bit met het gewicht op dezelfde positie. Tel de producten op en
-                voeg de bias toe. Dit is een leerbaar startgetal per neuron. ReLU zet een negatieve som
-                op nul.
-              </p>
-              <div id="dot"></div>
-              <p id="relu" class="math"></p>
-              <h3>D &nbsp; De uitvoerlaag</h3>
-              <p>
-                Herhaal C voor alle 64 neuronen. Elke uitgang combineert hun activaties met een eigen
-                rij uit W₂ en telt zijn bias erbij op. Zo ontstaat één ruwe score per klasse.
-              </p>
-              <p id="sum" class="math"></p>
-              <h4>Alle 64 bijdragen aan deze score</h4>
-                <div id="terms"></div>
-
-              <h3>E &nbsp; Van score naar kans</h3>
-              <p>
-                Softmax trekt eerst de hoogste score van alle scores af om grote exponenten te
-                vermijden. Daarna delen we iedere exponent door de som van alle vier. De hoogste kans
-                wint. Per rij zie je de klasse, de ruwe score en de kans.
-              </p>
-              <div id="bars"></div>
-              <p class="math" id="soft"></p>
-              <div id="answer" aria-live="polite"></div>
-              <p>
-                De berekening gebruikt de volledige precisie. Op het scherm rond ik af. De percentages
-                geven de voorkeur van het model weer, zonder garantie dat het antwoord klopt.
-              </p>
-            </div>
+          <h1>Hoe wordt 45 een antwoord?</h1>
+          <p>We volgen 45 door het volledige netwerk. De eerste matrix berekent de invoer voor
+            64 neuronen. De tweede combineert hun uitkomsten tot vier scores. We volgen steeds
+            <b>neuron 6</b> uit het voorbeeld op de hoofdpagina.</p>
+          <h2>1 · Van 45 naar tien bits</h2>
+          <p>De bovenste regel geeft de waarde van elke bitpositie. Omdat 45 gelijk is aan
+            32 + 8 + 4 + 1, staan alleen die vier bits aan.</p>
+          <div id="bits"></div>
+          <h2>2 · Wat geeft neuron 6 door?</h2>
+          <p>In de eerste matrix (W₁) heeft elk neuron tien gewichten. Vermenigvuldig elk bit met
+            zijn gewicht. Bij een nul valt de bijdrage weg. Voor neuron 6 blijven vier gewichten over.</p>
+          <div class="math" id="addition"></div>
+          <p>Bij die som komt de bias van het neuron. ReLU zet een negatieve uitkomst op nul.
+            Deze som is positief en gaat dus ongewijzigd door naar de tweede matrix.</p>
+          <div class="math" id="activation"></div>
+          <h2>3 · Hoeveel draagt dat bij aan FizzBuzz?</h2>
+          <p>In de tweede matrix (W₂) heeft neuron 6 voor elke uitkomst een ander gewicht.
+            Voor de score van FizzBuzz vermenigvuldigen we de waarde na ReLU met het gewicht
+            uit de kolom FizzBuzz.</p>
+          <div class="math" id="contribution"></div>
+          <h2 id="matrix">4 · Alle 64 neuronen in één tabel</h2>
+          <p>Lees de gemarkeerde rij van links naar rechts. In W₁ tellen de vier blauwe kolommen
+            mee. Na de bias, de som en ReLU volgen de vier gewichten van W₂. Ik heb W₂ getransponeerd
+            zodat hetzelfde neuron op dezelfde rij blijft.</p>
+          <p>Schuif naar rechts om de vier bijdragen per neuron te zien. Tel elke kolom met bijdragen
+            op en voeg onderaan de bias van die uitkomst toe. Zo ontstaan de vier scores.
+            De tabel toont afgeronde waarden. Het netwerk rekent met de volledige precisie.</p>
+          <div class="matrix-sheet" tabindex="0" role="region" aria-label="Alle gewichten en bijdragen voor 45">
+            <table id="full"></table>
           </div>
-          <p>
-            De vorm van de matrices volgt de Kotlin-code. Eén rij hoort bij één ontvangend neuron.
-            Inclusief biases zijn dat <b>640 + 64 + 256 + 4 = 964 parameters</b>. Een andere
-            schrijfwijze kan beide matrices transponeren zolang de vermenigvuldiging meedraait.
-          </p>
+          <p id="totals"></p>
+          <h2 id="kansen">5 · Van vier scores naar één antwoord</h2>
+          <p>Softmax zet de scores om in kansen. Eerst trekken we van elke score de hoogste score af.
+            Dat houdt de getallen klein zonder de kansen te veranderen. Vervolgens berekenen we
+            e tot de macht van elk verschil en delen we het resultaat door de som van die vier waarden.</p>
+          <div class="matrix-sheet" tabindex="0" role="region" aria-label="Softmax per uitkomst">
+            <table id="scores"></table>
+          </div>
+          <p id="result"></p>
+          <p>Ook een hoge modelkans kan bij een verkeerd antwoord horen. Hier kunnen we het
+            controleren. 45 is deelbaar door 3 én 5, dus FizzBuzz klopt.</p>
+          <p>In totaal gebruikt het netwerk 640 gewichten in W₁, 256 in W₂ en 68 biases.
+            Samen zijn dat <b>964 parameters</b>.</p>
           <p class="links">
             <a data-file="impl/BinaryEncoder">BinaryEncoder.kt ↗</a>
             <a data-file="impl/ModelService">ModelService.kt ↗</a>
@@ -152,6 +78,6 @@
     <script src="weights.js"></script>
     <script src="model.js"></script>
     <script src="article.js"></script>
-    <script src="berekening.js"></script>
+    <script src="berekening.js?v=45"></script>
   </body>
 </html>
