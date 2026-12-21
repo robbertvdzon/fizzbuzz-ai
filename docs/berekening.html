@@ -4,8 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Van invoer naar uitvoer · FizzBuzz</title>
-    <link rel="stylesheet" href="style.css?v=matrix-3" />
-    <link rel="stylesheet" href="matrices.css?v=45" />
+    <link rel="stylesheet" href="style.css?v=review1" />
+    <link rel="stylesheet" href="matrices.css?v=review1" />
+    <link rel="stylesheet" href="guide.css?v=1" />
   </head>
   <body class="chapter">
     <header>
@@ -26,6 +27,13 @@
           <p>We volgen 45 door het volledige netwerk. De eerste matrix berekent de invoer voor
             64 neuronen. De tweede combineert hun uitkomsten tot vier scores. We volgen steeds
             <b>neuron 6</b> uit het voorbeeld op de hoofdpagina.</p>
+          <div class="guide-flow">
+            <div><b>W₁</b>10 bits × 64 neuronen. Elk neuron krijgt ook een eigen bias.</div>
+            <div><b>ReLU</b>Van de 64 sommen gaan alleen de positieve waarden door. De rest wordt nul.</div>
+            <div><b>W₂</b>4 uitkomsten × 64 neuronen. Met vier biases krijgen we vier scores.</div>
+          </div>
+          <p>Waarom 64? Dat is een ontwerpkeuze. Met meer neuronen kan het netwerk meer patronen
+            combineren, maar moet het ook meer gewichten leren. Ik heb niet onderzocht welk aantal optimaal is.</p>
           <h2>1 · Van 45 naar tien bits</h2>
           <p>Binair is 45 gelijk aan <code>101101</code>. Voor de tien invoerbits van het netwerk
             zetten we er vier nullen voor. Dat geeft <code>0000101101</code>.</p>
@@ -40,15 +48,15 @@
           <h2>3 · Hoeveel draagt dat bij aan FizzBuzz?</h2>
           <p>In de tweede matrix (W₂) heeft neuron 6 voor elke uitkomst een ander gewicht.
             Voor de score van FizzBuzz vermenigvuldigen we de waarde na ReLU met het gewicht
-            uit de kolom FizzBuzz.</p>
+            uit de rij FizzBuzz.</p>
           <div class="math" id="contribution"></div>
           <h2 id="matrix">4 · Alle 64 neuronen in één tabel</h2>
-          <p>Lees de gemarkeerde rij van links naar rechts. In W₁ tellen de vier blauwe kolommen
-            mee. Na de bias, de som en ReLU volgen de vier gewichten van W₂. Ik heb W₂ getransponeerd
-            zodat hetzelfde neuron op dezelfde rij blijft.</p>
-          <p>Schuif naar rechts om de vier bijdragen per neuron te zien. Tel elke kolom met bijdragen
-            op en voeg onderaan de bias van die uitkomst toe. Zo ontstaan de vier scores.
-            De tabel toont afgeronde waarden. Het netwerk rekent met de volledige precisie.</p>
+          <p>Volg de oranje kolom van neuron 6 omlaag. De vier blauwe rijen in W₁ horen bij de bits die aanstaan.
+            Onder ReLU staan de vier gewichten van W₂ en daaronder hun bijdragen. Tel per uitkomst de bijdragen
+            van alle 64 neuronen op. In de volgende tabel komt de bias van de uitkomst erbij.</p>
+          <p>Schuif naar rechts voor alle kolommen van 0 tot en met 63. In de code staat W₁ per neuron
+            opgeslagen. Hier heb ik W₁ gedraaid zodat hetzelfde neuron in beide matrices in dezelfde kolom staat.
+            Alleen de weergave is afgerond.</p>
           <div class="matrix-sheet" tabindex="0" role="region" aria-label="Alle gewichten en bijdragen voor 45">
             <table id="full"></table>
           </div>
@@ -57,6 +65,9 @@
           <p>Softmax zet de scores om in kansen. Eerst trekken we van elke score de hoogste score af.
             Dat houdt de getallen klein zonder de kansen te veranderen. Vervolgens berekenen we
             e tot de macht van elk verschil en delen we het resultaat door de som van die vier waarden.</p>
+          <p>Een klein voorbeeld met scores 1, 2, 0 en 3. Na aftrekken van 3 houden we −2, −1, −3 en 0 over.
+            De hoogste score krijgt dus 1 ÷ (0,1353 + 0,3679 + 0,0498 + 1) ≈ 64,39%.
+            Hieronder staan de echte scores voor 45.</p>
           <div class="matrix-sheet" tabindex="0" role="region" aria-label="Softmax per uitkomst">
             <table id="scores"></table>
           </div>
@@ -68,9 +79,9 @@
         </section>
       </article>
     </main>
-    <script src="weights.js"></script>
-    <script src="model.js"></script>
-    <script src="article.js"></script>
-    <script src="berekening.js?v=45"></script>
+    <script src="weights.js?v=review1"></script>
+    <script src="model.js?v=review1"></script>
+    <script src="article.js?v=review1"></script>
+    <script src="berekening.js?v=review1"></script>
   </body>
 </html>

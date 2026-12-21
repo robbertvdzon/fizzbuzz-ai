@@ -1,0 +1,40 @@
+.guide-flow, .llm-flow {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+  margin: 28px 0;
+  counter-reset: stage;
+}
+.guide-flow div, .llm-flow div {
+  padding: 18px;
+  border-top: 3px solid #08786d;
+  background: #e4f2ec;
+  border-radius: 4px 4px 12px 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.guide-flow b, .llm-flow b { display:block; font-size: 19px; margin-bottom: 6px; }
+.llm-flow small::before, .guide-flow b::before {
+  counter-increment: stage;
+  content: counter(stage, decimal-leading-zero) " / ";
+  color: #00675d;
+}
+.llm-flow small { display:block; margin-bottom: 10px; }
+.wide-data, .ledger:has(.weights) { overflow-x:auto; margin:24px 0; }
+.wide-data :is(th,td) { padding:12px; text-align:left; white-space:nowrap; }
+.wide-data thead { background:#e4ede8; }
+.ledger .weights { width:max-content; min-width:100%; table-layout:auto; }
+.weights tr > :first-child { position:sticky; left:0; z-index:1; }
+.weights thead th { top:0; }
+.weights :is(td,th) { padding:9px 12px; }
+.curves { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:30px 0; }
+.curves > div { min-width:0; }
+.chart { margin:18px 0; max-width:680px; font-size:16px; }
+.chart svg { display:block; width:100%; margin-top:10px; }
+.chart span { display:inline-block; margin-right:16px; font-weight:bold; }
+#verschil { scroll-margin-top: calc(var(--offset,120px) + 10px); }
+@media(max-width:800px) {
+  .guide-flow, .llm-flow, .curves { grid-template-columns:1fr; gap:10px; }
+}
+.insight { padding:18px 24px; border-left:4px solid #08786d; background:#e4f2ec; margin:24px 0; }
+.insight p:last-child { margin-bottom:0; }

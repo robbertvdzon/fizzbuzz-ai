@@ -74,3 +74,22 @@ function reset() {
 $("learn").onclick = () => update(true);
 $("reset").onclick = reset;
 reset();
+
+// Een los experiment met identieke beginwaarden en een vaste volgorde.
+function compareRates(rate) {
+  const m = structuredClone(weights[0]);
+  const examples = [105, 106, 108, 110];
+  const averageLoss = () =>
+    sum(examples.map(n => -Math.log(forward(m, n).p[expected(n)]))) / examples.length;
+  const values = [averageLoss()];
+  for (let round = 1; round <= 30; round++) {
+    for (const n of examples) {
+      const f = forward(m, n);
+      applyStep(m, f, gradients(m, f, expected(n)), rate);
+    }
+    values.push(averageLoss());
+  }
+  return {name: "η " + String(rate).replace(".", ","), values};
+}
+const comparison = [0.001, 0.05, 0.5].map(compareRates);
+drawCurves("rates", comparison, Math.ceil(Math.max(...comparison.flatMap(line => line.values))));

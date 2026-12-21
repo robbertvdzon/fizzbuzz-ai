@@ -1,5 +1,30 @@
 "use strict";
 let model, before, shuffle, sequence, step, last, timer;
+const measurements = [];
+function recordRound() {
+  let test = 0, training = 0, loss = 0;
+  for (let n = 1; n <= 1023; n++) {
+    const f = forward(model, n);
+    const target = expected(n);
+    if (n <= 100) {
+      if (f.k === target) test++;
+    } else {
+      if (f.k === target) training++;
+      loss -= Math.log(f.p[target]);
+    }
+  }
+  measurements.push({test, training: training * 100 / 923, loss: loss / 923});
+}
+
+function drawMeasurements() {
+  const losses = measurements.map(m => m.loss);
+  drawCurves("accuracy", [
+    {name: "Training", values: measurements.map(m => m.training)},
+    {name: "Test", values: measurements.map(m => m.test)}
+  ], 100, "%");
+  drawCurves("loss", [{name: "Gemiddelde loss", values: losses}], Math.ceil(Math.max(...losses)));
+}
+
 function resetLab() {
   pause();
   model = structuredClone(weights[0]);
@@ -7,6 +32,8 @@ function resetLab() {
   shuffle = trainingOrder();
   step = 0;
   last = null;
+  measurements.length = 0;
+  recordRound();
   draw();
 }
 function train(amount) {
@@ -19,6 +46,7 @@ function train(amount) {
     applyStep(model, f, gradients(model, f, expected(n)), 0.05 / (1 + 0.005 * Math.floor(step / 923)));
     last = n;
     step++;
+    if (step % 923 === 0) recordRound();
   }
   if (step === 500 * 923) pause();
   draw();
@@ -82,9 +110,9 @@ function stageTitle() {
 }
 
 // Bouw de tabellen één keer zodat de scrollpositie tijdens het trainen behouden blijft.
-function matrixCells(id, columns, rows) {
+function matrixCells(id, corner, columns, rows) {
   const table = $(id);
-  const header = ["Neuron", ...columns].map((name) => '<th scope="col">' + name + "</th>").join("");
+  const header = [corner, ...columns].map((name) => '<th scope="col">' + name + "</th>").join("");
   table.innerHTML =
     "<thead><tr>" +
     header +
@@ -99,8 +127,8 @@ function matrixCells(id, columns, rows) {
   return Array.from(table.tBodies[0].rows, (row) => Array.from(row.cells).slice(1));
 }
 
-const incoming = matrixCells("w1", [512, 256, 128, 64, 32, 16, 8, 4, 2, 1, "Bias"], neurons);
-const outgoing = matrixCells("w2", labels, [...neurons, "Bias"]);
+const incoming = matrixCells("w1", "Bit ↓ / Neuron →", neurons, [512, 256, 128, 64, 32, 16, 8, 4, 2, 1, "Bias"]);
+const outgoing = matrixCells("w2", "Uitkomst ↓ / Neuron →", [...neurons, "Bias"], labels);
 
 function value(cell, current, old) {
   const text = fmt(current, 6);
@@ -111,12 +139,11 @@ function value(cell, current, old) {
 
 function drawWeights() {
   for (const h of neurons) {
-    model.w1[h].forEach((w, i) => value(incoming[h][i], w, before.w1[h][i]));
-    value(incoming[h][10], model.b1[h], before.b1[h]);
-    // W₂ staat gedraaid zodat de lezer bij beide matrices dezelfde rijnummers kan volgen.
-    model.w2.forEach((row, k) => value(outgoing[h][k], row[h], before.w2[k][h]));
+    model.w1[h].forEach((w, i) => value(incoming[i][h], w, before.w1[h][i]));
+    value(incoming[10][h], model.b1[h], before.b1[h]);
+    model.w2.forEach((row, k) => value(outgoing[k][h], row[h], before.w2[k][h]));
   }
-  model.b2.forEach((b, k) => value(outgoing[64][k], b, before.b2[k]));
+  model.b2.forEach((b, k) => value(outgoing[k][64], b, before.b2[k]));
 }
 
 function predict() {
@@ -127,7 +154,7 @@ function predict() {
       const target = expected(n);
       const ok = f.k === target;
       if (ok) correct++;
-      const chance = ok ? fmt(f.p[f.k] * 100, 2) + "%" : "—";
+      const chance = f.p[f.k] >= 0.99995 ? "&gt;99,99%" : fmt(f.p[f.k] * 100, 2) + "%";
       const source = n > 100 ? "Training" : n === 0 ? "Extra" : "";
       const tag = source ? `<span class="sample-source">${source}</span>` : "";
       return `<tr><th scope="row">${n}${tag}</th><td>${display(n, target)}</td>
@@ -150,6 +177,7 @@ function predict() {
 function draw() {
   predict();
   drawWeights();
+  drawMeasurements();
   $("round").textContent =
     `${Math.floor(step / 923)} van 500 rondes · ${step.toLocaleString("nl-NL")} updates` +
     (last

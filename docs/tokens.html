@@ -4,8 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tokens · FizzBuzz</title>
-    <link rel="stylesheet" href="style.css?v=matrix-3" />
-    <link rel="stylesheet" href="tokens.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=review1" />
+    <link rel="stylesheet" href="tokens.css?v=review1" />
+    <link rel="stylesheet" href="guide.css?v=1" />
   </head>
   <body class="chapter">
     <header>
@@ -38,6 +39,26 @@
           <div class="compare">
             <div><b>FizzBuzz</b><p><code>45 → 0000101101</code><br />Eén getal, één vector van tien bits.</p></div>
             <div><b>Qwen3-0.6B</b><p><code>“45” → “4” + “5” → [19, 20]</code><br />Twee teksttokens, elk met een eigen nummer en vector.</p></div>
+          </div>
+          <h2>Van een zin naar het volgende token</h2>
+          <figure class="llm-flow">
+            <div><small>Invoer</small><b>De kat zit op de bank.</b>De tokenizer levert 8 ID’s.</div>
+            <div><small>Embeddings</small><b>8 × 1.024 waarden</b>Elk ID wijst één rij aan.</div>
+            <div><small>28 lagen</small><b>Context verwerken</b>Attention en een neuraal netwerk per positie.</div>
+            <div><small>Uitvoerlaag</small><b>Laatste positie</b>Scores voor mogelijke vervolgtokens.</div>
+            <div><small>Softmax en keuze</small><b>1 volgend token</b>De software kiest op basis van de kansen.</div>
+            <div><small>↻ Volgende stap</small><b>Context uitbreiden</b>Voeg het token toe en herhaal tot een stop.</div>
+          </figure>
+          <p>Dit zijn de afmetingen van Qwen3-0.6B. De tabel vergelijkt de twee modellen
+            voor deze zin en voor het getal 45.</p>
+          <div class="wide-data" tabindex="0" role="region" aria-label="FizzBuzz en Qwen vergeleken">
+            <table><thead><tr><th>Kenmerk</th><th>FizzBuzz</th><th>Qwen3-0.6B</th></tr></thead><tbody>
+              <tr><th>Invoer</th><td>1 getal</td><td>8 teksttokens</td></tr>
+              <tr><th>Vectoren</th><td>1 × 10 bits</td><td>8 × 1.024 waarden</td></tr>
+              <tr><th>Opbouw</th><td>1 verborgen laag</td><td>28 transformerblokken</td></tr>
+              <tr><th>Parameters</th><td>964</td><td>Circa 600 miljoen</td></tr>
+              <tr><th>Uitvoer</th><td>1 van 4 klassen</td><td>1 token per stap uit de woordenlijst</td></tr>
+            </tbody></table>
           </div>
           <h2>1 · Waar knipt de tokenizer?</h2>
           <p>Neem de zin <b>De kat zit op de bank.</b> Je telt zes woorden. De tokenizer van
@@ -161,6 +182,16 @@
           <p>Zo kan dezelfde startvector in de loop van de berekening een andere waarde krijgen.
             Dat helpt ook bij ‘bank’. In ‘De kat zit op de bank’ geven ‘kat’ en ‘zit’ andere
             aanwijzingen dan ‘stort’ en ‘geld’ in ‘Ik stort geld op de bank’.</p>
+          <h3>Wat gebeurt er in elk van de 28 lagen?</h3>
+          <p>Bij attention verwerkt Qwen de positie van elk token in de berekening waarmee
+            het bepaalt welke andere posities meetellen. Vervolgens bewerkt een neuraal netwerk
+            de vector op elke positie afzonderlijk. Daar herken je het principe van FizzBuzz
+            in terug. Matrices wegen de invoer en een activatiefunctie bepaalt hoe signalen
+            doorgaan. Qwen gebruikt hiervoor andere functies en veel grotere matrices.</p>
+          <p>Elk onderdeel telt zijn bijdrage op bij de vector die er al was. Zo blijft de
+            eerdere informatie beschikbaar. Normalisatie helpt om de schaal van de waarden
+            beheersbaar te houden. De volgende laag krijgt opnieuw acht vectoren en kan
+            voortbouwen op wat de vorige laag heeft gecombineerd.</p>
           <h3 id="vectoren">Hoe zien de vectoren er echt uit?</h3>
           <p>Ik heb beide zinnen door <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a>
             gehaald. Je krijgt per zin een matrix van <b>8 × 1.024 getallen</b>. Elke rij hoort bij
@@ -256,6 +287,6 @@
         </section>
       </article>
     </main>
-    <script src="tokens.js?v=4"></script>
+    <script src="tokens.js?v=review1"></script>
   </body>
 </html>

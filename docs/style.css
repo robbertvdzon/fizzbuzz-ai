@@ -794,10 +794,10 @@ article p {
   background: #ffe5d9;
   color: #963711;
 }
-#w1 td:last-child {
+#w2 td:last-child {
   border-left: 2px solid var(--line);
 }
-#w2 tr:last-child > * {
+#w1 tbody tr:last-child > * {
   border-top: 2px solid var(--line);
 }
 @media (max-width: 1220px) {

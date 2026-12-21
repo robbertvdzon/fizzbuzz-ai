@@ -8,7 +8,8 @@
       name="description"
       content="Bouw een neuraal netwerk in Kotlin. Volg een getal door twee matrices, stuur de gewichten bij en test het resultaat in Claude Code."
     />
-    <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="style.css?v=review1" />
+    <link rel="stylesheet" href="guide.css?v=1" />
   </head>
   <body class="overview">
     <header>
@@ -24,7 +25,7 @@
     <main id="top">
       <div class="hero">
         <div>
-          <small>Mijn experiment &nbsp; / &nbsp; Kotlin · FizzBuzz</small>
+          <small>01 &nbsp; / &nbsp; Mijn experiment · Kotlin</small>
           <h1>Het bouwen van een eigen <em>AI-model</em></h1>
           <p>
             Ik wilde onderzoeken wat er komt kijken bij het bouwen van een AI-model. Ik schreef zelf een
@@ -70,10 +71,19 @@
         </section>
         <section id="bouw">
           <h2>Hoe werkt mijn AI-model?</h2>
+          <p>Een <b>gewicht</b> is één getal. Een <b>neuron</b> is een berekening.
+            Het vermenigvuldigt elke invoer met een eigen gewicht, telt de producten op en
+            voegt een extra getal toe, de <b>bias</b>. Een functie bepaalt hoeveel daarvan doorgaat.
+            Bij ons is dat ReLU. Alle neuronen die deze stap naast elkaar uitvoeren vormen de
+            <b>verborgen laag</b>.</p>
+          <p>Een <b>matrix</b> is een tabel waarin we zulke gewichten bij elkaar bewaren.
+            In de eerste tabel hoort elke kolom bij één neuron. In de tweede zie je in diezelfde
+            kolom hoeveel gewicht dat neuron krijgt bij elk van de vier mogelijke antwoorden.</p>
           <p>
             Als rekenvoorbeeld gebruik ik <b>45</b>. Mijn programma zet dit getal eerst om in bits. Het netwerk gebruikt die bits om vier scores te
             berekenen, één voor elke mogelijke uitkomst. In het schema heb ik het netwerk verkleind tot
-            zes bits en drie neuronen, zodat je alle berekeningen kunt volgen.
+            zes bits en drie neuronen. De gewichten zijn gekozen voor dit rekenvoorbeeld.
+            Verderop volgen de resultaten van het getrainde netwerk.
           </p>
           <h3>Twee matrices, twee stappen</h3>
           <p>
@@ -97,6 +107,7 @@
                 alt="45 wordt 101101. In W₁ staat elke rij voor een bit en elke kolom voor een neuron. In W₂ staat elke rij voor een uitkomst. Na ReLU geven de neuronen 1,60, 0,00 en 0,96 door. De onderste rij geeft FizzBuzz de hoogste score, 2,94."
               />
             </a>
+            <figcaption><a href="fizzbuzz-45.svg?v=3">Vergroot de twee matrices ↗</a></figcaption>
           </figure>
           <p>
             <b>Lees de eerste matrix van boven naar beneden.</b> Een gewicht bepaalt hoeveel een bit
@@ -127,8 +138,9 @@
             de vier uitkomsten. Samen met de biases zijn dat 964 getallen die het netwerk kan aanpassen.
           </p>
           <p>
-            Hieronder zie je neuron 6 uit het getrainde netwerk. De code bewaart de gewichten van
-            een neuron op één rij. In het schema hierboven stonden ze in één kolom.
+            Hieronder volg je één kolom uit het getrainde netwerk, neuron 6.
+            De tien vermenigvuldigingen staan hier naast elkaar. In de code beginnen we bij
+            neuron 0. Neuron 6 is dus het zevende neuron.
           </p>
           <div class="sample">
             <small>Neuron 6 · invoer 45 · afgeronde waarden</small>
@@ -141,7 +153,8 @@
           <p>
             In W₂ is het gewicht van neuron 6 naar FizzBuzz ongeveer 1,596. Het neuron draagt dus 2,010
             × 1,596 ≈ 3,208 bij aan die score. Na de andere 63 bijdragen en de uitvoerbias komt FizzBuzz
-            op 17,758. Ook het getrainde model kiest voor 45 dus <b>FizzBuzz</b>.
+            op 17,758. Voor 45 komt het getrainde netwerk daarmee uit op <b>99,9999% voor FizzBuzz</b>.
+            De 77,58% uit het kleine schema hoort bij de voorbeeldgewichten.
           </p>
           <p>
             Volg 45 door beide matrices en bekijk alle gewichten, tussenstappen en vier kansen.
@@ -167,9 +180,9 @@
             ronde schud ik de voorbeelden opnieuw. Na 500 rondes heeft het model 461.500 updates gehad.
           </p>
           <p>
-            Bij de eindtest voorspelde het netwerk alle 923 trainingsvoorbeelden correct. Van de 100
-            apart gehouden getallen kreeg het er 94 goed. Het kent de voorbeelden dus beter dan het de
-            regel beheerst.
+            Bij de eindtest in Kotlin met seed 42 voorspelde het netwerk alle 923 trainingsvoorbeelden correct. Van de 100
+            apart gehouden getallen kreeg het er 94 goed. De zes fouten laten zien dat het netwerk de spelregels nog niet
+            voor elk getal correct toepast.
           </p>
           <p>
             <a href="training.html">Volg één trainingsstap →</a> Bekijk hoe het netwerk van 105 leert en
@@ -227,6 +240,27 @@
           </p>
           <a href="tokens.html">Volg een hele zin door de tokenizer van Qwen →</a>
         </section>
+        <section id="conclusie">
+          <h2>Wat heeft het netwerk geleerd?</h2>
+          <p>Waar staat dat 45 bij FizzBuzz hoort? Ik kan geen enkel gewicht aanwijzen waarin
+            dat antwoord staat. De uitkomst ontstaat uit het samenspel van de 964 geleerde getallen.
+            Om de voorspelling te herhalen heb ik ook de opbouw van het netwerk nodig, de volgorde
+            van de bits en de betekenis van de vier uitgangen.</p>
+          <p>De <a href="resultaten.txt">drie Kotlin-experimenten</a> laten zien hoeveel de start uitmaakt.
+            Met seeds 42, 43 en 44 scoorde het model telkens 923 van de 923 op de trainingsset.
+            Op de 100 ongeziene getallen waren de scores 94, 94 en 92. Zelfs de twee modellen
+            met dezelfde eindscore maakten andere fouten.</p>
+          <aside class="insight"><b>Een overtuigende fout</b>
+            <p>Bij 12 kiest het model met seed 42 voor ‘Getal’ met 78,62% modelkans.
+            Het antwoord wordt dus 12. Volgens de spelregels hoort hier Fizz te staan.
+            De hoogste kans vertelt wat het netwerk kiest. De test vertelt hoe vaak dat klopt.</p></aside>
+          <p>Als ik FizzBuzz voor een applicatie moest bouwen, zou ik de deelbaarheidsregels
+            programmeren. Ze zijn kort en geven voor elk geldig getal het juiste antwoord.
+            Door de omweg via een neuraal netwerk kan ik nu wél volgen hoe een model leert,
+            hoe een voorspelling ontstaat en hoe ik die controleer.</p>
+          <p>De browser traint een eigen netwerk. Wie daar een ander resultaat ziet,
+            kan <a href="trainen.html#verschil">de twee trainingen vergelijken</a>.</p>
+        </section>
         <section id="code">
           <h2>Source code</h2>
           <p>
@@ -240,9 +274,9 @@
         </section>
       </article>
     </main>
-    <script src="weights.js"></script>
-    <script src="model.js"></script>
-    <script src="article.js"></script>
+    <script src="weights.js?v=review1"></script>
+    <script src="model.js?v=review1"></script>
+    <script src="article.js?v=review1"></script>
     <script>
       const legacy = {
         model: "berekening",

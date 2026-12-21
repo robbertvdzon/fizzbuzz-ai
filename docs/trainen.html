@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Zelf trainen · FizzBuzz</title>
-    <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="style.css?v=review1" />
+    <link rel="stylesheet" href="guide.css?v=1" />
   </head>
   <body class="chapter">
     <header>
@@ -20,7 +21,7 @@
     <main>
       <article>
         <section>
-          <small>Proef in de browser</small>
+          <small>04 &nbsp; / &nbsp; Proef in de browser</small>
           <h1>Zie hoe het netwerk leert</h1>
           <p>
             Het netwerk begint met willekeurige gewichten en alle biases op nul. Het heeft nog
@@ -46,7 +47,7 @@
           </div>
           <h3 id="stage">Hoe doet het model het met willekeurige gewichten?</h3>
           <p>
-            Bij een goed antwoord zie je hoeveel kans het model aan dat antwoord gaf.
+            De modelkans hoort bij het gekozen antwoord, ook als dat fout is.
             Een hoog percentage is geen garantie dat het model een volgend getal goed voorspelt.
           </p>
           <div class="ledger" tabindex="0" role="region" aria-label="Voorspellingen voor de testgetallen">
@@ -67,7 +68,7 @@
           <p>
             Met tien bits kun je alle getallen van 0 t/m 1023 invoeren. De getallen 101 t/m 1023
             horen bij de trainingsset. Alleen 1 t/m 100 tellen mee voor de eindtest.
-            Nul valt buiten beide sets en is deelbaar door zowel 3 als 5.
+            Alleen in deze browserproef kun je ook 0 proberen. Dat valt buiten beide sets en is deelbaar door zowel 3 als 5.
           </p>
           <form id="addExample" class="controls">
             <label for="testNumber">Getal (0 t/m 1023)</label>
@@ -75,6 +76,18 @@
             <button type="submit">Voorbeeld toevoegen</button>
           </form>
           <div id="notice" role="status"></div>
+          <h2>Leert het netwerk ook iets over nieuwe getallen?</h2>
+          <p>Vergelijk het percentage goede antwoorden op de trainingsset met dat op de testset.
+            De tweede grafiek laat de gemiddelde fout zien. Een lagere loss betekent dat het model
+            over het geheel genomen meer kans aan de juiste antwoorden geeft.</p>
+          <div class="curves">
+            <div><b>Goede antwoorden</b><div class="chart" id="accuracy"></div></div>
+            <div><b>Fout op de trainingsset</b><div class="chart" id="loss"></div></div>
+          </div>
+          <p>De grafieken meten bij de start en na elke volledige ronde. Na één losse update
+            veranderen de tabel en de gewichten al. Blijft de trainingsscore stijgen terwijl de testscore
+            langdurig daalt, dan kan dat wijzen op <b>overfitting</b>. Het netwerk past zich dan te sterk
+            aan de oefenvoorbeelden aan.</p>
           <h2>Wat verandert er in de twee matrices?</h2>
           <p>
             De tabellen tonen alle 896 gewichten en 68 biases. Je ziet de actuele waarden op zes
@@ -92,9 +105,11 @@
           </nav>
           <h3 id="eerste">W₁ · Van tien bits naar 64 neuronen</h3>
           <p>
-            Elke rij hoort bij één neuron. De getallen boven de kolommen zijn de bitwaarden. Bij de
-            invoer 45 tellen de gewichten onder 32, 8, 4 en 1 mee. Het neuron telt daar zijn bias bij
-            op.
+            Elke kolom hoort bij één neuron. Schuif naar rechts om ze alle 64 te zien.
+            Voor 45 tellen de rijen 32, 8, 4 en 1 mee, plus de bias onderaan.
+            Bij één update blijven de gewichten van uitgeschakelde bits gelijk.
+            Ook een neuron met een negatieve som na optellen van de bias krijgt hier geen update.
+            ReLU geeft dan nul door en de helling is nul.
           </p>
           <div
             class="ledger"
@@ -106,8 +121,8 @@
           </div>
           <h3 id="tweede">W₂ · Van 64 neuronen naar vier uitgangen</h3>
           <p>
-            Ook hier is elk neuron één rij. Lees een kolom van boven naar beneden om alle gewichten voor
-            één uitkomst te zien. Onderaan staat de bias die bij die uitkomst hoort.
+            Elke kolom hoort weer bij hetzelfde neuron. Lees per rij de gewichten voor één uitkomst.
+            Helemaal rechts staat de bias van die uitkomst.
           </p>
           <div
             class="ledger"
@@ -117,18 +132,21 @@
           >
             <table id="w2" class="weights"></table>
           </div>
-          <p>
-            Bij een willekeurige start gebruikt de browser dezelfde startgewichten, volgorde en leerregel als Kotlin. Kleine
-            afrondingsverschillen kunnen zich opstapelen. Opnieuw laden zet het model terug naar de
-            willekeurige startwaarden van seed 42.
-          </p>
+          <h2 id="verschil">Waarom zie ik soms een andere eindscore?</h2>
+          <p>Met ‘Opnieuw’ begin je telkens met dezelfde willekeurige gewichten en volgorde.
+            Daar zorgt het vaste startgetal (seed 42) voor. De browser rekent alle updates zelf uit.
+            De <a href="berekening.html">berekening voor 45</a> gebruikt de opgeslagen Kotlin-gewichten.</p>
+          <p>Na 500 rondes haalde Kotlin 94 van de 100 testgetallen. In een proef met Chrome
+            waren dat er 98. Beide gebruiken dezelfde leerregel. Minieme afrondingsverschillen
+            kunnen na 461.500 updates tot andere gewichten leiden. Jouw uitkomst kan dus afwijken.</p>
         </section>
       </article>
     </main>
-    <script src="weights.js"></script>
-    <script src="model.js"></script>
-    <script src="article.js"></script>
-    <script src="learn.js"></script>
-    <script src="lab.js?v=1024"></script>
+    <script src="weights.js?v=review1"></script>
+    <script src="model.js?v=review1"></script>
+    <script src="article.js?v=review1"></script>
+    <script src="learn.js?v=review1"></script>
+    <script src="curves.js?v=1"></script>
+    <script src="lab.js?v=review1"></script>
   </body>
 </html>

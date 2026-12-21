@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Hoe training werkt · FizzBuzz</title>
-    <link rel="stylesheet" href="style.css?v=matrix-3" />
+    <link rel="stylesheet" href="style.css?v=review1" />
+    <link rel="stylesheet" href="guide.css?v=1" />
   </head>
   <body class="chapter">
     <header>
@@ -59,16 +60,35 @@ val target = when {
             100% zou de loss nul zijn. Het netwerk kan dus al vooruitgang boeken terwijl het nog steeds
             de verkeerde klasse kiest.
           </p>
+          <h2>Wat als ik één gewicht verander?</h2>
+          <p>Ik houd de invoer 105 en alle andere parameters gelijk. Alleen het gewicht van neuron 8
+            naar FizzBuzz verhoog ik twee keer met 0,01. Bij elke stap bereken ik de kans en de loss opnieuw.</p>
+          <div class="wide-data" tabindex="0" role="region" aria-label="Effect van één gewicht op de loss">
+            <table><thead><tr><th>Gewicht</th><th>Kans op FizzBuzz</th><th>Loss</th></tr></thead>
+              <tbody>
+                <tr><td>−0,23318</td><td>6,79%</td><td>2,6901</td></tr>
+                <tr><td>−0,22318</td><td>6,93%</td><td>2,6693</td></tr>
+                <tr><td>−0,21318</td><td>7,07%</td><td>2,6486</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Bij de eerste verhoging daalt de loss met ongeveer 0,0208. De helling over dat stukje is
+            −0,0208 ÷ 0,01 ≈ −2,08. Zo zie ik welke kant ik op moet. Maar telkens alle 964 parameters
+            één voor één proberen zou veel rekenwerk kosten.</p>
           <p>
             <b>Backpropagation</b> berekent met de kettingregel hoe gevoelig die loss is voor elk
             gewicht. Bij een positieve helling zou een kleine verhoging van het gewicht de loss
             vergroten. Daarom zetten we een stap omlaag. Bij een negatieve helling gaan we omhoog. Die
             manier van bijsturen heet <b>gradient descent</b>.
           </p>
+          <p>De kettingregel verbindt de stappen. Hoeveel verandert de loss als een score stijgt?
+            En hoeveel verandert die score als het gewicht stijgt? Vermenigvuldig die twee hellingen
+            en je hebt de helling voor dat gewicht. Bij deze combinatie van softmax en loss is de eerste
+            helling simpelweg de voorspelde kans min het doel (0 of 1).</p>
           <div class="lab">
             <h3>Wat verandert er na één stap?</h3>
             <p>
-              Klik op ‘Leer van 105’. De gekleurde balken tonen de nieuwe kansen. De dunne streepjes
+              We beginnen weer met de originele gewichten. Klik op ‘Leer van 105’. De gekleurde balken tonen de nieuwe kansen. De dunne streepjes
               markeren de stand vóór de laatste stap. Onder de balken zie je twee gewichten vóór en na
               elke stap. Kijk wanneer FizzBuzz het van Buzz overneemt.
             </p>
@@ -77,9 +97,19 @@ val target = when {
               <button id="learn">Leer van 105 →</button><button id="reset">Opnieuw</button>
             </div>
             <h4>Reken de volgende update van twee gewichten na</h4>
+            <p>De indices hieronder volgen de code en beginnen bij nul. W₁[8, 9] is het gewicht
+              van neuron 8 voor het laatste bit. In de <a href="berekening.html#matrix">matrixweergave</a>
+              is dat kolom 8 op de rij van bitwaarde 1. Daar zie je de waarden ná de training.</p>
             <div id="step"></div>
           </div>
-          <h3>Van één voorbeeld naar 923</h3>
+          <h2>Hoe groot moet de stap zijn?</h2>
+          <p>De leersnelheid (η) bepaalt hoeveel van de helling ik gebruik voor een update.
+            Ik laat drie identieke netwerken 30 rondes oefenen met telkens 105, 106, 108 en 110.
+            Alleen de leersnelheid verschilt. De lijnen laten de gemiddelde loss op die vier getallen zien.</p>
+          <div class="chart" id="rates"></div>
+          <p>Bij 0,001 gaat het leren langzaam. Bij 0,5 kan een stap zo groot zijn dat de fout weer
+            toeneemt. Hier werkt 0,05 na 30 rondes het best. Dat zegt nog niets over nieuwe getallen.</p>
+          <h2>Van vier voorbeelden naar 923</h2>
           <p>
             Met steeds dezelfde 105 kan het netwerk leren om vaak FizzBuzz te zeggen. Daarom begin ik
             opnieuw en wissel ik de voorbeelden af. Na 105 kan bijvoorbeeld 106 komen, waarvoor de
@@ -88,7 +118,7 @@ val target = when {
           <p>
             In de echte training laat ik per ronde alle 923 getallen precies één keer zien, steeds in
             een andere volgorde. Na ieder voorbeeld volgt een update. De leersnelheid is 0,05 / (1 +
-            0,005 × ronde-index), geteld vanaf nul. Na 500 rondes zijn dat 461.500 updates.
+            0,005 × ronde-index), geteld vanaf nul. De stappen worden zo geleidelijk kleiner. Na 500 rondes zijn dat 461.500 updates.
           </p>
           <p>
             In de <a href="trainen.html">interactieve training</a> zie je hoe het netwerk de gewichten
@@ -106,15 +136,17 @@ val target = when {
           <p>
             Elke balk komt uit een opgeslagen versie van hetzelfde netwerk. Ik heb achteraf de twee
             groepen met iedere versie doorgerekend. Alleen de groene groep leverde updates aan de
-            gewichten. De laatste twee balken laten zien waarom dat onderscheid ertoe doet.
+            gewichten. Na 500 rondes kloppen alle 923 oefenantwoorden en 94 van de 100 testantwoorden.
+            Deze metingen komen uit Kotlin. Lees <a href="trainen.html#verschil">waarom de browser soms anders eindigt</a>.
           </p>
         </section>
       </article>
     </main>
-    <script src="weights.js"></script>
-    <script src="model.js"></script>
-    <script src="article.js"></script>
-    <script src="learn.js"></script>
-    <script src="training.js"></script>
+    <script src="weights.js?v=review1"></script>
+    <script src="model.js?v=review1"></script>
+    <script src="article.js?v=review1"></script>
+    <script src="learn.js?v=review1"></script>
+    <script src="curves.js?v=1"></script>
+    <script src="training.js?v=review1"></script>
   </body>
 </html>
