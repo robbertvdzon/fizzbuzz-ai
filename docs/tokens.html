@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tokens · FizzBuzz</title>
     <link rel="stylesheet" href="style.css?v=matrix-3" />
-    <link rel="stylesheet" href="tokens.css?v=2" />
+    <link rel="stylesheet" href="tokens.css?v=3" />
   </head>
   <body class="chapter">
     <header>
@@ -63,15 +63,34 @@
             Dan moet je ook de spaties bewaren. Qwen groepeert de tekst eerst grofweg in woorden
             en leestekens. De spatie vóór een woord gaat vaak mee met dat woord.
             In <code>␣bank</code> staat <code>␣</code> dus voor één echte spatie.</p>
-          <p>De tokenizer heeft twee hulpmiddelen. Een <b>lijst met samenvoegregels</b> bepaalt
-            welke stukjes aan elkaar mogen en in welke volgorde. Een <b>woordenlijst</b> geeft
-            elk overgebleven stukje zijn ID. Beide lijsten zijn al gemaakt voordat jij iets typt.</p>
+          <h3 id="regels">Waar komen de regelnummers vandaan?</h3>
+          <p>In het bestand <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/tokenizer.json">tokenizer.json van Qwen3-0.6B</a>
+            staan twee lijsten die de tokenizer gebruikt. In <code>merges</code> staan
+            <b>151.387 samenvoegregels</b>. In <code>vocab</code> staat welk nummer bij elk
+            stukje tekst hoort. In het bestand zie je <code>Ġ</code> waar we hier een spatie
+            als <code>␣</code> tonen.</p>
+          <p>Hieronder staan zes regels uit <code>merges</code>. Het regelnummer is de plek
+            in die lijst, geteld vanaf 1. Regel 21 betekent dus dat op de 21e plek het paar
+            <code>["a", "n"]</code> staat.</p>
+          <table class="lookup">
+            <caption>Samenvoegregels · merges</caption>
+            <thead><tr><th>Regel</th><th>Links</th><th>Rechts</th><th>Samen</th></tr></thead>
+            <tbody>
+              <tr><th>21</th><td>a</td><td>n</td><td>an</td></tr>
+              <tr><th>38</th><td>␣</td><td>b</td><td>␣b</td></tr>
+              <tr><th>925</th><td>an</td><td>k</td><td>ank</td></tr>
+              <tr><th>4.390</th><td>b</td><td>a</td><td>ba</td></tr>
+              <tr class="bank"><th>5.818</th><td>␣b</td><td>ank</td><td>␣bank</td></tr>
+              <tr><th>49.181</th><td>n</td><td>k</td><td>nk</td></tr>
+            </tbody>
+          </table>
           <h3>Waarom begint hij midden in ‘bank’?</h3>
           <p>Bij het maken van de tokenizer zijn veelvoorkomende paren in een grote verzameling
             teksten samengevoegd. Die volgorde is bewaard. Dit heet
             <a href="https://huggingface.co/learn/llm-course/chapter6/5">Byte Pair Encoding</a> (BPE).
             Bij het lezen begint Qwen met losse bytes. Hier neemt elk teken één byte in.
-            Vijf tekens geven vier mogelijke buurparen.</p>
+            De vijf tekens van <code>␣bank</code> leveren bij de start vier buurparen op.
+            Onder elk paar staat waar het in de grote lijst voorkomt.</p>
           <div class="pairs">
             <span>␣ + b<small>Regel 38</small></span><span>b + a<small>Regel 4.390</small></span>
             <span class="first-pair">a + n<small>Regel 21 ✓</small></span><span>n + k<small>Regel 49.181</small></span>
@@ -86,9 +105,28 @@
             <li><div><i>␣b</i><i class="joined">ank</i></div>Regel 925 voegt an en k samen.</li>
             <li><div><i class="joined">␣bank</i></div>Regel 5.818 voegt ␣b en ank samen.</li>
           </ol>
-          <p>Er blijft één stukje over. In de woordenlijst staat bij <code>␣bank</code> het
-            <b>token-ID 6073</b>. Het regelnummer gaf alleen aan welke stap eerst kwam.
-            Alleen het token-ID gaat door naar het model.</p>
+          <h3 id="token-id">Hoe kom je van regel 5.818 bij token-ID 6073?</h3>
+          <p>Na de laatste samenvoeging blijft <code>␣bank</code> over. Nu gebruiken we de
+            tweede lijst. In het basiswoordenboek <code>vocab</code> van deze tokenizer staan
+            151.643 stukjes tekst met hun ID. Zoek je <code>␣bank</code> op, dan vind je
+            <b>6073</b>. Zonder de spatie krijg je een ander nummer.</p>
+          <table class="lookup">
+            <caption>Woordenboek · vocab</caption>
+            <thead><tr><th>Stukje tekst</th><th>Token-ID</th></tr></thead>
+            <tbody>
+              <tr><th>an</th><td>276</td></tr>
+              <tr><th>␣b</th><td>293</td></tr>
+              <tr><th>ank</th><td>1180</td></tr>
+              <tr class="bank"><th>␣bank</th><td>6073</td></tr>
+              <tr><th>bank</th><td>17033</td></tr>
+            </tbody>
+          </table>
+          <p>Bij deze tokenizer kun je het nummer ook narekenen. De eerste 256 ID’s
+            (0 t/m 255) horen bij de mogelijke bytewaarden. Het resultaat van regel 1
+            krijgt ID 256. Regel 5.818 staat dus 5.817 plaatsen verder.</p>
+          <div class="math">256 + (5818 − 1) = 6073</div>
+          <p>De tokenizer heeft genoeg aan het woordenboek. De berekening hierboven laat zien
+            hoe Qwen de nummers heeft toegekend. Andere tokenizers kunnen een andere nummering gebruiken.</p>
           <p>Bij <code>␣zit</code> blijven <code>␣z</code> en <code>it</code> over.
             Er is geen regel die deze twee samenvoegt. De tokenizer zoekt ze dus apart op
             en geeft twee ID’s door, 1147 en 275. Plak je de stukjes weer aan elkaar,

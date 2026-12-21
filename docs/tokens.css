@@ -65,3 +65,12 @@
   .pairs { grid-template-columns: repeat(2, 1fr); }
   .order-demo div { gap: 2px; }
 }
+.lookup {
+  max-width: 720px;
+  margin: 24px 0;
+  font: clamp(13px, 2vw, 17px)/1.5 var(--mono);
+}
+.lookup caption { text-align: left; font-weight: bold; margin-bottom: 10px; }
+.lookup :is(th, td) { padding: 8px clamp(4px, 2vw, 18px); }
+.lookup thead { background: #e2eff7; color: #144f70; }
+.lookup .bank { background: #d3f2e7; color: #005249; font-weight: bold; }
