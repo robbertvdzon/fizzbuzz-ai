@@ -1,7 +1,9 @@
-package nl.robbertvdzon.fizzbuzz.impl
+package nl.robbertvdzon.fizzbuzz.training.impl
 
-import nl.robbertvdzon.fizzbuzz.*
 import kotlin.random.Random
+import nl.robbertvdzon.fizzbuzz.common.Example
+import nl.robbertvdzon.fizzbuzz.model.TrainableModel
+import nl.robbertvdzon.fizzbuzz.training.Training
 
 class TrainingService(
     private val seed: Int,

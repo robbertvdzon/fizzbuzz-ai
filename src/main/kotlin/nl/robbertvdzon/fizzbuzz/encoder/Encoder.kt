@@ -1,4 +1,4 @@
-package nl.robbertvdzon.fizzbuzz
+package nl.robbertvdzon.fizzbuzz.encoder
 
 interface Encoder {
     val width: Int

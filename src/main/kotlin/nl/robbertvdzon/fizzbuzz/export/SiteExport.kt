@@ -1,9 +1,10 @@
-package nl.robbertvdzon.fizzbuzz
+package nl.robbertvdzon.fizzbuzz.export
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import nl.robbertvdzon.fizzbuzz.impl.ModelService
-import nl.robbertvdzon.fizzbuzz.impl.TrainingService
 import java.io.File
+import nl.robbertvdzon.fizzbuzz.common.Example
+import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
+import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
 
 // Maak de rekenvoorbeelden opnieuw met dezelfde getallen als de server.
 fun exportSnapshots(width: Int, train: List<Example>) {

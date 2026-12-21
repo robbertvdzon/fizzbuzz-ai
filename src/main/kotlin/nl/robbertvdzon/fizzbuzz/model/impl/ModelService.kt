@@ -1,8 +1,10 @@
-package nl.robbertvdzon.fizzbuzz.impl
+package nl.robbertvdzon.fizzbuzz.model.impl
 
-import nl.robbertvdzon.fizzbuzz.*
 import kotlin.math.*
 import kotlin.random.Random
+import nl.robbertvdzon.fizzbuzz.common.Label
+import nl.robbertvdzon.fizzbuzz.common.Weights
+import nl.robbertvdzon.fizzbuzz.model.TrainableModel
 
 class ModelService(private val width: Int, seed: Int, hidden: Int = 64) : TrainableModel {
     private val random = Random(seed)

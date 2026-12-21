@@ -1,6 +1,7 @@
-package nl.robbertvdzon.fizzbuzz
+package nl.robbertvdzon.fizzbuzz.model
 
-enum class Label { Getal, Fizz, Buzz, FizzBuzz }
+import nl.robbertvdzon.fizzbuzz.common.Label
+import nl.robbertvdzon.fizzbuzz.common.Prediction
 
 interface Model {
     fun probabilities(input: DoubleArray): DoubleArray
@@ -9,8 +10,6 @@ interface Model {
 interface TrainableModel : Model {
     fun learn(input: DoubleArray, target: Label, rate: Double)
 }
-
-data class Prediction(val label: Label, val probability: Double)
 
 fun Model.predict(input: DoubleArray): Label = prediction(input).label
 

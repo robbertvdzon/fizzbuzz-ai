@@ -47,29 +47,30 @@ De lokale demo ondersteunt tekst en streaming op de Messages-route. Alleen het l
 
 ## Code lezen
 
-Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). In [dezelfde map](src/main/kotlin/nl/robbertvdzon/fizzbuzz) vind je de interfaces. De implementaties staan in [impl](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl).
+Begin bij [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt). Hier komen de onderdelen samen. Elk onderdeel heeft een eigen package met de interface bovenin en de implementatie in `impl`. De gedeelde typen `Example`, `Label`, `Prediction` en `Weights` staan in [common](src/main/kotlin/nl/robbertvdzon/fizzbuzz/common).
 
-| Onderdeel | Verantwoordelijkheid |
-| --- | --- |
-| Encoder | Positief getal omzetten in tien bits |
-| TrainingData | Voorbeelden met de juiste labels maken |
-| Model en TrainableModel | Voorspellen en via backpropagation gewichten aanpassen |
-| Training | Voorbeelden schudden en 500 rondes trainen |
-| Report | Voorspellingen vergelijken met de labels |
-| Messages | Tekst omzetten en de gekozen klasse teruggeven |
-| [MessagesApi](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) | HTTP, JSON en server-sent events |
+| Interface | Implementatie | Verantwoordelijkheid |
+| --- | --- | --- |
+| [Encoder](src/main/kotlin/nl/robbertvdzon/fizzbuzz/encoder/Encoder.kt) | [BinaryEncoder](src/main/kotlin/nl/robbertvdzon/fizzbuzz/encoder/impl/BinaryEncoder.kt) | Een getal omzetten in tien bits |
+| [TrainingData](src/main/kotlin/nl/robbertvdzon/fizzbuzz/trainingdata/TrainingData.kt) | [TrainingDataService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/trainingdata/impl/TrainingDataService.kt) | Voorbeelden met de juiste labels maken |
+| [Model](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) | [ModelService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) | Voorspellen en via `TrainableModel` de gewichten bijstellen |
+| [Training](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/Training.kt) | [TrainingService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/TrainingService.kt) | Voorbeelden schudden en het model trainen |
+| [Report](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/Report.kt) | [ReportService](src/main/kotlin/nl/robbertvdzon/fizzbuzz/report/impl/ReportService.kt) | Voorspellingen vergelijken met de labels |
+| [Messages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/Messages.kt) | [FizzBuzzMessages](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) | Tekst omzetten en de gekozen klasse teruggeven |
+
+[MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) verzorgt HTTP, JSON en server-sent events. [SiteExport.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/export/SiteExport.kt) schrijft met `exportSnapshots` de gewichten voor de interactieve webpagina’s naar `docs/weights.js`.
 
 ### Volg 45 door de broncode
 
 1. [Main.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Main.kt) koppelt de onderdelen aan elkaar. Bij `predict 45` en `serve` gebruikt het programma seed 42. Het traint eerst en houdt de getallen 1 tot en met 100 buiten de training.
-2. [BinaryEncoder.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/BinaryEncoder.kt) zet 45 om in `0000101101`. Alleen de posities voor 32, 8, 4 en 1 leveren een bijdrage.
-3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/ModelService.kt) voert de voorspelling uit. In `activate` combineert elk van de 64 neuronen zijn rij van W₁ met de invoer. Het telt zijn bias erbij op en vervangt een negatieve uitkomst door nul. In `softmax` combineert het model de 64 activaties met de vier rijen van W₂ en de vier uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
-4. [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/Model.kt) kiest in `predict` de klasse met de hoogste kans. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
-5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse Getal stuurt de adapter het oorspronkelijke getal terug.
+2. [BinaryEncoder.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/encoder/impl/BinaryEncoder.kt) zet 45 om in `0000101101`. Alleen de posities voor 32, 8, 4 en 1 leveren een bijdrage.
+3. [ModelService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/impl/ModelService.kt) voert de voorspelling uit. In `activate` combineert elk van de 64 neuronen zijn rij van W₁ met de invoer. Het telt zijn bias erbij op en vervangt een negatieve uitkomst door nul. In `softmax` combineert het model de 64 activaties met de vier rijen van W₂ en de vier uitvoerbiases. Voor 45 zijn de scores afgerond 4,174, −3,471, −19,082 en 17,758.
+4. [Model.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/model/Model.kt) kiest in `predict` de klasse met de hoogste kans. Dat is FizzBuzz. De [kleine illustratie](docs/fizzbuzz-45.svg) in het artikel gebruikt ter verduidelijking zes bits en drie neuronen. Het getrainde netwerk heeft tien bits en 64 neuronen.
+5. Bij `serve` verwerkt [MessagesApi.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/api/MessagesApi.kt) het HTTP-verzoek. [FizzBuzzMessages.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/messages/impl/FizzBuzzMessages.kt) controleert de tekst, roept dezelfde encoder en voorspelfunctie aan en geeft het antwoord terug. Bij de klasse Getal stuurt de adapter het oorspronkelijke getal terug.
 
 ### Waar veranderen de gewichten?
 
-[TrainingDataService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/TrainingDataService.kt) gebruikt de spelregels om de juiste antwoorden te maken. [TrainingService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/impl/TrainingService.kt) schudt de voorbeelden en roept voor elk voorbeeld één keer `learn` aan. Een ronde bevat 923 updates.
+[TrainingDataService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/trainingdata/impl/TrainingDataService.kt) gebruikt de spelregels om de juiste antwoorden te maken. [TrainingService.kt](src/main/kotlin/nl/robbertvdzon/fizzbuzz/training/impl/TrainingService.kt) schudt de voorbeelden en roept voor elk voorbeeld één keer `learn` aan. Een ronde bevat 923 updates.
 
 In `ModelService.learn` is de fout per uitgang de voorspelde kans min de doelwaarde. Die doelwaarde is 1 voor de juiste klasse en 0 voor de andere drie. De methode gebruikt de oude W₂ om de fout terug te rekenen naar de verborgen laag. Daarna past hij ook W₂ aan. De biases krijgen hun eigen update. Zo verandert het gedrag bij de volgende voorspelling.
 

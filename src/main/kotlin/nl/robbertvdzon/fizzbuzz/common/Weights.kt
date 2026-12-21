@@ -1,4 +1,4 @@
-package nl.robbertvdzon.fizzbuzz
+package nl.robbertvdzon.fizzbuzz.common
 
 data class Weights(
     val w1: Array<DoubleArray>,

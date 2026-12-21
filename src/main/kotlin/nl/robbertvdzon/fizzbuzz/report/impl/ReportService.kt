@@ -1,6 +1,10 @@
-package nl.robbertvdzon.fizzbuzz.impl
+package nl.robbertvdzon.fizzbuzz.report.impl
 
-import nl.robbertvdzon.fizzbuzz.*
+import nl.robbertvdzon.fizzbuzz.common.Example
+import nl.robbertvdzon.fizzbuzz.common.Label
+import nl.robbertvdzon.fizzbuzz.model.Model
+import nl.robbertvdzon.fizzbuzz.model.predict
+import nl.robbertvdzon.fizzbuzz.report.Report
 
 class ReportService : Report {
     override fun evaluate(model: Model, examples: List<Example>, details: Boolean) {

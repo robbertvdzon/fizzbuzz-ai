@@ -1,14 +1,22 @@
 package nl.robbertvdzon.fizzbuzz
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import nl.robbertvdzon.fizzbuzz.api.MessagesApi
-import nl.robbertvdzon.fizzbuzz.impl.*
-import org.junit.Assert.*
-import org.junit.Test
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import nl.robbertvdzon.fizzbuzz.api.MessagesApi
+import nl.robbertvdzon.fizzbuzz.common.Label
+import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
+import nl.robbertvdzon.fizzbuzz.messages.Messages
+import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
+import nl.robbertvdzon.fizzbuzz.model.Model
+import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
+import nl.robbertvdzon.fizzbuzz.model.predict
+import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
+import nl.robbertvdzon.fizzbuzz.trainingdata.impl.TrainingDataService
+import org.junit.Assert.*
+import org.junit.Test
 
 class FizzBuzzTest {
     private val encoder = BinaryEncoder(10)

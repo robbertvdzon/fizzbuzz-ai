@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
-import nl.robbertvdzon.fizzbuzz.Messages
 import java.net.InetSocketAddress
 import java.util.UUID
+import nl.robbertvdzon.fizzbuzz.messages.Messages
 
 // Kleine lokale subset van de Anthropic Messages API. Geen tools of gespreksgeheugen.
 class MessagesApi(private val messages: Messages) {

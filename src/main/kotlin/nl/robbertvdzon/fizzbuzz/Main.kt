@@ -1,9 +1,20 @@
 package nl.robbertvdzon.fizzbuzz
 
-import nl.robbertvdzon.fizzbuzz.impl.*
-import nl.robbertvdzon.fizzbuzz.api.MessagesApi
 import java.net.BindException
 import kotlin.system.exitProcess
+import nl.robbertvdzon.fizzbuzz.api.MessagesApi
+import nl.robbertvdzon.fizzbuzz.encoder.Encoder
+import nl.robbertvdzon.fizzbuzz.encoder.impl.BinaryEncoder
+import nl.robbertvdzon.fizzbuzz.export.exportSnapshots
+import nl.robbertvdzon.fizzbuzz.messages.impl.FizzBuzzMessages
+import nl.robbertvdzon.fizzbuzz.model.impl.ModelService
+import nl.robbertvdzon.fizzbuzz.model.predict
+import nl.robbertvdzon.fizzbuzz.report.Report
+import nl.robbertvdzon.fizzbuzz.report.impl.ReportService
+import nl.robbertvdzon.fizzbuzz.training.Training
+import nl.robbertvdzon.fizzbuzz.training.impl.TrainingService
+import nl.robbertvdzon.fizzbuzz.trainingdata.TrainingData
+import nl.robbertvdzon.fizzbuzz.trainingdata.impl.TrainingDataService
 
 fun main(args: Array<String>) {
     val encoder: Encoder = BinaryEncoder(10)

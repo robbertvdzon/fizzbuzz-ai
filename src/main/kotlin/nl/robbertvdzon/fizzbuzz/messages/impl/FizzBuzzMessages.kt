@@ -1,7 +1,11 @@
-package nl.robbertvdzon.fizzbuzz.impl
+package nl.robbertvdzon.fizzbuzz.messages.impl
 
-import nl.robbertvdzon.fizzbuzz.*
 import java.util.Locale
+import nl.robbertvdzon.fizzbuzz.common.Label
+import nl.robbertvdzon.fizzbuzz.encoder.Encoder
+import nl.robbertvdzon.fizzbuzz.messages.Messages
+import nl.robbertvdzon.fizzbuzz.model.Model
+import nl.robbertvdzon.fizzbuzz.model.prediction
 
 class FizzBuzzMessages(
     private val encoder: Encoder,

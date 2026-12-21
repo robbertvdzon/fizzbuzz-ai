@@ -1,6 +1,6 @@
-package nl.robbertvdzon.fizzbuzz.impl
+package nl.robbertvdzon.fizzbuzz.encoder.impl
 
-import nl.robbertvdzon.fizzbuzz.*
+import nl.robbertvdzon.fizzbuzz.encoder.Encoder
 
 class BinaryEncoder(override val width: Int) : Encoder {
     init { require(width in 1..30) }
